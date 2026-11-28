@@ -1,0 +1,21 @@
+/* Photo size and fading inherit the same shared rules as Maquillage permanent. */
+.pm-content { height: auto; min-height: 100%; }
+.formation-hero { position: relative; min-height: max(760px, var(--phone-viewport-h)); }
+.formation-hero .hero-slideshow img { object-position: center; }
+/* Use the same responsive vertical anchor and centering as Maquillage permanent. */
+.formation-hero .hero-copy { position: absolute; bottom: auto; margin: 0; }
+.formation-hero .hero-copy h1 { font-size: clamp(42px, 12vw, 51px); }
+.formation-hero .hero-copy p { font-size: 16px; line-height: 1.55; max-width: 325px; }
+.formation-hero .eyebrow { font-size: 12px; letter-spacing: .16em; }
+.pm-return { font-size: 12px; color: rgba(230,222,235,.85); }
+
+/* Same .75s fade in, 4.5s hold, .75s fade out and zoom as Maquillage permanent.
+   Three six-second slots use the same eighteen-second loop as the reference page. */
+.formation-hero .hero-slideshow.is-ready img {
+  animation: pm-photo-cycle 18s linear infinite;
+  animation-delay: var(--photo-delay);
+}
+@media (prefers-reduced-motion: reduce) {
+  .formation-hero .hero-slideshow.is-ready img { animation: none; opacity: 0; transform: none; }
+  .formation-hero .hero-slideshow.is-ready img:first-child { opacity: 1; }
+}

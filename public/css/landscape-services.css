@@ -1,0 +1,33 @@
+/* Service pages share Accueil's landscape frame, header, photo and drawer. */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
+  .phone { scroll-behavior: auto; scroll-snap-type: none; overflow-anchor: none; }
+  .pm-content {
+    height: auto; min-height: var(--phone-viewport-h);
+    padding-top: calc(var(--header-h) + 48px);
+  }
+  .pm-content .home-scroll-space { display: none; }
+  .formation-hero { position: static; min-height: 0; }
+  .pm-return {
+    top: calc(var(--header-h) + 2px);
+    left: max(24px, env(safe-area-inset-left));
+    font-size: 10px;
+  }
+  .pm-content .hero-copy {
+    position: relative; top: auto; bottom: auto;
+    width: 52%; min-height: calc(var(--phone-viewport-h) - var(--header-h) - 48px);
+    display: flex; flex-direction: column; justify-content: center;
+    margin: 0; padding: 10px 18px 16px max(24px, env(safe-area-inset-left));
+    transform: none;
+  }
+  .pm-content .hero-copy h1 {
+    max-width: 360px; font-size: clamp(30px, 5.2vw, 42px); line-height: 1;
+  }
+  .pm-content .hero-copy p {
+    max-width: 335px; margin-top: 12px; font-size: 13px; line-height: 1.4;
+  }
+  .pm-content .hero-copy .eyebrow {
+    font-size: 9px; letter-spacing: .21em; margin-bottom: 10px;
+  }
+  .pm-content .hero-cta { margin-top: 12px; justify-items: start; }
+  .pm-content .hero-cta .pm-contact { padding: 0 4px; gap: 4px; }
+}

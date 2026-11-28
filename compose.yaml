@@ -1,0 +1,11 @@
+name: alina-tattoo
+services:
+  preview:
+    image: nginx@sha256:785835ea65db4bba6f021acc0f3be91b0fef76a53fe41f8588c6698d2aed0606
+    container_name: alina-preview
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./public:/usr/share/nginx/html:ro
+      - ./preview/nginx-default.conf:/etc/nginx/conf.d/default.conf:ro

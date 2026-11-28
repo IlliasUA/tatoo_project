@@ -1,0 +1,63 @@
+/* Legal information uses the same frame, palette and typefaces as the main site. */
+.phone { scroll-snap-type: none; scroll-behavior: auto; overflow-anchor: none; user-select: text; -webkit-user-select: text; }
+.legal-content {
+  position: relative; padding: calc(var(--header-h) + 24px) 22px 32px;
+  min-height: 100%; color: var(--paper);
+}
+.legal-return {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: #c8c0cc; font-size: 12px; letter-spacing: .08em;
+}
+.legal-heading { margin: 22px 0 28px; }
+.legal-heading .eyebrow { font-size: 10px; margin-bottom: 14px; }
+.legal-heading h1 {
+  margin: 0; font: 400 46px/.98 "Iowan Old Style", Baskerville, Georgia, serif;
+  letter-spacing: -.038em;
+}
+.legal-heading > p { margin: 18px 0 0; font-size: 16px; line-height: 1.6; }
+.legal-sections { display: grid; gap: 16px; }
+.legal-section {
+  padding: 22px 18px; border: 1px solid rgba(200,192,204,.2);
+  border-radius: 13px; background: rgba(14,12,16,.86); scroll-margin-top: calc(var(--header-h) + 16px);
+}
+.legal-section h2 {
+  margin: 0 0 18px; font: 400 26px/1.15 "Iowan Old Style", Baskerville, Georgia, serif;
+  letter-spacing: -.02em;
+}
+.legal-section p, .legal-section dl { margin: 0; font-size: 16px; line-height: 1.65; }
+.legal-section p + p, .legal-section dl + p { margin-top: 16px; }
+.legal-section dl { display: grid; gap: 14px; }
+.legal-section dt { font-size: 14px; font-weight: 600; }
+.legal-section dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.legal-section a { color: #e0a9ef; text-decoration: underline; text-underline-offset: 3px; }
+.legal-placeholder { color: #e0a9ef; }
+.legal-bottom { margin-top: 24px; }
+.legal-copyright { margin: 22px 0 0; font-size: 12px; line-height: 1.6; text-align: center; }
+a:focus-visible, button:focus-visible { outline: 2px solid #d497e6; outline-offset: 3px; }
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
+  .legal-content {
+    max-width: 960px; margin: 0 auto;
+    padding: calc(var(--header-h) + 16px) max(28px, env(safe-area-inset-right)) 32px max(28px, env(safe-area-inset-left));
+  }
+  .legal-heading { max-width: 640px; }
+  .legal-heading h1 { font-size: 42px; }
+  .legal-section { padding: 24px; }
+  .legal-section dl { grid-template-columns: minmax(170px, .7fr) minmax(0, 1.3fr); gap: 14px 24px; }
+  .legal-section dd { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .drawer, .veil { transition: none; } }
+
+/* Compact editorial layout, with label and value on the same line. */
+.legal-sections { gap: 24px; }
+.legal-section { padding: 0; border: 0; border-radius: 0; background: none; }
+.legal-section h2 { margin-bottom: 10px; }
+.legal-section p, .legal-section dl { font-size: 16px; line-height: 1.5; }
+.legal-section p + p, .legal-section dl + p, .legal-section p + dl { margin-top: 12px; }
+.legal-section dl { display: block; }
+.legal-section dt { display: inline; font-size: inherit; font-weight: 400; }
+.legal-section dt::after { content: " : "; }
+.legal-section dd { display: inline; margin: 0; }
+.legal-section dd::after { content: ""; display: block; }
+
+.legal-return { gap: 9px; }
+.legal-return svg { width: 17px; height: 17px; flex-shrink: 0; }
