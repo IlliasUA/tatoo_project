@@ -1,0 +1,95 @@
+.gallery-card { width: 100%; min-width: 0; padding: 0; border: 0; cursor: zoom-in; }
+.gallery-card img { position: absolute; inset: 0; }
+.gallery-card[hidden] { display: none; }
+.gallery-card:focus-visible { outline: 2px solid #d497e6; outline-offset: 3px; }
+.portfolio-strip-viewport { position: relative; z-index: 1; }
+.portfolio-viewer button {
+  min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid rgba(200,192,204,.3);
+  border-radius: 12px; background: #17111d; color: #e7dfeb; font: inherit; cursor: pointer;
+}
+.portfolio-viewer button:disabled { opacity: .35; cursor: default; }
+.portfolio-viewer button:focus-visible { outline: 2px solid #d497e6; outline-offset: 3px; }
+.portfolio-viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 12px; border: 0; background: rgba(5,3,8,.94); color: #e7dfeb; }
+.portfolio-viewer[open] { display: grid; place-items: center; }
+.portfolio-viewer::backdrop { background: rgba(0,0,0,.85); }
+.portfolio-viewer-frame { position: relative; width: min(560px, 100%); height: min(85dvh, 820px); overflow: hidden; border-radius: 12px; background: #0b080e; }
+.portfolio-viewer-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: zoom-in; }
+.portfolio-viewer-stage.is-zoomed { cursor: grab; }
+.portfolio-viewer-stage.is-zoomed:active { cursor: grabbing; }
+.portfolio-viewer-image { width: 100%; height: 100%; display: block; object-fit: contain; transform-origin: center; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.portfolio-viewer .portfolio-close { position: absolute; z-index: 2; top: 8px; right: 8px; width: 44px; padding: 0; font-size: 30px; line-height: 1; background: rgba(15,10,20,.8); }
+.portfolio-zoom-controls { position: absolute; z-index: 2; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(15,10,20,.85); }
+.portfolio-zoom-value { min-width: 52px; text-align: center; font: 14px/1.4 sans-serif; }
+html.portfolio-viewer-open, body.portfolio-viewer-open { overflow: hidden; }
+.phone.portfolio-viewer-open { overflow-y: hidden; }
+
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .gallery-panel {
+    --portfolio-thumbnail-height: clamp(90px, calc((100dvh - var(--header-h) - 200px) / 2), 280px);
+    --portfolio-strip-height: calc(var(--portfolio-thumbnail-height) * 1.5);
+    padding: 32px 0 48px; scroll-margin-top: var(--header-h);
+  }
+  .gallery-panel .gallery-title { margin: 0 0 28px; }
+  .has-moving-strip .portfolio-strip-viewport { overflow: hidden; width: 100%; }
+  .has-moving-strip .gallery-grid {
+    display: flex; gap: 0; width: max-content; margin: 0;
+    animation: portfolio-drift var(--portfolio-duration, 240s) linear infinite;
+  }
+  .portfolio-strip-group { display: flex; gap: 24px; padding-right: 24px; }
+  .has-moving-strip .gallery-card {
+    flex: 0 0 auto; width: calc(var(--portfolio-strip-height) * .755);
+    height: var(--portfolio-strip-height); aspect-ratio: auto; transform: none;
+  }
+  .has-moving-strip.is-viewing .gallery-grid { animation-play-state: paused; }
+  .gallery-actions { display: flex; justify-content: center; padding: 28px 24px 0; }
+  .gallery-actions .gallery-cta { width: 180px; min-height: 44px; height: 44px; font-size: 12px; }
+}
+@keyframes portfolio-drift {
+  from { transform: translate3d(0,0,0); }
+  to { transform: translate3d(-50%,0,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-moving-strip .gallery-grid { animation: none; }
+  .has-moving-strip .portfolio-strip-viewport { overflow-x: auto; }
+  .portfolio-strip-group[data-portfolio-clone] { display: none; }
+}
+/* Dedicated all-works page, sharing the same catalogue and zoom viewer. */
+.portfolio-page .alina-stage { padding: 0; min-height: 100dvh; place-items: stretch; }
+.portfolio-page .phone-shell { width: 100%; --frame-border: 0px; }
+.portfolio-page .phone { --phone-viewport-h: 100dvh; height: 100dvh; min-height: 0; max-height: 100dvh; border: 0; }
+.portfolio-content { width: 100%; max-width: 1200px; margin: 0 auto; padding: calc(var(--header-h) + 16px) 20px 32px; }
+.portfolio-page .gallery-panel { min-height: 0; padding: 24px 0; box-shadow: none; background: transparent; }
+.portfolio-page .gallery-panel::before { display: none; }
+.portfolio-page .gallery-grid { display: grid; width: 100%; margin: 0; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px 1px; }
+.portfolio-page .gallery-card { aspect-ratio: 40 / 53; height: auto; }
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .portfolio-page { --header-h: 88px; }
+  .portfolio-content { padding-right: 32px; padding-left: 32px; }
+  .portfolio-page .gallery-grid { gap: 24px; }
+  .portfolio-page .gallery-card { transform: none; }
+  .portfolio-page .gallery-title { font-size: 18px; }
+}
+@media (max-width: 420px) { .portfolio-viewer-frame { height: calc(100dvh - 24px); } }
+
+.portfolio-strip-controls, .portfolio-image-nav { display: none; }
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .has-moving-strip .portfolio-strip-viewport { touch-action: pan-y; cursor: grab; }
+  .has-moving-strip.is-strip-dragging .portfolio-strip-viewport { cursor: grabbing; }
+  .has-moving-strip .portfolio-strip-controls { display: contents; }
+  .portfolio-strip-controls button, .portfolio-image-nav {
+    position: absolute; z-index: 3; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; padding: 0; border: 1px solid rgba(200,192,204,.4);
+    border-radius: 50%; background: rgba(15,10,20,.8); color: #e7dfeb; font: 32px/1 sans-serif; cursor: pointer;
+  }
+  .portfolio-strip-controls button:focus-visible { outline: 2px solid #d497e6; outline-offset: 3px; }
+  [data-strip-prev] { left: 12px; }
+  [data-strip-next] { right: 12px; }
+  .portfolio-viewer .portfolio-image-nav { display: block; }
+  [data-image-prev] { left: 8px; }
+  [data-image-next] { right: 8px; }
+}
+
+/* Isolate the wide moving track from the page's intrinsic layout width. */
+.alina-stage { grid-template-columns: minmax(0, 1fr); }
+.phone-shell, .phone, .gallery-panel { min-width: 0; max-width: 100%; }
+.portfolio-strip-viewport { width: 100%; min-width: 0; max-width: 100%; contain: inline-size; }

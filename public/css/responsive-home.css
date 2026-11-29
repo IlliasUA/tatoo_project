@@ -1,0 +1,264 @@
+/* Phase 1: Accueil hero and navigation for tablets and desktop screens. */
+.desktop-nav, .header-socials { display: none; }
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  :root { --header-h: 88px; --section-title-size: 16px; }
+  .alina-stage { padding: 0; min-height: 100dvh; place-items: start center; }
+  .phone-shell { --frame-border: 0px; width: 100%; }
+  .phone {
+    --phone-viewport-h: 100dvh;
+    --home-hero-h: clamp(600px, 100svh, 1000px);
+    height: 100dvh; min-height: 0; max-height: 100dvh;
+    border: 0; box-shadow: none;
+  }
+  .site-header { padding: 12px clamp(32px, 4vw, 64px); gap: 24px; }
+  .brand { flex-shrink: 0; width: 165px; height: 60px; }
+  .site-header .brand .logo-copy { transform: scale(1.1); transform-origin: left center; }
+  .header-actions { flex-shrink: 0; gap: 14px; }
+  .language-trigger { font-size: 12px; min-width: 60px; }
+  .language-trigger svg { width: 17px; }
+  .language-menu { width: 140px; }
+  .home-scroll-space { height: var(--home-hero-h); min-height: 0; }
+  .hero-slideshow {
+    width: 60%; height: calc(var(--home-hero-h) - var(--header-h));
+    aspect-ratio: auto;
+    /* Keep the top fully visible; feather only the left and bottom edges. */
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0%, transparent 3%, rgba(0,0,0,.06) 14%, rgba(0,0,0,.3) 30%, #000 56%),
+      linear-gradient(180deg, #000 0%, #000 62%, rgba(0,0,0,.45) 84%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent 0%, transparent 3%, rgba(0,0,0,.06) 14%, rgba(0,0,0,.3) 30%, #000 56%),
+      linear-gradient(180deg, #000 0%, #000 62%, rgba(0,0,0,.45) 84%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .hero-slideshow img { object-position: center 43%; }
+  .hero-copy {
+    position: absolute;
+    top: calc(var(--header-h) + (var(--home-hero-h) - var(--header-h)) / 2);
+    width: 54%; margin: 0;
+    padding: 24px 16px 32px clamp(32px, 5vw, 80px);
+    transform: translate3d(0, -50%, 0);
+  }
+  .hero-copy .eyebrow { font-size: 13.2px; line-height: 1.5; margin-bottom: 24px; }
+  .hero-copy h1 { max-width: 650px; font-size: clamp(59.4px, 6.82vw, 101.2px); line-height: .98; }
+  .hero-copy p { max-width: 420px; margin-top: 24px; font-size: 18.7px; line-height: 1.65; }
+  .hero-copy .hero-cta { justify-items: start; margin-top: 28px; }
+  .hero-copy .hero-cta .cta.primary { height: 56px; padding: 0 18px 0 24px; font-size: 13.2px; }
+  html.menu-locked, body.menu-locked, .phone.menu-open { touch-action: pan-y; }
+  /* Compact tablet drawer: portrait above the bottom contact button. */
+  .drawer {
+    width: min(360px, calc(100% - 32px)); padding: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) 48px; gap: 12px;
+    overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
+  }
+  .drawer-top {
+    grid-column: 1; grid-row: 1; min-height: 104px;
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 38px auto; row-gap: 12px; align-content: start;
+  }
+  .drawer-top .close { grid-column: 1; grid-row: 1; justify-self: end; }
+  .drawer-top .drawer-brand { grid-column: 1; grid-row: 2; margin: 0; }
+  .drawer nav { grid-column: 1; grid-row: 2; min-width: 0; gap: 12px; padding: 4px 0; }
+  .drawer nav a {
+    min-height: 44px; display: flex; align-items: center;
+    font-size: clamp(28px, 3vw, 32px); line-height: 1.15; transform: none;
+  }
+  .drawer nav a[href="maquillage-permanent.html"] {
+    display: block; max-width: 8em; line-height: 1.2;
+  }
+  .drawer-portrait {
+    position: relative; inset: auto; right: -16px; grid-column: 1; grid-row: 2 / 4;
+    align-self: end; justify-self: end;
+    width: 190px; height: clamp(220px, 28dvh, 270px); max-height: 100%; object-fit: contain;
+  }
+  .drawer-reserve {
+    grid-column: 1; grid-row: 4; min-width: 0; min-height: 48px;
+    width: 100%; margin: 0;
+  }
+}
+@media (min-width: 1200px) {
+  :root { --section-title-size: 18px; }
+  .header-socials { display: flex; align-items: center; gap: 10px; }
+  .header-socials .contact-social-link { width: 44px; height: 44px; flex-shrink: 0; }
+  .header-socials .contact-social-link svg { width: 24px; height: 24px; }
+  .header-socials .contact-social-link:focus-visible { outline: 2px solid #e0a9ef; outline-offset: 3px; }
+  .site-header {
+    display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    gap: 24px;
+  }
+  .site-header .brand { grid-column: 1; }
+  .desktop-nav {
+    grid-column: 2;
+    display: flex; align-items: center; justify-content: center;
+    min-width: 0; gap: clamp(8px, 1.1vw, 24px);
+  }
+  .desktop-nav a {
+    display: inline-flex; align-items: center; min-height: 52px; padding: 0 10px; border-radius: 12px;
+    color: var(--paper); font-size: clamp(16px, 1.2vw, 18px); line-height: 1.4; white-space: nowrap;
+  }
+  .desktop-nav a:hover { color: #e0a9ef; background: rgba(255,255,255,.05); }
+  .desktop-nav a:focus-visible { outline: 2px solid #d497e6; outline-offset: 4px; }
+  .desktop-nav a:last-child { padding-right: 0; }
+  .header-actions {
+    grid-column: 3; min-width: 0;
+    display: grid; grid-template-columns: minmax(98px, 1fr) 76px;
+    width: calc(100% + 24px); margin-left: -24px; gap: 0;
+  }
+  .header-actions .header-socials { justify-self: center; }
+  .header-actions .language { justify-self: end; }
+  .site-header .burger { display: none; }
+}
+
+/* Liquid glass language control for the tablet and desktop header. */
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .language-trigger {
+    min-width: 76px; gap: 8px; border: 1px solid rgba(255,255,255,.22);
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(200,160,230,.02));
+    -webkit-backdrop-filter: blur(18px) saturate(1.7);
+    backdrop-filter: blur(18px) saturate(1.7);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 18px rgba(0,0,0,.18);
+  }
+  .language-trigger:hover, .language-trigger[aria-expanded="true"] {
+    border-color: rgba(231,205,247,.48);
+    background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(200,160,230,.05));
+  }
+  .language-menu {
+    z-index: 2; top: calc(100% + 12px); width: 164px; padding: 8px; gap: 4px;
+    border-radius: 18px; border: 1px solid rgba(255,255,255,.25);
+    background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(218,186,240,.02)), rgba(22,16,30,.28);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.23), inset 0 -1px 0 rgba(255,255,255,.06), 0 18px 48px rgba(0,0,0,.4);
+  }
+  .language-menu button {
+    min-height: 44px; height: auto; border-radius: 11px; padding: 10px 12px;
+    font-size: 12px; color: #eee7f2;
+  }
+  .language-menu button:hover { background: rgba(255,255,255,.14); }
+  .language-menu button:focus-visible, .language-trigger:focus-visible {
+    outline: 2px solid #e0a9ef; outline-offset: 2px;
+  }
+}
+
+/* Phase 2: artist biography and interactive style cards. */
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .about-panel {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    column-gap: clamp(32px, 5vw, 80px);
+    padding: 72px max(32px, calc((100% - 1160px) / 2)) 80px;
+    align-content: start;
+  }
+  .about-copy { display: contents; }
+  .about-role {
+    grid-column: 1 / -1; grid-row: 1; width: 100%; margin: 0 0 16px;
+    font-size: var(--section-title-size);
+  }
+  .about-rule { grid-column: 1 / -1; grid-row: 2; justify-self: center; margin: 0 0 40px; width: 220px; }
+  .about-photo {
+    grid-column: 1; grid-row: 3 / 8; align-self: center; justify-self: center;
+    width: 100%; max-width: 420px; margin: 0;
+  }
+  .about-photo img { width: 100%; max-width: 420px; }
+  .about-signature {
+    grid-column: 2; grid-row: 3; width: 100%; margin: 0 0 24px;
+    font-size: clamp(42px, 4vw, 58px); line-height: 1.15; text-align: left;
+    transform: none;
+  }
+  .about-copy p {
+    grid-column: 2; width: 100%; max-width: 540px; margin: 0 0 18px;
+    font-size: 17px; line-height: 1.65;
+  }
+  .about-copy p:nth-of-type(1) { grid-row: 4; }
+  .about-copy p:nth-of-type(2) { grid-row: 5; }
+  .about-copy p:nth-of-type(3) { grid-row: 6; }
+  .about-copy p:nth-of-type(4) { grid-row: 7; margin-bottom: 0; }
+  .about-style-icons {
+    grid-column: 1 / -1; grid-row: 8; justify-self: center;
+    width: calc(100% + 16px); max-width: 1000px; margin: 48px 0 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;
+  }
+  .about-style-icons .style-feature { min-width: 0; }
+  .about-style-icons .style-card-front { padding: 22px 18px; }
+  .about-style-icons .style-feature h3 { font-size: 16px; margin-bottom: 12px; }
+  .about-style-icons .style-feature p { font-size: 16px; line-height: 1.5; }
+  .about-style-icons .style-feature-icon { width: 64px; height: 64px; margin-bottom: 12px; }
+  .about-style-icons .style-card-interaction-hint { font-size: 12px; }
+}
+@media (min-width: 1200px) {
+  .about-role { font-size: var(--section-title-size); }
+  .about-copy p { font-size: 18px; }
+  .about-style-icons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Four steps aligned and centered in the tablet/desktop layout. */
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .steps-panel { min-height: 0; padding: 64px clamp(24px, 4vw, 64px) 72px; }
+  .steps-list {
+    width: min(100%, 1280px); margin: 0 auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 1.8vw, 28px); align-items: stretch;
+  }
+  .steps-list .step-card {
+    min-width: 0; padding: 24px 18px; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .steps-list .step-number { position: static; display: block; margin-bottom: 16px; }
+  .steps-list .step-card h3 { width: 100%; margin-bottom: 12px; font-size: 19.5px; }
+  .steps-list .step-card p { width: 100%; font-size: 16.5px; }
+  /* Keep the FAQ illustration clear of the preceding step cards. */
+  .faq-panel { padding-top: 120px; }
+}
+
+/* Centered FAQ with balanced headings, readable line lengths and clear spacing. */
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .faq-panel .faq-list {
+    width: min(100%, 760px); margin: 48px auto 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px; align-items: start;
+  }
+  .faq-panel .faq-list > li {
+    min-width: 0; padding: 0; border: 0; border-radius: 0;
+    background: none; box-shadow: none; overflow: visible;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .faq-panel .faq-question {
+    width: 100%; max-width: 640px; margin: 0 0 14px;
+    font-size: 20px; font-weight: 650; line-height: 1.45;
+    color: #ded3e4; text-wrap: balance;
+  }
+  .faq-panel .faq-question button { display: none; }
+  .faq-panel .faq-static-question { display: block; }
+  .faq-panel .faq-list li .faq-answer {
+    display: block; width: 100%; max-width: 680px;
+    visibility: visible; transition: none;
+  }
+  .faq-panel .faq-answer-inner { padding: 0; overflow: visible; }
+  .faq-panel .faq-answer p {
+    padding: 0; font-size: 16.5px; line-height: 1.75; text-align: center;
+    color: rgba(200,192,204,.8); text-wrap: pretty;
+  }
+}
+
+/* Two compact service cards centered beneath their section heading. */
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .other-services-panel {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 420px));
+    justify-content: center; gap: 24px;
+    padding: 64px clamp(24px, 4vw, 64px) 72px;
+  }
+  .other-services-title, .other-services-intro { grid-column: 1 / -1; }
+  .other-services-title { margin: 0; }
+  .other-services-intro { max-width: 620px; margin: 0 auto 8px; }
+  .other-services-panel .service-card { min-width: 0; display: flex; flex-direction: column; }
+  .other-services-panel .service-card + .service-card { margin-top: 0; }
+  .other-services-panel .service-card-cta { margin-top: auto; }
+}
+
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .contact-card { border: 0; background: transparent; }
+  .contact-socials { border-top: 0; }
+}

@@ -165,7 +165,9 @@
     });
   }
 
-  function setMenu(open) {
+  const desktopMenu = matchMedia('(min-width: 1200px)');
+  function setMenu(open, restoreFocus = true) {
+    if (open && desktopMenu.matches) return;
     if (open) setLanguageMenu(false);
     phone.style.setProperty('--menu-scroll-top', `${phone.scrollTop}px`);
     veil.hidden = !open;
@@ -177,8 +179,14 @@
     document.documentElement.classList.toggle('menu-locked', open);
     document.body.classList.toggle('menu-locked', open);
     if (open) close.focus({preventScroll: true});
-    else burger.focus({preventScroll: true});
+    else if (restoreFocus) burger.focus({preventScroll: true});
   }
+  desktopMenu.addEventListener('change', event => {
+    if (event.matches && phone.classList.contains('menu-open')) {
+      setMenu(false, false);
+      document.querySelector('.desktop-nav a[aria-current="page"]').focus({preventScroll: true});
+    }
+  });
   burger.addEventListener('click', () => setMenu(true));
   close.addEventListener('click', () => setMenu(false));
   veil.addEventListener('click', () => setMenu(false));
@@ -198,7 +206,6 @@
       }
     }
   });
-  const landscapeMenu = matchMedia('(orientation: landscape) and (max-height: 600px) and (max-width: 1100px)');
   window.addEventListener('resize', () => {
     requestAnimationFrame(() => {
       if (phone.classList.contains('menu-open')) {
@@ -208,17 +215,19 @@
   }, {passive: true});
   function blockScroll(event) {
     if (!phone.classList.contains('menu-open')) return;
-    if (landscapeMenu.matches && drawer.contains(event.target)) return;
+    if (drawer.contains(event.target)) return;
     event.preventDefault();
   }
   document.addEventListener('touchmove', blockScroll, {passive: false});
   document.addEventListener('wheel', blockScroll, {passive: false});
-  drawer.querySelector('a[aria-current="page"]').addEventListener('click', event => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    setMenu(false);
-    phone.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-  });
+  for (const link of document.querySelectorAll('.drawer a[aria-current="page"], .desktop-nav a[aria-current="page"]')) {
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (phone.classList.contains('menu-open')) setMenu(false);
+      phone.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    });
+  }
   // Close before navigation so returning through browser history stays usable.
   for (const link of drawer.querySelectorAll('[data-site-anchor]')) {
     link.addEventListener('click', () => setMenu(false));

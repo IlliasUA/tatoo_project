@@ -1,3 +1,4 @@
+.faq-static-question { display: none; }
 .faq-list li { padding: 0; }
 .faq-question { margin: 0; font: inherit; }
 .faq-question button {

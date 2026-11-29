@@ -6,7 +6,7 @@
   const track = section.querySelector('.reviews-track');
   const originals = [...track.children];
   const status = section.querySelector('[role="status"]');
-  const landscapeLayout = matchMedia('(orientation: landscape) and (max-height: 600px) and (max-width: 1100px)');
+  const landscapeLayout = matchMedia('(orientation: landscape) and (max-height: 600px) and (max-width: 1100px), (min-width: 768px) and (min-height: 601px), (min-width: 1101px)');
   const count = originals.length;
   if (count < 2) return;
   // Full copies on both sides keep both neighboring previews present at the seam.

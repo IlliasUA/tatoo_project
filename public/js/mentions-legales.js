@@ -7,12 +7,13 @@
   const veil = document.getElementById('veil');
   const content = document.querySelector('.legal-content');
   const header = document.querySelector('.site-header');
-  const landscape = matchMedia('(orientation: landscape) and (max-height: 600px) and (max-width: 1100px)');
+  const desktop = matchMedia('(min-width: 1200px)');
   const home = location.protocol === 'file:' ? 'index.html' : './';
   document.querySelectorAll('[data-site-anchor]').forEach(link => {
     link.href = `${home}#${link.dataset.siteAnchor}`;
   });
-  function setMenu(open) {
+  function setMenu(open, restoreFocus = true) {
+    if (open && desktop.matches) return;
     phone.style.setProperty('--menu-scroll-top', `${phone.scrollTop}px`);
     veil.hidden = !open;
     drawer.inert = !open;
@@ -22,8 +23,15 @@
     phone.classList.toggle('menu-open', open);
     document.documentElement.classList.toggle('menu-locked', open);
     document.body.classList.toggle('menu-locked', open);
-    (open ? close : burger).focus({preventScroll: true});
+    if (open) close.focus({preventScroll: true});
+    else if (restoreFocus) burger.focus({preventScroll: true});
   }
+  desktop.addEventListener('change', event => {
+    if (event.matches && phone.classList.contains('menu-open')) {
+      setMenu(false, false);
+      document.querySelector('.desktop-nav a').focus({preventScroll: true});
+    }
+  });
   burger.addEventListener('click', () => setMenu(true));
   close.addEventListener('click', () => setMenu(false));
   veil.addEventListener('click', () => setMenu(false));
@@ -39,7 +47,7 @@
   });
   function blockScroll(event) {
     if (!phone.classList.contains('menu-open')) return;
-    if (landscape.matches && drawer.contains(event.target)) return;
+    if (drawer.contains(event.target)) return;
     event.preventDefault();
   }
   document.addEventListener('touchmove', blockScroll, {passive: false});

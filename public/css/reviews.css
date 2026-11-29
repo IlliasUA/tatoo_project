@@ -30,3 +30,18 @@
 .review-card.is-prev { transform-origin: right center; }
 .review-card.is-next { transform-origin: left center; }
 .reviews-track.is-resetting, .reviews-track.is-resetting .review-card { transition: none !important; }
+
+/* Tablet and computer layouts keep the three original reviews in a static row. */
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .reviews-panel .reviews-viewport { overflow: visible; }
+  .reviews-panel .reviews-track {
+    display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: center;
+    width: 80%; max-width: none; margin: 0 auto; padding: 0;
+    gap: clamp(8px, 1.8vw, 32px); transform: none; transition: none; will-change: auto;
+  }
+  .reviews-track > [data-review-clone] { display: none; }
+  .reviews-panel .reviews-track .review-card {
+    width: 100%; min-width: 0; margin: 0; opacity: 1; filter: none;
+    transform: none; transition: none; cursor: default;
+  }
+}

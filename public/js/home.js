@@ -66,6 +66,8 @@
   // Anchor decorative artwork to the layout with FAQ answers collapsed.
   // This also preserves those anchors on a real resize while an answer is open.
   function faqExpansionBefore(element) {
+    // Wide layouts show answers permanently: their height belongs to the base layout.
+    if (window.matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)').matches) return 0;
     let height = 0;
     for (const answer of document.querySelectorAll('.faq-answer')) {
       if (answer.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) {
@@ -210,7 +212,7 @@
 
   const serviceReturnKey = 'alina-maquillage-return';
   const serviceRestoreKey = 'alina-maquillage-restore';
-  document.querySelectorAll('#maquillage-permanent-link, #formation-link, .drawer nav a[href="maquillage-permanent.html"], .drawer nav a[href="formation.html"]').forEach(link => link.addEventListener('click', () => {
+  document.querySelectorAll('#maquillage-permanent-link, #formation-link, .drawer nav a[href="maquillage-permanent.html"], .drawer nav a[href="formation.html"], .desktop-nav a[href="maquillage-permanent.html"], .desktop-nav a[href="formation.html"]').forEach(link => link.addEventListener('click', () => {
     try {
       sessionStorage.setItem(serviceReturnKey, JSON.stringify({
         url: location.href,
@@ -257,15 +259,19 @@
   function preventMenuScroll(event) {
     if (!phone.classList.contains('menu-open')) return;
     const landscape = window.matchMedia('(orientation: landscape) and (max-height: 600px) and (max-width: 1100px)').matches;
-    if (landscape && event.target.closest?.('.drawer')) return;
+    const wideLayout = window.matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)').matches;
+    if ((landscape || wideLayout) && event.target.closest?.('.drawer')) return;
     event.preventDefault();
   }
   document.addEventListener('touchmove', preventMenuScroll, { passive: false });
   document.addEventListener('wheel', preventMenuScroll, { passive: false });
+  window.matchMedia('(min-width: 1200px)').addEventListener('change', event => {
+    if (event.matches && phone.classList.contains('menu-open')) setMenu(false);
+  });
   burger.addEventListener('click', () => setMenu(true));
   close.addEventListener('click', () => setMenu(false));
   veil.addEventListener('click', () => setMenu(false));
-  document.querySelectorAll('.drawer nav a').forEach((link) => {
+  document.querySelectorAll('.drawer nav a, .desktop-nav a').forEach((link) => {
     link.addEventListener('click', (event) => {
       setMenu(false);
       if (!link.getAttribute('href')?.startsWith('#')) return;
@@ -308,21 +314,17 @@
   }
 
   document.querySelectorAll('.style-card-inner').forEach((inner) => {
-    if (inner.querySelector('.style-card-volume')) return;
+    if (inner.querySelector('.style-card-edge')) return;
 
-    const volume = document.createDocumentFragment();
-    const halfDepth = 4.8;
-    const sliceStep = 0.4;
-
-    for (let depth = -halfDepth; depth <= halfDepth; depth += sliceStep) {
-      const slice = document.createElement('span');
-      slice.className = 'style-card-volume';
-      slice.setAttribute('aria-hidden', 'true');
-      slice.style.setProperty('--depth-z', `${depth.toFixed(1)}px`);
-      volume.appendChild(slice);
+    // Four narrow side planes form the thickness without opaque full-card slices.
+    const edges = document.createDocumentFragment();
+    for (const side of ['top', 'right', 'bottom', 'left']) {
+      const edge = document.createElement('span');
+      edge.className = `style-card-edge style-card-edge--${side}`;
+      edge.setAttribute('aria-hidden', 'true');
+      edges.appendChild(edge);
     }
-
-    inner.prepend(volume);
+    inner.prepend(edges);
   });
 
   document.querySelectorAll('[data-flip-card]').forEach((card) => {
@@ -344,7 +346,7 @@
     if (cardName === 'FINE LINE') {
       const sourceImage = back.querySelector('img');
       if (sourceImage) {
-        sourceImage.src = '/fine-line-card-source.png';
+        sourceImage.src = 'images/fine-line-card-source.png';
         sourceImage.removeAttribute('srcset');
         sourceImage.decoding = 'async';
       }
@@ -353,7 +355,7 @@
     if (cardName === 'BLACK & GREY' && !front.querySelector('.style-card-silhouette--black-grey')) {
       const silhouette = document.createElement('img');
       silhouette.className = 'style-card-silhouette--black-grey';
-      silhouette.src = '/black-grey-tattoo-silhouette.png';
+      silhouette.src = 'images/black-grey-tattoo-silhouette.png';
       silhouette.alt = '';
       silhouette.decoding = 'async';
       silhouette.setAttribute('aria-hidden', 'true');
@@ -363,7 +365,7 @@
     if (cardName === 'PROJETS UNIQUES' && !front.querySelector('.style-card-silhouette--unique')) {
       const silhouette = document.createElement('img');
       silhouette.className = 'style-card-silhouette--unique';
-      silhouette.src = '/unique-tattoo-silhouette.png';
+      silhouette.src = 'images/unique-tattoo-silhouette.png';
       silhouette.alt = '';
       silhouette.decoding = 'async';
       silhouette.setAttribute('aria-hidden', 'true');
