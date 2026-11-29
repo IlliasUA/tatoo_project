@@ -1,6 +1,33 @@
 # Alina Tattoo Artiste
 
-Все актуальные файлы сайта находятся в `public/`. Сайт статический: HTML, CSS, JavaScript и изображения. PHP и MySQL для его запуска не требуются.
+Интерфейс сайта находится в `public/`: HTML, CSS, JavaScript и изображения. В `backend/` добавлено API AdonisJS / TypeScript для формы обращения, с хранением в MySQL 8.4. PHP не используется. Реальная отправка формы пока выключена до настройки домена и Resend.
+
+Порядок создания файлов, запуск и подключение почты: [docs/contact-form.md](docs/contact-form.md).
+
+Переключение языков и работа со словарями: [docs/localization.md](docs/localization.md).
+
+## Изменения от 29 ноября 2026
+
+- Все пять страниц поддерживают французский, русский и английский: главная, портфолио, обучение, перманентный макияж и юридическая информация. Язык выбирается в шапке и сохраняется при переходах. Прямые ссылки: `/?lang=fr`, `/?lang=ru`, `/?lang=en`.
+- Переводятся тексты, навигация, FAQ, форма обращения, её сообщения, подписи доступности, заголовки страниц и описания. Общий переключатель находится в `public/js/i18n.js`, словари — в `public/js/locales/ru.js` и `en.js`, языковые стили — в `public/css/i18n.css`.
+- Логотип `ALINA / TATTOO ARTIST`, приветствие `Bonjour ♡` и сами отзывы сохраняются в оригинале. Логотип и приветствие исключены из перевода через `data-no-i18n`. Наклон `Bonjour ♡` на планшетах и ПК составляет −3°, как на мобильной версии.
+- Русский заголовок страницы обучения: «Научиться искусству татуировки». Заголовок перманентного макияжа: «Ваш неповторимый взгляд»; на широких экранах он уменьшен, перенос внутри слова запрещён.
+- Ботаническая композиция справа от биографии увеличена на планшетах и ПК, опущена на 60 px; при ширине от 1200 px дополнительно сдвинута влево на 42 px. На мобильных сохранена привязка к началу биографии. Привязка пересчитывается после изменения размера окна и языка.
+- Оформление и подготовка карточек стилей используют постоянные атрибуты `data-style`, а не переведённые `aria-label`. Это сохраняет маски, фоновые рисунки и скрытие декоративных значков при смене языка.
+- Меню получили общий стеклянный стиль, подготовленный портрет и эффекты наведения. В портфолио боковое меню используется до 1200 px; выше показывается навигация в шапке.
+- FAQ раскрывается по нажатию на всех размерах экрана. Нижние секции используют общую сетку шириной до 1200 px и согласованные отступы. На планшетах этапы записи расположены в сетке 2×2, на ПК — в четыре колонки. Иллюстрации этапов находятся в `public/images/steps/`.
+- Добавлена форма обращения с изображениями-референсами, API AdonisJS и MySQL; подробности и запуск из свежего клона описаны в [гиде формы](docs/contact-form.md). Приём заявок остаётся выключенным до настройки домена и почты.
+- Обновлены версии подключаемых CSS и JavaScript, чтобы после перезагрузки страниц применялись актуальные файлы. Сгенерированные материалы проверки в `output/` остаются локальными и исключены из Git.
+
+Проверки без браузера:
+
+```sh
+node --test scripts/i18n.test.cjs scripts/contact-form.test.cjs
+npm --prefix backend run typecheck
+npm --prefix backend run build
+```
+
+Первая команда проверяет переключение трёх языков, сохранность логотипа и отзывов, динамические подписи и поведение формы. Вторая проверяет типы TypeScript, третья собирает сервер. Перед коммитом прошли 19 интерфейсных и 18 серверных тестов. Серверные тесты использовали отдельную базу `alina_test` и подмену почты. Команды для них приведены в гиде формы. Новые переводы и последние визуальные правки в браузере не проверялись по просьбе пользователя.
 
 ## Структура
 
@@ -8,11 +35,13 @@
 - `public/formation.html` — Formation.
 - `public/maquillage-permanent.html` — Maquillage permanent.
 - `public/mentions-legales.html` — юридическая информация.
+- `public/portfolio.html` — полное портфолио.
 - `public/` — также все опубликованные стили, скрипты и медиа.
 - `assets/` — материалы и подготовленные изображения.
 - `scripts/` — вспомогательные скрипты обработки изображений; некоторые исходные фотографии читаются с Desktop/iCloud, они не нужны для запуска сайта.
 - `preview/nginx-default.conf` — настройки nginx.
 - `compose.yaml` — конфигурация локального Docker-превью.
+- `backend/` — API контактной формы, MySQL-миграции и тесты.
 - `backups/` — резервные копии до объединения и старые рабочие копии файлов.
 
 ## Запуск
@@ -20,10 +49,11 @@
 Из папки проекта:
 
 ```sh
-docker compose up -d
+node scripts/setup-contact-env.mjs
+docker compose up -d --build
 ```
 
-Команда запускает nginx в фоне. Docker Desktop должен быть запущен. Превью: http://127.0.0.1:8080.
+Первая команда один раз создаёт локальные настройки со случайными паролями; на текущем компьютере они уже созданы. Вторая собирает и запускает nginx, AdonisJS и MySQL в фоне. Docker Desktop должен быть запущен. Превью: http://127.0.0.1:8080.
 
 ```sh
 docker compose ps
@@ -97,7 +127,7 @@ The Tattoo Artist section shares responsive-home.css: photo on the left and biog
 
 ### Portfolio catalogue and future admin integration
 
-`public/data/portfolio.json` is the current shared data source. Each entry has id, src, alt, width, height, pinned and published. A published entry with pinned=false appears on the all-works page and desktop strip, but not on the phone homepage. Add the image file to public/images and add its catalogue entry; no gallery HTML editing is required. The backend/admin does not exist yet: its future media API can replace the URL supplied by data-portfolio-source, using the same fields. Existing static HTML images remain a loading/error fallback.
+`public/data/portfolio.json` is the current shared data source. Each entry has id, src, alt, width, height, pinned and published. A published entry with pinned=false appears on the all-works page and desktop strip, but not on the phone homepage. Add the image file to public/images and add its catalogue entry; no gallery HTML editing is required. The portfolio admin interface and media API do not exist yet; a future media API can replace the URL supplied by data-portfolio-source, using the same fields. The current backend serves the contact form. Existing static HTML images remain a loading/error fallback.
 
 Checks cover catalogue additions, filtering unpublished/external entries, responsive pinned/all selection, duplicate strip groups, viewer pause/resume, zoom and pinch, plus asset HTTP checks. No browser QA was performed.
 

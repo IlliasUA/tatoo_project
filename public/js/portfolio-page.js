@@ -38,7 +38,7 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && language.classList.contains('open')) { setOpen(false); trigger.focus({preventScroll: true}); }
   });
-  const wideLayout = matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)');
+  const wideLayout = matchMedia('(min-width: 1200px)');
   const drawer = document.getElementById('service-menu');
   const burger = document.getElementById('burger');
   const closeMenu = document.getElementById('close');

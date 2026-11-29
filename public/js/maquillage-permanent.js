@@ -17,7 +17,6 @@
   const languageTrigger = document.getElementById('languageTrigger');
   const languageMenu = document.getElementById('language-menu');
   const languageButtons = [...languageMenu.querySelectorAll('[data-lang]')];
-  const languageKey = 'alina-maquillage-language';
   const translations = {
     FR: {
       lang: 'fr', title: 'Maquillage permanent à Montpellier — Alina',
@@ -30,7 +29,7 @@
       brandAria: 'Alina Tattoo Artist — accueil', chooseLanguage: 'Choisir la langue',
       openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu', mainMenu: 'Menu principal',
       contactAlina: 'Contacter Alina', instagram: 'Ouvrir le profil Instagram d’Alina',
-      whatsapp: 'WhatsApp — coordonnées de contact d’Alina'
+      whatsapp: 'Ouvrir une conversation WhatsApp avec Alina'
     },
     ENG: {
       lang: 'en', title: 'Permanent makeup in Montpellier — Alina',
@@ -43,7 +42,7 @@
       brandAria: 'Alina Tattoo Artist — home', chooseLanguage: 'Choose your language',
       openMenu: 'Open menu', closeMenu: 'Close menu', mainMenu: 'Main menu',
       contactAlina: 'Contact Alina', instagram: 'Open Alina’s Instagram profile',
-      whatsapp: 'WhatsApp — Alina’s contact details'
+      whatsapp: 'Open a WhatsApp conversation with Alina'
     },
     RUS: {
       lang: 'ru', title: 'Перманентный макияж в Монпелье — Алина',
@@ -56,7 +55,7 @@
       brandAria: 'Alina Tattoo Artist — главная', chooseLanguage: 'Выбрать язык',
       openMenu: 'Открыть меню', closeMenu: 'Закрыть меню', mainMenu: 'Основное меню',
       contactAlina: 'Связаться с Алиной', instagram: 'Открыть профиль Алины в Instagram',
-      whatsapp: 'WhatsApp — контактные данные Алины'
+      whatsapp: 'Открыть чат с Алиной в WhatsApp'
     }
   };
   Promise.all(photos.map(photo => photo.decode()))
@@ -80,7 +79,10 @@
   }
   function setLanguage(code) {
     const selected = Object.hasOwn(translations, code) ? code : 'FR';
-    const copy = translations[selected];
+    const dictionary = selected === 'RUS' ? window.AlinaRussian : window.AlinaEnglish;
+    const copy = selected === 'FR' ? translations.FR
+      : Object.fromEntries(Object.entries(translations.FR).map(([key, source]) =>
+        [key, dictionary[source] || translations[selected][key]]));
     document.documentElement.lang = copy.lang;
     document.title = copy.title;
     document.querySelector('meta[name="description"]').setAttribute('content', copy.description);
@@ -94,7 +96,6 @@
     for (const button of languageButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.lang === selected));
     }
-    try { sessionStorage.setItem(languageKey, selected); } catch {}
     setLanguageMenu(false);
     measureHeroCopy();
   }
@@ -132,9 +133,8 @@
   language.addEventListener('focusout', event => {
     if (!language.contains(event.relatedTarget)) setLanguageMenu(false);
   });
-  let initialLanguage = 'FR';
-  try { initialLanguage = sessionStorage.getItem(languageKey) || 'FR'; } catch {}
-  setLanguage(initialLanguage);
+  setLanguage('FR');
+  document.addEventListener('alina:languagechange', event => setLanguage(event.detail.language));
 
   for (const link of document.querySelectorAll('[data-site-anchor]')) {
     link.href = `${home}#${link.dataset.siteAnchor}`;

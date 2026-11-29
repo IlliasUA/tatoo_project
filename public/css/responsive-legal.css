@@ -94,7 +94,7 @@
   }
   .desktop-nav a:hover { color: #e0a9ef; background: rgba(255,255,255,.05); }
   .desktop-nav a:focus-visible { outline: 2px solid #d497e6; outline-offset: 4px; }
-  .desktop-nav a:last-child { padding-right: 0; }
+  .desktop-nav a:last-child { padding-right: 10px; }
   .header-actions {
     grid-column: 3; min-width: 0;
     display: flex; justify-content: flex-end;

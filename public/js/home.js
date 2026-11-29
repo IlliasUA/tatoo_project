@@ -14,8 +14,7 @@
   const heroComposition = document.querySelector('.hero-botanical-composition');
   const aboutPanel = document.getElementById('about');
   const botanicalAnchor = document.getElementById('botanical-anchor');
-  const botanicalLines = heroComposition?.querySelector('#vector-overlay');
-  let botanicalAnchorInset = null;
+  const botanicalLines = heroComposition?.querySelector('.hero-botanical-canvas');
   if (heroComposition && aboutPanel) aboutPanel.prepend(heroComposition);
   const roseComposition = document.querySelector('.rose-composition');
   const galleryPanel = document.getElementById('portfolio');
@@ -28,6 +27,8 @@
   let birdScrollReference = 0;
   const servicesPanel = document.getElementById('other-services');
   const servicesTitle = document.getElementById('other-services-title');
+  const faqCharacter = document.querySelector('.faq-character');
+  let characterScrollReference = 0;
   const lowerArtworkLayer = document.createElement('div');
   lowerArtworkLayer.className = 'lower-artwork-layer';
   lowerArtworkLayer.setAttribute('aria-hidden', 'true');
@@ -66,8 +67,6 @@
   // Anchor decorative artwork to the layout with FAQ answers collapsed.
   // This also preserves those anchors on a real resize while an answer is open.
   function faqExpansionBefore(element) {
-    // Wide layouts show answers permanently: their height belongs to the base layout.
-    if (window.matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)').matches) return 0;
     let height = 0;
     for (const answer of document.querySelectorAll('.faq-answer')) {
       if (answer.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) {
@@ -78,14 +77,32 @@
   }
 
   function alignBotanicalComposition() {
+    const character = faqCharacter;
+    const wideArtwork = window.matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)').matches;
+    const characterParent = wideArtwork ? lowerArtworkLayer : document.getElementById('faq-title');
+    if (character && characterParent && character.parentElement !== characterParent) {
+      characterParent.append(character);
+    }
+    if (character && wideArtwork && servicesPanel && servicesTitle) {
+      const titleRect = servicesTitle.getBoundingClientRect();
+      const firstCard = servicesPanel.querySelector('.service-card').getBoundingClientRect();
+      const phoneOrigin = phone.getBoundingClientRect().top + phone.clientTop;
+      const expansion = faqExpansionBefore(servicesPanel);
+      characterScrollReference = phone.scrollTop + servicesPanel.getBoundingClientRect().top - phoneOrigin - expansion - siteHeader.offsetHeight;
+      character.style.setProperty('--faq-art-top', `${phone.scrollTop + (titleRect.top + firstCard.top) / 2 - phoneOrigin - expansion}px`);
+    }
     const anchorLine = botanicalAnchor?.getClientRects()[0];
-    if (anchorLine && botanicalLines && heroComposition) {
-      // Measure the artwork's internal anchor once, before its reveal changes SVG bounds.
-      // Both rectangles share the outer transform, so it cancels from this difference.
-      if (botanicalAnchorInset === null) {
-        botanicalAnchorInset = botanicalLines.getBoundingClientRect().top -
-          heroComposition.getBoundingClientRect().top;
-      }
+    if (wideArtwork && heroComposition && aboutPanel) {
+      // Start beside the section heading, independently of canvas loading and text wrapping.
+      const heading = aboutPanel.querySelector('.about-role');
+      const headingTop = heading.getBoundingClientRect().top -
+        aboutPanel.getBoundingClientRect().top - aboutPanel.clientTop;
+      heroComposition.style.setProperty('--botanical-top', `${Math.max(0, headingTop - 24)}px`);
+    } else if (anchorLine && botanicalLines && heroComposition && botanicalLines.getClientRects().length) {
+      // Restore the mobile anchor at the first biography line, using the visible canvas.
+      // Recalculate after resizing so tablet/desktop geometry is never reused on mobile.
+      const botanicalAnchorInset = botanicalLines.getBoundingClientRect().top -
+        heroComposition.getBoundingClientRect().top;
       const localAnchor = anchorLine.top - aboutPanel.getBoundingClientRect().top - aboutPanel.clientTop;
       heroComposition.style.setProperty('--botanical-top', `${localAnchor - botanicalAnchorInset}px`);
     }
@@ -149,6 +166,10 @@
   function updateSmartHeader() {
     headerScrollFrame = null;
     const currentScroll = Math.max(phone.scrollTop, 0);
+    if (faqCharacter && faqCharacter.parentElement === lowerArtworkLayer) {
+      const offset = reducedBotanicalMotion.matches ? 0 : (currentScroll - characterScrollReference) * .2;
+      faqCharacter.style.setProperty('--character-scroll-offset', `${offset}px`);
+    }
     siteHeader.classList.toggle('is-scrolled', currentScroll > 8);
     if (birdComposition) {
       // No scrollHeight, answer height, easing tail or native timeline progress here.
@@ -332,6 +353,7 @@
     const front = card.querySelector('.style-card-front');
     const back = card.querySelector('.style-card-back');
     const cardName = card.querySelector('h3')?.textContent.trim() || 'STYLE';
+    const cardStyle = card.dataset.style;
     const hasBackImage = Boolean(back.querySelector('img'));
 
     if (!front.querySelector('.style-card-interaction-hint')) {
@@ -343,7 +365,7 @@
     }
     card.setAttribute('aria-label', `${cardName} — touchez ou faites glisser la carte pour ${hasBackImage ? 'voir un exemple' : 'voir le verso'}`);
 
-    if (cardName === 'FINE LINE') {
+    if (cardStyle === 'fine-line') {
       const sourceImage = back.querySelector('img');
       if (sourceImage) {
         sourceImage.src = 'images/fine-line-card-source.png';
@@ -352,7 +374,7 @@
       }
     }
 
-    if (cardName === 'BLACK & GREY' && !front.querySelector('.style-card-silhouette--black-grey')) {
+    if (cardStyle === 'black-grey' && !front.querySelector('.style-card-silhouette--black-grey')) {
       const silhouette = document.createElement('img');
       silhouette.className = 'style-card-silhouette--black-grey';
       silhouette.src = 'images/black-grey-tattoo-silhouette.png';
@@ -362,7 +384,7 @@
       front.prepend(silhouette);
     }
 
-    if (cardName === 'PROJETS UNIQUES' && !front.querySelector('.style-card-silhouette--unique')) {
+    if (cardStyle === 'unique' && !front.querySelector('.style-card-silhouette--unique')) {
       const silhouette = document.createElement('img');
       silhouette.className = 'style-card-silhouette--unique';
       silhouette.src = 'images/unique-tattoo-silhouette.png';
@@ -372,7 +394,7 @@
       front.prepend(silhouette);
     }
 
-    if (cardName === 'FINE LINE' && !back.querySelector('.style-card-focus-image--fine-line')) {
+    if (cardStyle === 'fine-line' && !back.querySelector('.style-card-focus-image--fine-line')) {
       const sourceImage = back.querySelector('img');
       if (sourceImage) {
         const focusImage = sourceImage.cloneNode(false);
@@ -384,7 +406,7 @@
       }
     }
 
-    if (cardName === 'PROJETS UNIQUES' && !back.querySelector('.style-card-focus-image--unique')) {
+    if (cardStyle === 'unique' && !back.querySelector('.style-card-focus-image--unique')) {
       const sourceImage = back.querySelector('img');
       if (sourceImage) {
         const focusImage = sourceImage.cloneNode(false);

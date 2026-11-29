@@ -2,18 +2,26 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+  <script src="js/locales/ru.js?v=2" defer></script>
+  <script src="js/locales/en.js?v=1" defer></script>
+  <script src="js/i18n.js?v=2" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alina Tattoo Artist</title>
-<link rel="stylesheet" href="css/home.css?v=5">
+<link rel="stylesheet" href="css/home.css?v=7">
   <link rel="stylesheet" href="css/reviews.css?v=6">
   <script src="js/reviews.js?v=5" defer></script>
   <link rel="stylesheet" href="css/faq.css?v=2">
-  <script src="js/faq.js?v=3" defer></script>
+  <script src="js/faq.js?v=4" defer></script>
   <link rel="stylesheet" href="css/landscape-home.css?v=11">
-  <link rel="stylesheet" href="css/responsive-home.css?v=28">
+  <link rel="stylesheet" href="css/responsive-home.css?v=56">
   <link rel="stylesheet" href="css/portfolio.css?v=6">
   <script src="js/portfolio.js?v=5" defer></script>
   <link rel="stylesheet" href="css/language-glass.css?v=1">
+  <link rel="stylesheet" href="css/drawer-glass.css?v=6">
+  <link rel="stylesheet" href="css/interactive-hover.css?v=5">
+  <link rel="stylesheet" href="css/contact-form.css?v=3">
+  <script src="js/contact-form.js?v=2" defer></script>
+  <link rel="stylesheet" href="css/i18n.css?v=4">
 </head>
 <body>
 
@@ -21,7 +29,7 @@
   <div class="phone-shell">
     <header class="site-header">
       <a class="brand" href="#" aria-label="Alina Tattoo Artist — accueil">
-        <span class="logo-copy"><span class="logo-name">ALINA</span><span class="logo-subtitle">TATTOO ARTIST</span></span>
+        <span class="logo-copy" data-no-i18n><span class="logo-name">ALINA</span><span class="logo-subtitle">TATTOO ARTIST</span></span>
       </a>
 
       <nav class="desktop-nav" aria-label="Navigation principale">
@@ -38,9 +46,9 @@
           <a class="contact-social-link" href="https://www.instagram.com/alynaa_beauty/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir le profil Instagram d’Alina">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".8" fill="currentColor" stroke="none"/></svg>
           </a>
-          <button class="contact-social-link contact-social-link--whatsapp" type="button" aria-label="Ouvrir une conversation WhatsApp avec Alina" title="Connexion WhatsApp à venir">
+          <a class="contact-social-link contact-social-link--whatsapp" aria-label="Ouvrir une conversation WhatsApp avec Alina" href="https://api.whatsapp.com/send/?phone=33781689669&amp;text&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.2Z"/><path d="M8.2 7.8c.2-.4.4-.4.7-.4h.5l1 2.3c.1.3.1.5-.1.7l-.7.8c-.2.2-.1.4 0 .6.7 1.2 1.7 2.1 3 2.7.2.1.4.1.6-.1l.9-1c.2-.2.4-.2.7-.1l2.1 1c.3.1.4.3.4.5 0 .7-.3 1.4-.9 1.8-.5.4-1.2.6-1.9.5-1.2-.2-2.5-.7-3.8-1.6-2-1.4-3.4-3.2-3.8-4.5-.3-1-.1-2.2.3-2.8Z"/></svg>
-          </button>
+          </a>
         </div>
         <div class="language" id="language">
           <button class="language-trigger" id="languageTrigger" aria-expanded="false" aria-label="Choisir la langue">
@@ -81,201 +89,7 @@
     <div class="hero-botanical-composition" aria-hidden="true">
       <img class="hero-botanical-original" src="images/hero-botanical.png" alt="">
       <canvas class="hero-botanical-canvas" width="1122" height="1402"></canvas>
-    <svg class="tattoo-stage" viewBox="0 0 720 1080" role="img" aria-labelledby="tattoo-title tattoo-desc">
-      <title id="tattoo-title">Composition florale et orbites célestes</title>
-      <desc id="tattoo-desc">Une composition botanique se dessine progressivement, puis flotte très légèrement.</desc>
 
-      <defs>
-        <filter id="violet-glow" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="blurred"/>
-          <feFlood flood-color="#a84ed4" flood-opacity=".24" result="glow-color"/>
-          <feComposite in="glow-color" in2="blurred" operator="in" result="soft-glow"/>
-          <feMerge>
-            <feMergeNode in="soft-glow"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
-
-        <filter id="soft-art" x="-10%" y="-10%" width="120%" height="120%">
-          <feGaussianBlur stdDeviation=".18"/>
-        </filter>
-
-      </defs>
-
-      <g id="float-stage">
-        <g id="vector-overlay" class="vector-lines">
-          <g id="botanical" aria-label="Fleurs et feuilles">
-            <g id="flowers" aria-label="Fleurs">
-              <g id="flower-left-top-legacy" transform="translate(224 322)">
-                <path class="accent-line draw-line" d="M0 0 C-33 -21 -38 -54 -11 -61 C12 -67 23 -43 18 -17 C35 -42 63 -45 72 -23 C81 -1 57 15 29 15 C53 29 54 57 33 68 C10 79 -8 57 -7 31 C-23 55 -54 53 -62 30 C-69 10 -43 -5 -18 -6 C-40 -20 -41 -47 -22 -56"/>
-                <circle class="accent-line draw-line" cx="5" cy="5" r="12"/>
-                <path class="accent-fine draw-line" d="M-9 -7 L-27 -31 M12 -8 L30 -32 M18 10 L43 24 M2 19 L4 45 M-13 13 L-37 28"/>
-              </g>
-
-              <g id="flower-right-legacy" transform="translate(520 468) scale(.94)">
-                <path class="accent-line draw-line" d="M0 0 C-32 -20 -37 -51 -10 -59 C13 -65 25 -40 18 -16 C37 -40 64 -42 72 -20 C80 2 57 17 29 16 C52 31 52 57 31 68 C8 78 -9 57 -7 31 C-24 54 -53 51 -61 30 C-69 9 -43 -5 -18 -6 C-40 -20 -40 -46 -22 -55"/>
-                <circle class="accent-line draw-line" cx="5" cy="5" r="12"/>
-                <path class="accent-fine draw-line" d="M-8 -7 L-28 -30 M12 -8 L31 -31 M18 10 L43 23 M2 19 L4 44 M-13 13 L-37 27"/>
-              </g>
-
-              <g id="flower-left-bottom-legacy" transform="translate(252 642) scale(.88)">
-                <path class="accent-line draw-line" d="M0 0 C-31 -20 -36 -50 -10 -58 C12 -64 23 -40 18 -15 C35 -39 62 -41 70 -19 C78 1 55 16 28 15 C50 29 51 55 30 66 C8 76 -8 55 -7 30 C-23 52 -52 50 -60 29 C-67 9 -42 -5 -17 -6 C-39 -19 -40 -45 -21 -54"/>
-                <circle class="accent-line draw-line" cx="5" cy="5" r="11"/>
-              </g>
-
-              <g id="flower-tail-legacy" transform="translate(474 766) scale(.57)">
-                <path class="accent-line draw-line" d="M0 0 C-31 -20 -36 -50 -10 -58 C12 -64 23 -40 18 -15 C35 -39 62 -41 70 -19 C78 1 55 16 28 15 C50 29 51 55 30 66 C8 76 -8 55 -7 30 C-23 52 -52 50 -60 29 C-67 9 -42 -5 -17 -6 C-39 -19 -40 -45 -21 -54"/>
-                <circle class="accent-line draw-line" cx="5" cy="5" r="11"/>
-              </g>
-            </g>
-
-            <g id="flowers-detailed" aria-hidden="true" display="none">
-              <g id="flower-left-top" transform="translate(224 342) rotate(-8) scale(.9)">
-                <path class="accent-line petal draw-line" d="M-5 -6 C-18 -28 -15 -58 1 -68 C20 -57 23 -30 11 -7 C6 -2 0 -1 -5 -6 Z"/>
-                <path class="accent-line petal draw-line" d="M8 -5 C31 -30 61 -31 72 -13 C68 10 43 21 16 13 C10 9 7 2 8 -5 Z"/>
-                <path class="accent-line petal draw-line" d="M12 9 C43 14 55 42 42 61 C17 64 1 41 4 17 C5 11 8 9 12 9 Z"/>
-                <path class="accent-line petal draw-line" d="M-5 12 C-13 43 -40 54 -58 38 C-62 14 -40 -5 -14 -3 C-8 -2 -4 5 -5 12 Z"/>
-                <path class="accent-line petal draw-line" d="M-10 2 C-39 3 -57 -18 -48 -42 C-27 -57 -4 -39 3 -14 C5 -7 -2 0 -10 2 Z"/>
-                <circle class="accent-line draw-line" cx="2" cy="3" r="12"/>
-                <path class="accent-fine draw-line" d="M1 -8 C0 -24 1 -42 2 -59"/>
-                <path class="accent-fine draw-line" d="M11 -2 C27 -10 43 -15 61 -15"/>
-                <path class="accent-fine draw-line" d="M12 11 C24 25 32 39 36 53"/>
-                <path class="accent-fine draw-line" d="M-6 12 C-20 24 -35 33 -50 35"/>
-                <path class="accent-fine draw-line" d="M-10 1 C-23 -10 -34 -24 -41 -38"/>
-              </g>
-
-              <g id="flower-left-middle" transform="translate(197 431) rotate(12) scale(.66)">
-                <path class="accent-line petal draw-line" d="M-5 -6 C-18 -28 -15 -58 1 -68 C20 -57 23 -30 11 -7 C6 -2 0 -1 -5 -6 Z"/>
-                <path class="accent-line petal draw-line" d="M8 -5 C31 -30 61 -31 72 -13 C68 10 43 21 16 13 C10 9 7 2 8 -5 Z"/>
-                <path class="accent-line petal draw-line" d="M12 9 C43 14 55 42 42 61 C17 64 1 41 4 17 C5 11 8 9 12 9 Z"/>
-                <path class="accent-line petal draw-line" d="M-5 12 C-13 43 -40 54 -58 38 C-62 14 -40 -5 -14 -3 C-8 -2 -4 5 -5 12 Z"/>
-                <path class="accent-line petal draw-line" d="M-10 2 C-39 3 -57 -18 -48 -42 C-27 -57 -4 -39 3 -14 C5 -7 -2 0 -10 2 Z"/>
-                <circle class="accent-line draw-line" cx="2" cy="3" r="12"/>
-                <path class="accent-fine draw-line" d="M1 -8 C0 -24 1 -42 2 -59"/>
-                <path class="accent-fine draw-line" d="M11 -2 C27 -10 43 -15 61 -15"/>
-                <path class="accent-fine draw-line" d="M12 11 C24 25 32 39 36 53"/>
-                <path class="accent-fine draw-line" d="M-6 12 C-20 24 -35 33 -50 35"/>
-                <path class="accent-fine draw-line" d="M-10 1 C-23 -10 -34 -24 -41 -38"/>
-              </g>
-
-              <g id="flower-right" transform="translate(518 479) rotate(9) scale(.98)">
-                <path class="accent-line petal draw-line" d="M-5 -6 C-18 -28 -15 -58 1 -68 C20 -57 23 -30 11 -7 C6 -2 0 -1 -5 -6 Z"/>
-                <path class="accent-line petal draw-line" d="M8 -5 C31 -30 61 -31 72 -13 C68 10 43 21 16 13 C10 9 7 2 8 -5 Z"/>
-                <path class="accent-line petal draw-line" d="M12 9 C43 14 55 42 42 61 C17 64 1 41 4 17 C5 11 8 9 12 9 Z"/>
-                <path class="accent-line petal draw-line" d="M-5 12 C-13 43 -40 54 -58 38 C-62 14 -40 -5 -14 -3 C-8 -2 -4 5 -5 12 Z"/>
-                <path class="accent-line petal draw-line" d="M-10 2 C-39 3 -57 -18 -48 -42 C-27 -57 -4 -39 3 -14 C5 -7 -2 0 -10 2 Z"/>
-                <circle class="accent-line draw-line" cx="2" cy="3" r="12"/>
-                <path class="accent-fine draw-line" d="M1 -8 C0 -24 1 -42 2 -59"/>
-                <path class="accent-fine draw-line" d="M11 -2 C27 -10 43 -15 61 -15"/>
-                <path class="accent-fine draw-line" d="M12 11 C24 25 32 39 36 53"/>
-                <path class="accent-fine draw-line" d="M-6 12 C-20 24 -35 33 -50 35"/>
-                <path class="accent-fine draw-line" d="M-10 1 C-23 -10 -34 -24 -41 -38"/>
-              </g>
-
-              <g id="flower-left-bottom" transform="translate(244 624) rotate(-11) scale(.84)">
-                <path class="accent-line petal draw-line" d="M-5 -6 C-18 -28 -15 -58 1 -68 C20 -57 23 -30 11 -7 C6 -2 0 -1 -5 -6 Z"/>
-                <path class="accent-line petal draw-line" d="M8 -5 C31 -30 61 -31 72 -13 C68 10 43 21 16 13 C10 9 7 2 8 -5 Z"/>
-                <path class="accent-line petal draw-line" d="M12 9 C43 14 55 42 42 61 C17 64 1 41 4 17 C5 11 8 9 12 9 Z"/>
-                <path class="accent-line petal draw-line" d="M-5 12 C-13 43 -40 54 -58 38 C-62 14 -40 -5 -14 -3 C-8 -2 -4 5 -5 12 Z"/>
-                <path class="accent-line petal draw-line" d="M-10 2 C-39 3 -57 -18 -48 -42 C-27 -57 -4 -39 3 -14 C5 -7 -2 0 -10 2 Z"/>
-                <circle class="accent-line draw-line" cx="2" cy="3" r="12"/>
-                <path class="accent-fine draw-line" d="M1 -8 C0 -24 1 -42 2 -59"/>
-                <path class="accent-fine draw-line" d="M11 -2 C27 -10 43 -15 61 -15"/>
-                <path class="accent-fine draw-line" d="M12 11 C24 25 32 39 36 53"/>
-                <path class="accent-fine draw-line" d="M-6 12 C-20 24 -35 33 -50 35"/>
-                <path class="accent-fine draw-line" d="M-10 1 C-23 -10 -34 -24 -41 -38"/>
-              </g>
-
-              <g id="flower-left-lower-companion" transform="translate(303 686) rotate(14) scale(.64)">
-                <path class="accent-line petal draw-line" d="M-5 -6 C-18 -28 -15 -58 1 -68 C20 -57 23 -30 11 -7 C6 -2 0 -1 -5 -6 Z"/>
-                <path class="accent-line petal draw-line" d="M8 -5 C31 -30 61 -31 72 -13 C68 10 43 21 16 13 C10 9 7 2 8 -5 Z"/>
-                <path class="accent-line petal draw-line" d="M12 9 C43 14 55 42 42 61 C17 64 1 41 4 17 C5 11 8 9 12 9 Z"/>
-                <path class="accent-line petal draw-line" d="M-5 12 C-13 43 -40 54 -58 38 C-62 14 -40 -5 -14 -3 C-8 -2 -4 5 -5 12 Z"/>
-                <path class="accent-line petal draw-line" d="M-10 2 C-39 3 -57 -18 -48 -42 C-27 -57 -4 -39 3 -14 C5 -7 -2 0 -10 2 Z"/>
-                <circle class="accent-line draw-line" cx="2" cy="3" r="12"/>
-                <path class="accent-fine draw-line" d="M1 -8 C0 -24 1 -42 2 -59"/>
-                <path class="accent-fine draw-line" d="M11 -2 C27 -10 43 -15 61 -15"/>
-                <path class="accent-fine draw-line" d="M12 11 C24 25 32 39 36 53"/>
-                <path class="accent-fine draw-line" d="M-6 12 C-20 24 -35 33 -50 35"/>
-                <path class="accent-fine draw-line" d="M-10 1 C-23 -10 -34 -24 -41 -38"/>
-              </g>
-
-              <g id="flower-tail" transform="translate(466 760) rotate(-13) scale(.56)">
-                <path class="accent-line petal draw-line" d="M-5 -6 C-18 -28 -15 -58 1 -68 C20 -57 23 -30 11 -7 C6 -2 0 -1 -5 -6 Z"/>
-                <path class="accent-line petal draw-line" d="M8 -5 C31 -30 61 -31 72 -13 C68 10 43 21 16 13 C10 9 7 2 8 -5 Z"/>
-                <path class="accent-line petal draw-line" d="M12 9 C43 14 55 42 42 61 C17 64 1 41 4 17 C5 11 8 9 12 9 Z"/>
-                <path class="accent-line petal draw-line" d="M-5 12 C-13 43 -40 54 -58 38 C-62 14 -40 -5 -14 -3 C-8 -2 -4 5 -5 12 Z"/>
-                <path class="accent-line petal draw-line" d="M-10 2 C-39 3 -57 -18 -48 -42 C-27 -57 -4 -39 3 -14 C5 -7 -2 0 -10 2 Z"/>
-                <circle class="accent-line draw-line" cx="2" cy="3" r="12"/>
-                <path class="accent-fine draw-line" d="M1 -8 C0 -24 1 -42 2 -59"/>
-                <path class="accent-fine draw-line" d="M11 -2 C27 -10 43 -15 61 -15"/>
-                <path class="accent-fine draw-line" d="M12 11 C24 25 32 39 36 53"/>
-                <path class="accent-fine draw-line" d="M-6 12 C-20 24 -35 33 -50 35"/>
-                <path class="accent-fine draw-line" d="M-10 1 C-23 -10 -34 -24 -41 -38"/>
-              </g>
-            </g>
-
-            <g id="leaves" aria-label="Feuilles">
-              <path class="accent-line draw-line" d="M215 298 C184 282 171 254 176 226 C202 238 220 259 215 298 Z"/>
-              <path class="accent-fine draw-line" d="M179 232 L211 290 M187 249 L199 248 M194 263 L207 262"/>
-              <path class="accent-line draw-line" d="M204 349 C174 352 153 338 143 314 C170 310 195 321 204 349 Z"/>
-              <path class="accent-fine draw-line" d="M148 316 L197 346 M169 321 L168 336"/>
-              <path class="accent-line draw-line" d="M216 390 C184 402 158 393 141 373 C167 361 198 365 216 390 Z"/>
-              <path class="accent-fine draw-line" d="M146 374 L207 388 M171 373 L164 388"/>
-              <path class="accent-line draw-line" d="M194 582 C165 571 153 546 156 520 C181 530 200 553 194 582 Z"/>
-              <path class="accent-fine draw-line" d="M159 525 L190 575 M169 542 L183 540"/>
-              <path class="accent-line draw-line" d="M218 702 C188 711 163 701 149 679 C177 669 205 677 218 702 Z"/>
-              <path class="accent-fine draw-line" d="M155 680 L211 700 M179 680 L173 695"/>
-              <path class="accent-line draw-line" d="M508 387 C526 357 553 347 580 354 C568 381 541 398 508 387 Z"/>
-              <path class="accent-fine draw-line" d="M574 357 L517 385 M553 364 L554 378"/>
-              <path class="accent-line draw-line" d="M555 551 C586 542 611 552 625 574 C596 584 569 576 555 551 Z"/>
-              <path class="accent-fine draw-line" d="M618 573 L563 553 M594 574 L601 558"/>
-              <path class="accent-line draw-line" d="M530 603 C558 613 572 637 569 663 C544 653 524 630 530 603 Z"/>
-              <path class="accent-fine draw-line" d="M566 657 L534 610 M555 640 L542 643"/>
-              <path class="accent-line draw-line" d="M434 822 C411 845 383 849 358 837 C377 813 406 804 434 822 Z"/>
-              <path class="accent-fine draw-line" d="M363 836 L426 822 M387 837 L390 821"/>
-              <path class="accent-line draw-line" d="M505 838 C526 860 552 864 575 853 C558 831 531 822 505 838 Z"/>
-              <path class="accent-fine draw-line" d="M570 852 L512 838 M548 853 L545 838"/>
-            </g>
-          </g>
-
-          <g id="orbits" aria-label="Orbites et courbes célestes">
-            <path class="accent-line draw-line" d="M204 195 C260 121 391 105 492 168"/>
-            <path class="accent-fine draw-line orbit-dotted" d="M187 240 C270 147 427 141 543 222"/>
-            <path class="accent-fine draw-line orbit-dotted" d="M164 418 C109 521 153 675 269 759"/>
-            <path class="accent-fine draw-line orbit-dotted" d="M251 804 C347 915 514 928 610 842"/>
-            <path class="accent-line draw-line" d="M212 193 C177 168 168 130 189 100 C205 129 228 157 257 174"/>
-            <path class="accent-line draw-line" d="M592 298 C638 343 645 401 620 444"/>
-            <path class="accent-fine draw-line orbit-dotted" d="M575 278 C638 333 661 409 634 478"/>
-            <path class="accent-line draw-line" d="M582 850 C626 885 639 936 617 985"/>
-            <path class="accent-line draw-line" d="M599 854 C648 894 663 950 638 1010"/>
-          </g>
-
-          <g id="stars" aria-label="Étoiles et points célestes">
-            <g transform="translate(190 99)">
-              <path class="accent-line draw-line" d="M0 -16 L0 16 M-16 0 L16 0 M-10 -10 L10 10 M10 -10 L-10 10"/>
-              <circle class="accent-dot detail-dot" cx="0" cy="0" r="2.8"/>
-            </g>
-            <g transform="translate(617 445) scale(.8)">
-              <path class="accent-line draw-line" d="M0 -15 L0 15 M-15 0 L15 0 M-9 -9 L9 9 M9 -9 L-9 9"/>
-              <circle class="accent-dot detail-dot" cx="0" cy="0" r="2.5"/>
-            </g>
-            <g transform="translate(637 1010) scale(.7)">
-              <path class="accent-line draw-line" d="M0 -14 L0 14 M-14 0 L14 0 M-8 -8 L8 8 M8 -8 L-8 8"/>
-            </g>
-            <circle class="accent-line draw-line" cx="492" cy="169" r="9"/>
-            <circle class="accent-line draw-line" cx="620" cy="444" r="7"/>
-            <circle class="accent-dot detail-dot" cx="555" cy="225" r="3"/>
-            <circle class="accent-dot detail-dot" cx="574" cy="241" r="2.2"/>
-            <circle class="accent-dot detail-dot" cx="599" cy="261" r="2.8"/>
-            <circle class="accent-dot detail-dot" cx="166" cy="420" r="2.8"/>
-            <circle class="accent-dot detail-dot" cx="151" cy="448" r="2.1"/>
-            <circle class="accent-dot detail-dot" cx="235" cy="797" r="2.8"/>
-            <circle class="accent-dot detail-dot" cx="257" cy="824" r="2.1"/>
-          </g>
-        </g>
-      </g>
-    </svg>
     </div>
 
     <div class="hero-copy">
@@ -288,17 +102,17 @@
         <p>Depuis plus de cinq ans, je crée des tatouages sur mesure, dessinés pour suivre les lignes de votre corps.</p>
       </div>
       <div class="hero-cta">
-        <button class="cta primary" type="button" aria-disabled="true">
+        <a class="cta primary" href="https://api.whatsapp.com/send/?phone=33781689669&amp;text&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir une conversation WhatsApp avec Alina">
           <span>CONTACTER L'ARTISTE</span>
           <svg class="cta-whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.2Z"/><path d="M8.2 7.8c.2-.4.4-.4.7-.4h.5l1 2.3c.1.3.1.5-.1.7l-.7.8c-.2.2-.1.4 0 .6.7 1.2 1.7 2.1 3 2.7.2.1.4.1.6-.1l.9-1c.2-.2.4-.2.7-.1l2.1 1c.3.1.4.3.4.5 0 .7-.3 1.4-.9 1.8-.5.4-1.2.6-1.9.5-1.2-.2-2.5-.7-3.8-1.6-2-1.4-3.4-3.2-3.8-4.5-.3-1-.1-2.2.3-2.8Z"/></svg>
-        </button>
+        </a>
       </div>
     </div>
 
     <div class="veil" id="veil"></div>
     <aside class="drawer" aria-label="Menu principal">
       <div class="drawer-top">
-        <div class="drawer-brand"><span class="logo-copy"><span class="logo-name">ALINA</span><span class="logo-subtitle">TATTOO ARTIST</span></span></div>
+        <div class="drawer-brand"><span class="logo-copy" data-no-i18n><span class="logo-name">ALINA</span><span class="logo-subtitle">TATTOO ARTIST</span></span></div>
         <button class="close" id="close" aria-label="Fermer le menu"></button>
       </div>
       <nav>
@@ -309,7 +123,7 @@
         <a href="formation.html">Formation</a>
         <a href="#contact">Contact</a>
       </nav>
-      <img class="drawer-portrait" src="images/pm-menu-portrait.png" alt="" aria-hidden="true">
+      <img class="drawer-portrait" src="images/pm-menu-portrait-fine-etched.png" alt="" aria-hidden="true">
       <a class="drawer-reserve" href="https://ig.me/m/alynaa_beauty" target="_blank" rel="noopener noreferrer" aria-label="Écrire à Alina sur Instagram"><i class="cta-icon" data-lucide="feather" aria-hidden="true">✒</i>CONTACTER L'ARTISTE</a>
     </aside>
 
@@ -320,7 +134,7 @@
       <div class="about-copy">
         <div class="about-role">TATTOO ARTIST</div>
         <div class="about-rule" aria-hidden="true"></div>
-        <h2 class="about-signature" id="about-title">Bonjour ♡</h2>
+        <h2 class="about-signature" id="about-title" data-no-i18n>Bonjour ♡</h2>
         <p>Je m’appelle Alina. Originaire d’Ukraine, je <span id="botanical-anchor">suis tatoueuse à Montpellier.</span></p>
         <p>Passionnée par l’art du tatouage, j’exerce depuis plus de cinq ans. Je travaille principalement le réalisme, le fine line et le black &amp; grey.</p>
         <p>Chaque tatouage est imaginé sur mesure afin de refléter votre personnalité, votre histoire et vos envies.</p>
@@ -330,7 +144,7 @@
         <img src="images/about-style-icons-legacy.jpg" alt="">
       </div>
       <div class="about-style-icons" aria-label="Styles de tatouage proposés">
-        <article class="style-feature style-feature--flippable" data-flip-card tabindex="0" role="button" aria-pressed="false" aria-label="RÉALISME — faites glisser la carte vers la gauche ou la droite pour voir un exemple">
+        <article class="style-feature style-feature--flippable" data-style="realism" data-flip-card tabindex="0" role="button" aria-pressed="false" aria-label="RÉALISME — faites glisser la carte vers la gauche ou la droite pour voir un exemple">
           <div class="style-card-inner">
             <div class="style-card-face style-card-front style-card-front--realism" aria-hidden="false">
               <h3>RÉALISME</h3>
@@ -342,7 +156,7 @@
           </div>
         </article>
 
-        <article class="style-feature style-feature--flippable" data-flip-card tabindex="0" role="button" aria-pressed="false" aria-label="FINE LINE — faites glisser la carte vers la gauche ou la droite pour voir un exemple">
+        <article class="style-feature style-feature--flippable" data-style="fine-line" data-flip-card tabindex="0" role="button" aria-pressed="false" aria-label="FINE LINE — faites glisser la carte vers la gauche ou la droite pour voir un exemple">
           <div class="style-card-inner">
             <div class="style-card-face style-card-front style-card-front--fine-line" aria-hidden="false">
               <h3>FINE LINE</h3>
@@ -354,7 +168,7 @@
           </div>
         </article>
 
-        <article class="style-feature style-feature--flippable" data-flip-card tabindex="0" role="button" aria-pressed="false" aria-label="BLACK &amp; GREY — faites glisser la carte vers la gauche ou la droite pour voir un exemple">
+        <article class="style-feature style-feature--flippable" data-style="black-grey" data-flip-card tabindex="0" role="button" aria-pressed="false" aria-label="BLACK &amp; GREY — faites glisser la carte vers la gauche ou la droite pour voir un exemple">
           <div class="style-card-inner">
             <div class="style-card-face style-card-front" aria-hidden="false">
               <div class="style-feature-icon" aria-hidden="true">
@@ -375,7 +189,7 @@
           </div>
         </article>
 
-        <article class="style-feature style-feature--flippable" data-flip-card tabindex="0" role="button" aria-pressed="false" aria-label="PROJETS UNIQUES — faites glisser la carte vers la gauche ou la droite pour voir un exemple">
+        <article class="style-feature style-feature--flippable" data-style="unique" data-flip-card tabindex="0" role="button" aria-pressed="false" aria-label="PROJETS UNIQUES — faites glisser la carte vers la gauche ou la droite pour voir un exemple">
           <div class="style-card-inner">
             <div class="style-card-face style-card-front" aria-hidden="false">
               <div class="style-feature-icon" aria-hidden="true">
@@ -540,9 +354,6 @@
       </ul>
     </section>
 
-    <div class="bird-composition" aria-hidden="true">
-      <img src="images/composition6-bird.png" width="522" height="868" alt="" decoding="async">
-    </div>
     <section class="other-services-panel" id="other-services" aria-labelledby="other-services-title">
       <h2 class="other-services-title" id="other-services-title">AUTRES PRESTATIONS</h2>
       <p class="other-services-intro">Découvrez également mes prestations de maquillage permanent et mes formations personnalisées.</p>
@@ -578,9 +389,12 @@
           <a class="contact-social-link" href="https://www.instagram.com/alynaa_beauty/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir le profil Instagram d’Alina">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".8" fill="currentColor" stroke="none"/></svg>
           </a>
-          <button class="contact-social-link contact-social-link--whatsapp" type="button" aria-label="Ouvrir une conversation WhatsApp avec Alina" title="Connexion WhatsApp à venir">
+          <a class="contact-social-link contact-social-link--whatsapp" aria-label="Ouvrir une conversation WhatsApp avec Alina" href="https://api.whatsapp.com/send/?phone=33781689669&amp;text&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.2Z"/><path d="M8.2 7.8c.2-.4.4-.4.7-.4h.5l1 2.3c.1.3.1.5-.1.7l-.7.8c-.2.2-.1.4 0 .6.7 1.2 1.7 2.1 3 2.7.2.1.4.1.6-.1l.9-1c.2-.2.4-.2.7-.1l2.1 1c.3.1.4.3.4.5 0 .7-.3 1.4-.9 1.8-.5.4-1.2.6-1.9.5-1.2-.2-2.5-.7-3.8-1.6-2-1.4-3.4-3.2-3.8-4.5-.3-1-.1-2.2.3-2.8Z"/></svg>
-          </button>
+          </a>
+          <a class="contact-social-link contact-social-link--email" data-contact-form aria-haspopup="dialog" aria-controls="contact-dialog" href="mailto:alinastoronina@gmail.com" aria-label="Envoyer un e-mail à Alina" title="alinastoronina@gmail.com">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+          </a>
         </div>
       </div>
     </section>
@@ -598,9 +412,8 @@
   </div>
 </main>
 
-<script src="js/home.js?v=4"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="js/hero-botanical.js?v=1"></script>
+<script src="js/home.js?v=12"></script>
+<script src="js/hero-botanical.js?v=2"></script>
 <dialog class="portfolio-viewer" id="portfolio-viewer" aria-label="Aperçu de la réalisation">
   <div class="portfolio-viewer-frame">
     <div class="portfolio-viewer-stage">
@@ -617,5 +430,33 @@
     </div>
   </div>
 </dialog>
+
+<dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-form-title" aria-describedby="contact-form-intro">
+  <button class="contact-form-close" type="button" data-contact-close aria-label="Fermer le formulaire">×</button>
+  <h2 id="contact-form-title">Parlons de votre projet</h2>
+  <p class="contact-dialog-intro" id="contact-form-intro">Décrivez votre idée ou posez votre question. Les champs marqués * sont obligatoires.</p>
+  <form class="contact-form">
+    <label>Votre nom *<input name="name" autocomplete="name" minlength="2" maxlength="100" required></label>
+    <label>Votre e-mail *<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+    <label>Téléphone (facultatif)<input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+    <label>Sujet *<select name="topic" required><option value="" disabled selected>Choisissez un sujet</option><option value="tattoo">Tatouage</option><option value="permanent">Maquillage permanent</option><option value="formation">Formation</option><option value="other">Autre</option></select></label>
+    <label>Votre message *<textarea name="message" minlength="10" maxlength="5000" required></textarea></label>
+    <div class="contact-upload">
+      <p class="contact-upload-title">Images de référence (facultatif)</p>
+      <label class="contact-upload-button" for="contact-images">
+        <span>Ajouter des images</span>
+        <input id="contact-images" name="images" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-label="Ajouter des images de référence" aria-describedby="contact-images-help">
+      </label>
+    </div>
+    <p class="contact-form-note" id="contact-images-help">JPG, PNG ou WebP · 3 images maximum · 5 Mo par image, 15 Mo au total · 24 Mpx maximum.</p>
+    <ul class="contact-file-list" data-contact-files aria-label="Images sélectionnées"></ul>
+    <div class="contact-form-trap" aria-hidden="true"><label>Site internet<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="contact-form-note">Vos coordonnées servent à répondre à votre demande. <a href="mentions-legales.html#confidentialite">Confidentialité</a></p>
+    <p class="contact-form-status" role="status" aria-live="polite"></p>
+    <button class="contact-form-submit" type="submit" disabled>ENVOYER MA DEMANDE</button>
+    <p class="contact-form-note">Vous préférez discuter directement ? <a href="https://api.whatsapp.com/send/?phone=33781689669&amp;text&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener noreferrer">Écrivez sur WhatsApp</a> ou <a href="https://www.instagram.com/alynaa_beauty/" target="_blank" rel="noopener noreferrer">Instagram</a>.</p>
+  </form>
+</dialog>
+
 </body>
 </html>

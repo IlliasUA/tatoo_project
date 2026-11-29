@@ -31,30 +31,25 @@
 .portfolio-page .language-menu button:hover { background: rgba(255,255,255,.14); }
 .portfolio-page .site-header a:focus-visible, .portfolio-page .site-header button:focus-visible { outline: 2px solid #d497e6; outline-offset: 2px; }
 @media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
-  .portfolio-page { --header-h: 128px; }
+  .portfolio-page { --header-h: 88px; }
   .portfolio-page .site-header {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 58px 44px; gap: 0 16px; padding: 8px 32px 10px;
+    display: flex; gap: 24px; padding: 12px 32px;
   }
-  .portfolio-page .site-header .brand { grid-column: 1; grid-row: 1; width: 165px; height: 58px; }
-  .portfolio-page .desktop-nav {
-    grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 8px;
-    min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin;
-  }
-  .portfolio-page .header-actions { grid-column: 2; grid-row: 1; margin: 0; }
-  .portfolio-page .site-header .burger, .portfolio-page .drawer, .portfolio-page .veil { display: none; }
+  .portfolio-page .site-header .brand { width: 165px; height: 60px; }
   .portfolio-page .site-header .logo-copy { transform: scale(1.1); transform-origin: left center; }
   .portfolio-page .desktop-nav a { font-size: 16px; }
 }
 @media (min-width: 1200px) {
   .portfolio-page { --header-h: 88px; }
   .portfolio-page .site-header {
+    display: grid;
     grid-template-columns: minmax(0,1fr) max-content minmax(0,1fr); grid-template-rows: 60px;
     gap: 24px; padding: 12px clamp(32px,4vw,64px);
   }
-  .portfolio-page .desktop-nav { grid-column: 2; grid-row: 1; justify-content: center; overflow: visible; gap: clamp(8px,1.1vw,24px); }
+  .portfolio-page .desktop-nav { display: flex; align-items: center; grid-column: 2; grid-row: 1; justify-content: center; overflow: visible; gap: clamp(8px,1.1vw,24px); }
+  .portfolio-page .site-header .burger, .portfolio-page .drawer, .portfolio-page .veil { display: none; }
   .portfolio-page .desktop-nav a { min-height: 52px; font-size: clamp(16px,1.2vw,18px); }
-  .portfolio-page .desktop-nav a:last-child { padding-right: 0; }
+  .portfolio-page .desktop-nav a:last-child { padding-right: 10px; }
   .portfolio-page .header-actions {
     grid-column: 3; display: grid; grid-template-columns: minmax(98px,1fr) 76px;
     width: calc(100% + 24px); margin-left: -24px; gap: 0;

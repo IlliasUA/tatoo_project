@@ -760,7 +760,7 @@
 
   .about-panel {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     min-height: 100%;
     padding: 52px 20px 24px;
     overflow: hidden;
@@ -1000,13 +1000,13 @@
       linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.12) 17%, transparent 32%),
       radial-gradient(ellipse at 58% 52%, transparent 0%, transparent 64%, rgba(0,0,0,.08) 82%, rgba(0,0,0,.28) 100%);
   }
-  .style-feature[aria-label^="BLACK"] .style-card-back img {
+  .style-feature[data-style="black-grey"] .style-card-back img {
     object-position: 50% 50%;
     transform: scale(1.38);
     transform-origin: 74% 54%;
     filter: contrast(1.1) saturate(1.04) brightness(1.03);
   }
-  .style-feature[aria-label^="BLACK"] .style-card-back::after {
+  .style-feature[data-style="black-grey"] .style-card-back::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1016,11 +1016,11 @@
       linear-gradient(90deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.34) 34%, rgba(0,0,0,.08) 56%, transparent 72%),
       linear-gradient(180deg, rgba(0,0,0,.13) 0%, transparent 20%, transparent 84%, rgba(0,0,0,.1) 100%);
   }
-  .style-feature[aria-label^="PROJETS"] .style-card-back {
+  .style-feature[data-style="unique"] .style-card-back {
     isolation: isolate;
     background: #060507;
   }
-  .style-feature[aria-label^="PROJETS"] .style-card-back > img:not(.style-card-focus-image--unique) {
+  .style-feature[data-style="unique"] .style-card-back > img:not(.style-card-focus-image--unique) {
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -1043,7 +1043,7 @@
     mask-image: radial-gradient(ellipse 52% 108% at 69% 51%, #000 0%, #000 70%, rgba(0,0,0,.9) 82%, rgba(0,0,0,.48) 92%, transparent 100%);
     pointer-events: none;
   }
-  .style-feature[aria-label^="PROJETS"] .style-card-back::after {
+  .style-feature[data-style="unique"] .style-card-back::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1053,13 +1053,13 @@
       linear-gradient(90deg, rgba(0,0,0,.76) 0%, rgba(0,0,0,.52) 24%, rgba(0,0,0,.18) 43%, transparent 60%),
       radial-gradient(ellipse at 68% 50%, transparent 0%, transparent 66%, rgba(0,0,0,.08) 84%, rgba(0,0,0,.3) 100%);
   }
-  .style-feature[aria-label^="PROJETS"] .style-card-front {
+  .style-feature[data-style="unique"] .style-card-front {
     isolation: isolate;
     background-color: #0f0f10;
     background-image:
       radial-gradient(circle at 50% 43%, rgba(76,17,96,.27) 0%, rgba(31,8,42,.24) 45%, rgba(6,5,7,.98) 100%);
   }
-  .style-feature[aria-label^="PROJETS"] .style-card-front::after {
+  .style-feature[data-style="unique"] .style-card-front::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1069,7 +1069,7 @@
       radial-gradient(ellipse at 50% 44%, rgba(6,5,7,.03) 22%, rgba(6,5,7,.3) 67%, rgba(4,3,5,.91) 100%),
       linear-gradient(180deg, rgba(7,5,8,.06) 0%, rgba(7,5,8,.15) 48%, rgba(5,4,6,.84) 100%);
   }
-  .style-feature[aria-label^="PROJETS"] .style-feature-icon {
+  .style-feature[data-style="unique"] .style-feature-icon {
     display: none;
   }
   .style-card-silhouette--unique {
@@ -1091,19 +1091,19 @@
     mix-blend-mode: screen;
     pointer-events: none;
   }
-  .style-feature[aria-label^="PROJETS"] .style-card-front h3,
-  .style-feature[aria-label^="PROJETS"] .style-card-front p {
+  .style-feature[data-style="unique"] .style-card-front h3,
+  .style-feature[data-style="unique"] .style-card-front p {
     position: relative;
     z-index: 2;
     text-shadow: 0 2px 14px rgba(0,0,0,.98), 0 0 7px rgba(0,0,0,.86);
   }
-  .style-feature[aria-label^="BLACK"] .style-card-front {
+  .style-feature[data-style="black-grey"] .style-card-front {
     isolation: isolate;
     background-color: #0f0f10;
     background-image:
       radial-gradient(circle at 50% 43%, rgba(76,17,96,.27) 0%, rgba(31,8,42,.24) 45%, rgba(6,5,7,.98) 100%);
   }
-  .style-feature[aria-label^="BLACK"] .style-card-front::after {
+  .style-feature[data-style="black-grey"] .style-card-front::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1113,7 +1113,7 @@
       radial-gradient(ellipse at 50% 44%, rgba(6,5,7,.04) 24%, rgba(6,5,7,.34) 68%, rgba(4,3,5,.9) 100%),
       linear-gradient(180deg, rgba(7,5,8,.04) 0%, rgba(7,5,8,.16) 48%, rgba(5,4,6,.82) 100%);
   }
-  .style-feature[aria-label^="BLACK"] .style-feature-icon {
+  .style-feature[data-style="black-grey"] .style-feature-icon {
     display: none;
   }
   .style-card-silhouette--black-grey {
@@ -1137,8 +1137,8 @@
     mix-blend-mode: screen;
     pointer-events: none;
   }
-  .style-feature[aria-label^="BLACK"] .style-card-front h3,
-  .style-feature[aria-label^="BLACK"] .style-card-front p {
+  .style-feature[data-style="black-grey"] .style-card-front h3,
+  .style-feature[data-style="black-grey"] .style-card-front p {
     position: relative;
     z-index: 2;
     text-shadow: 0 2px 14px rgba(0,0,0,.98), 0 0 7px rgba(0,0,0,.86);

@@ -1,0 +1,51 @@
+/* Hero text is decorative, but its contact link must accept mouse and touch input. */
+#alina-mobile-concept .hero-cta a.cta.primary { pointer-events: auto; cursor: pointer; }
+
+/* Separate scale leaves existing translation, rotation and zoom transforms intact.
+   Touch screens keep their tap/drag behavior; only social controls scale in the header. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .contact-form .contact-upload-button {
+    scale: 1;
+    transition: scale .2s ease;
+  }
+  .contact-form .contact-upload-button:hover { scale: 1.025; }
+
+  :where(a[href]):not(:where(.site-header *)) {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  :where(a[href], button:not(:disabled), [role="button"], [data-flip-card]):not(:where(.site-header *, .gallery-card, [aria-disabled="true"])) {
+    scale: 1;
+    transition: scale .2s ease;
+  }
+
+  :where(a[href], button:not(:disabled), [role="button"], [data-flip-card]):not(:where(.site-header *, .gallery-card, [aria-disabled="true"])):hover {
+    scale: 1.025;
+  }
+
+  /* Enlarge photos inside their frames, preserving the moving strip's dimensions. */
+  .gallery-card img {
+    scale: 1;
+    transition: scale .25s ease;
+  }
+  .gallery-card:not(:disabled):hover img { scale: 1.04; }
+
+  /* The main contact link remains distinct from the decorative hero text. */
+  #alina-mobile-concept .hero-cta a.cta.primary {
+    pointer-events: auto;
+    scale: 1;
+    transition: scale .2s ease;
+  }
+  #alina-mobile-concept .hero-cta a.cta.primary:hover { scale: 1.05; }
+
+  .site-header .header-socials :is(a[href], button:not(:disabled)):not([aria-disabled="true"]) {
+    scale: 1;
+    transition: scale .2s ease;
+  }
+  .site-header .header-socials :is(a[href], button:not(:disabled)):not([aria-disabled="true"]):hover {
+    scale: 1.05;
+  }
+
+  .drawer nav a { transform-origin: left center; }
+}

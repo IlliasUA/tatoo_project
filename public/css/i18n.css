@@ -1,0 +1,26 @@
+/* Language-specific typography; the shared layout remains in the page stylesheets. */
+html:lang(en) .hero-copy h1 {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+html:lang(ru) .hero-copy h1 { line-height: 1.08; }
+html:lang(ru) #pm-title {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+html:lang(ru) .style-feature h3 { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  html:lang(ru) .hero-copy h1 { font-size: clamp(32px, 9.5vw, 42px); }
+  html:lang(ru) .drawer nav a { font-size: 26px; }
+}
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  html:lang(ru) #pm-title { font-size: clamp(48px, 6vw, 89px); }
+}
+@media (min-width: 1200px) {
+  html:lang(ru) .site-header { padding-inline: clamp(20px, 2.5vw, 48px); gap: 16px; }
+  html:lang(ru) .site-header .brand { width: 130px; }
+  html:lang(ru) .desktop-nav { gap: clamp(4px, .6vw, 12px); }
+  html:lang(ru) .desktop-nav a { padding-inline: 4px; font-size: clamp(14px, 1.05vw, 16px); }
+}
