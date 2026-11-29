@@ -1,8 +1,9 @@
 (() => {
   'use strict';
-  const trigger = document.querySelector('[data-contact-form]');
+  const triggers = [...document.querySelectorAll('[data-contact-form]')];
   const dialog = document.getElementById('contact-dialog');
-  if (!trigger || !dialog || typeof dialog.showModal !== 'function') return;
+  if (!triggers.length || !dialog || typeof dialog.showModal !== 'function') return;
+  let activeTrigger = triggers[0];
   const form = dialog.querySelector('form');
   const submit = form.querySelector('[type="submit"]');
   const status = dialog.querySelector('[role="status"]');
@@ -52,8 +53,9 @@
     if (unique.reduce((sum, file) => sum + file.size, 0) > 3 * MAX_BYTES) return message('15 Mo maximum au total.', true);
     selectedFiles = unique; requestId = crypto.randomUUID(); renderFiles(); message('');
   });
-  trigger.addEventListener('click', async event => {
+  for (const trigger of triggers) trigger.addEventListener('click', async event => {
     event.preventDefault();
+    activeTrigger = trigger;
     if (sent) { form.reset(); selectedFiles = []; renderFiles(); sent = false; requestId = crypto.randomUUID(); }
     dialog.showModal(); lock(true);
     if (busy) return;
@@ -73,7 +75,7 @@
   });
   dialog.querySelector('[data-contact-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { lock(false); trigger.focus({ preventScroll: true }); });
+  dialog.addEventListener('close', () => { lock(false); activeTrigger.focus({ preventScroll: true }); });
   form.addEventListener('input', () => { if (!busy) requestId = crypto.randomUUID(); });
   form.addEventListener('submit', async event => {
     event.preventDefault();

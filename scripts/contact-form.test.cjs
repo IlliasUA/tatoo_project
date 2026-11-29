@@ -23,13 +23,14 @@ function fixture() {
     append(...items) { this.children.push(...items); }
     replaceChildren(...items) { this.children = items; }
   }
-  const trigger = new Element(), dialog = new Element(), form = new Element();
+  const trigger = new Element(), headerTrigger = new Element(), dialog = new Element(), form = new Element();
   const submit = new Element(), close = new Element(), status = new Element(), phone = new Element();
   const fileInput = new Element(), fileList = new Element();
   fileInput.files = [];
   const document = new Element(); document.documentElement = new Element(); document.body = new Element();
   document.createElement = () => new Element();
   document.querySelector = () => trigger; document.getElementById = id => id === 'phone' ? phone : dialog;
+  document.querySelectorAll = () => [headerTrigger, trigger];
   dialog.querySelector = key => ({ form, '[role="status"]': status, '[data-contact-close]': close })[key];
   dialog.showModal = () => { dialog.open = true; };
   dialog.close = () => { dialog.open = false; return dialog.fire('close'); };
@@ -50,7 +51,7 @@ function fixture() {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/contact-form.js'), 'utf8'), {
     document, crypto: { randomUUID }, fetch, AbortSignal, FormData,
   });
-  return { trigger, dialog, form, submit, close, status, phone, document, requests, fileInput, fileList,
+  return { trigger, headerTrigger, dialog, form, submit, close, status, phone, document, requests, fileInput, fileList,
     setEnabled(value) { enabled = value; }, setTransport(value) { transport = value; } };
 }
 
@@ -61,6 +62,17 @@ test('opening and closing restores scroll and keyboard focus', async () => {
   await f.close.fire('click');
   assert.equal(f.dialog.open, false); assert.equal(f.document.activeElement, f.trigger);
   assert(!f.phone.classes.has('contact-form-open'));
+});
+test('header and contact-section icons open the same form and restore focus to the clicked icon', async () => {
+  const f = fixture();
+  await f.headerTrigger.fire('click');
+  assert.equal(f.dialog.open, true);
+  await f.close.fire('click');
+  assert.equal(f.document.activeElement, f.headerTrigger);
+  await f.trigger.fire('click');
+  assert.equal(f.dialog.open, true);
+  await f.close.fire('click');
+  assert.equal(f.document.activeElement, f.trigger);
 });
 test('unconfigured delivery disables submission without pretending success', async () => {
   const f = fixture(); f.setEnabled(false); await f.trigger.fire('click');
@@ -115,5 +127,17 @@ test('too many, too large and unsupported images are rejected before sending', a
   ]) {
     f.fileInput.files = files; await f.fileInput.fire('change');
     assert.match(f.status.textContent, text); assert.equal(f.fileList.children.length, 0);
+  }
+});
+
+test('each page has a header form trigger, one dialog and the shared form assets', () => {
+  for (const name of ['index', 'portfolio', 'formation', 'maquillage-permanent', 'mentions-legales']) {
+    const html = fs.readFileSync(path.join(__dirname, `../public/${name}.html`), 'utf8');
+    const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
+    assert.match(header, /data-contact-form/);
+    assert.match(header, /aria-controls="contact-dialog"/);
+    assert.equal((html.match(/id="contact-dialog"/g) || []).length, 1, name);
+    assert.match(html, /href="css\/contact-form\.css\?v=\d+"/);
+    assert.match(html, /src="js\/contact-form\.js\?v=3" defer/);
   }
 });

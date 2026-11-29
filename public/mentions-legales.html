@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="css/interactive-hover.css?v=5">
   <link rel="stylesheet" href="css/language-glass.css?v=1">
   <link rel="stylesheet" href="css/i18n.css?v=4">
+  <link rel="stylesheet" href="css/contact-form.css?v=3">
+  <script src="js/contact-form.js?v=3" defer></script>
 </head>
 <body>
 <div class="alina-stage">
@@ -41,6 +43,9 @@
               <a class="legal-social-link" href="https://api.whatsapp.com/send/?phone=33781689669&amp;text&amp;type=phone_number&amp;app_absent=0" aria-label="Ouvrir une conversation WhatsApp avec Alina" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.2Z"/><path d="M8.2 7.8c.2-.4.4-.4.7-.4h.5l1 2.3c.1.3.1.5-.1.7l-.7.8c-.2.2-.1.4 0 .6.7 1.2 1.7 2.1 3 2.7.2.1.4.1.6-.1l.9-1c.2-.2.4-.2.7-.1l2.1 1c.3.1.4.3.4.5 0 .7-.3 1.4-.9 1.8-.5.4-1.2.6-1.9.5-1.2-.2-2.5-.7-3.8-1.6-2-1.4-3.4-3.2-3.8-4.5-.3-1-.1-2.2.3-2.8Z"/></svg>
               </a>
+                  <a class="legal-social-link" data-contact-form aria-haspopup="dialog" aria-controls="contact-dialog" href="mailto:alinastoronina@gmail.com" aria-label="Parlons de votre projet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+          </a>
         </div>
         <div class="language" id="language">
           <button class="language-trigger" id="languageTrigger" type="button" aria-controls="legal-language-menu" aria-expanded="false" aria-label="Choisir la langue">
@@ -138,5 +143,32 @@
     </div>
   </div>
 </div>
+<dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-form-title" aria-describedby="contact-form-intro">
+  <button class="contact-form-close" type="button" data-contact-close aria-label="Fermer le formulaire">×</button>
+  <h2 id="contact-form-title">Parlons de votre projet</h2>
+  <p class="contact-dialog-intro" id="contact-form-intro">Décrivez votre idée ou posez votre question. Les champs marqués * sont obligatoires.</p>
+  <form class="contact-form">
+    <label>Votre nom *<input name="name" autocomplete="name" minlength="2" maxlength="100" required></label>
+    <label>Votre e-mail *<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+    <label>Téléphone (facultatif)<input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+    <label>Sujet *<select name="topic" required><option value="" disabled selected>Choisissez un sujet</option><option value="tattoo">Tatouage</option><option value="permanent">Maquillage permanent</option><option value="formation">Formation</option><option value="other">Autre</option></select></label>
+    <label>Votre message *<textarea name="message" minlength="10" maxlength="5000" required></textarea></label>
+    <div class="contact-upload">
+      <p class="contact-upload-title">Images de référence (facultatif)</p>
+      <label class="contact-upload-button" for="contact-images">
+        <span>Ajouter des images</span>
+        <input id="contact-images" name="images" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-label="Ajouter des images de référence" aria-describedby="contact-images-help">
+      </label>
+    </div>
+    <p class="contact-form-note" id="contact-images-help">JPG, PNG ou WebP · 3 images maximum · 5 Mo par image, 15 Mo au total · 24 Mpx maximum.</p>
+    <ul class="contact-file-list" data-contact-files aria-label="Images sélectionnées"></ul>
+    <div class="contact-form-trap" aria-hidden="true"><label>Site internet<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="contact-form-note">Vos coordonnées servent à répondre à votre demande. <a href="mentions-legales.html#confidentialite">Confidentialité</a></p>
+    <p class="contact-form-status" role="status" aria-live="polite"></p>
+    <button class="contact-form-submit" type="submit" disabled>ENVOYER MA DEMANDE</button>
+    <p class="contact-form-note">Vous préférez discuter directement ? <a href="https://api.whatsapp.com/send/?phone=33781689669&amp;text&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener noreferrer">Écrivez sur WhatsApp</a> ou <a href="https://www.instagram.com/alynaa_beauty/" target="_blank" rel="noopener noreferrer">Instagram</a>.</p>
+  </form>
+</dialog>
+
 </body>
 </html>

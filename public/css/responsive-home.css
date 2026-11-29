@@ -136,7 +136,7 @@
   .desktop-nav a:last-child { padding-right: 10px; }
   .header-actions {
     grid-column: 3; min-width: 0;
-    display: grid; grid-template-columns: minmax(98px, 1fr) 76px;
+    display: grid; grid-template-columns: minmax(152px, 1fr) 76px;
     width: calc(100% + 24px); margin-left: -24px; gap: 0;
   }
   .header-actions .header-socials { justify-self: center; }
