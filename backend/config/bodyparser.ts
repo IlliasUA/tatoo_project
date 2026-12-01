@@ -66,7 +66,7 @@ const bodyParserConfig = defineConfig({
     /**
      * Maximum accepted payload size for multipart requests.
      */
-    limit: '16mb',
+    limit: '11mb',
 
     /**
      * Content types handled by the multipart parser.

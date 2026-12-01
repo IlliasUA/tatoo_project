@@ -48,7 +48,7 @@ export default class ContactNotification {
           reply_to: row.email,
           ...(attachments.length ? { attachments } : {}),
           subject: `[Site Alina] Nouvelle demande — ${topicLabels[row.topic]}`,
-          text: `Nouvelle demande reçue depuis le site Alina Tattoo Artiste.\n\nRéférence : ${id}\nNom : ${row.name}\nE-mail : ${row.email}\nTéléphone : ${row.phone || 'Non renseigné'}\nSujet : ${topicLabels[row.topic]}\n\n${row.message}`,
+          text: `Nouvelle demande reçue depuis le site Alina Tattoo Artiste.\n\nRéférence : ${id}\nPrénom : ${row.name}\nE-mail : ${row.email}\nTéléphone : ${row.phone || 'Non renseigné'}\nInstagram : ${row.instagram || 'Non renseigné'}\nSujet : ${topicLabels[row.topic]}\n\n${row.message}`,
         }),
       })
       if (!result.ok) throw new Error('Notification refused')

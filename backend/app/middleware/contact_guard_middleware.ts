@@ -5,6 +5,7 @@ import env from '#start/env'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 import { contactEnabled } from '#services/contact_notification'
+import { verifyContactTurnstile } from '#services/contact_turnstile'
 
 function temporaryUploads(value: unknown): { tmpPath?: string }[] {
   if (!value || typeof value !== 'object') return []
@@ -61,6 +62,17 @@ export default class ContactGuardMiddleware {
       return response.tooManyRequests({
         message:
           'Trop de tentatives. Réessayez plus tard ou contactez Alina sur WhatsApp ou Instagram.',
+      })
+    }
+    const verification = await verifyContactTurnstile(request.header('x-turnstile-token'), ip)
+    if (verification === 'unavailable') {
+      return response.serviceUnavailable({
+        message: 'La vérification de sécurité est indisponible. Réessayez plus tard.',
+      })
+    }
+    if (verification !== 'accepted') {
+      return response.forbidden({
+        message: 'Veuillez recommencer la vérification de sécurité.',
       })
     }
     try {

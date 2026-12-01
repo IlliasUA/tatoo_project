@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <script src="js/locales/ru.js?v=2" defer></script>
-  <script src="js/locales/en.js?v=1" defer></script>
+  <script src="js/locales/ru.js?v=13" defer></script>
+  <script src="js/locales/en.js?v=12" defer></script>
   <script src="js/i18n.js?v=2" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Portfolio — Alina Tattoo Artiste</title>
@@ -20,8 +20,15 @@
   <link rel="stylesheet" href="css/drawer-glass.css?v=6">
   <link rel="stylesheet" href="css/interactive-hover.css?v=5">
   <link rel="stylesheet" href="css/i18n.css?v=4">
-  <link rel="stylesheet" href="css/contact-form.css?v=3">
-  <script src="js/contact-form.js?v=3" defer></script>
+  <link rel="stylesheet" href="css/contact-form.css?v=7">
+  <script src="js/vendor/libphonenumber-min.js?v=1" defer></script>
+  <script src="js/contact-phone.js?v=1" defer></script>
+  <script src="js/contact-turnstile.js?v=1" defer></script>
+  <script src="js/contact-form.js?v=10" defer></script>
+  <link rel="stylesheet" href="css/site-footer.css?v=1">
+  <link rel="stylesheet" href="css/analytics-consent.css?v=11">
+  <script src="js/analytics-config.js?v=1" defer></script>
+  <script src="js/analytics-consent.js?v=3" defer></script>
 </head>
 <body class="portfolio-page">
 <div class="alina-stage">
@@ -123,6 +130,21 @@
         </section>
         <a class="legal-return" href="./#portfolio" data-site-anchor="portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>Retour au site</span></a>
       </main>
+
+<div class="site-footer">
+
+    <footer class="legal-footer" aria-label="Informations légales">
+      <div class="legal-footer-items">
+        <p><a href="mentions-legales.html">Mentions légales</a></p>
+        <p><a href="mentions-legales.html#cookies">Gestion des cookies</a></p>
+        <p><a href="mentions-legales.html#confidentialite">Confidentialité</a></p>
+        <div class="privacy-controls">
+          <button type="button" data-privacy-open aria-haspopup="dialog" aria-controls="privacy-dialog">Gérer les cookies</button>
+        </div>
+      </div>
+      <p class="legal-footer-copyright">© 2026 Alina Tattoo Artist — Tous droits réservés</p>
+    </footer>
+</div>
       <div class="veil" id="veil" hidden></div>
       <aside class="drawer" id="service-menu" aria-label="Menu principal" aria-hidden="true" inert>
         <div class="drawer-top">
@@ -159,31 +181,66 @@
     </div>
   </div>
 </dialog>
-<dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-form-title" aria-describedby="contact-form-intro">
+<dialog data-clarity-mask="True" class="contact-dialog" id="contact-dialog" aria-labelledby="contact-form-title" aria-describedby="contact-form-intro">
   <button class="contact-form-close" type="button" data-contact-close aria-label="Fermer le formulaire">×</button>
   <h2 id="contact-form-title">Parlons de votre projet</h2>
   <p class="contact-dialog-intro" id="contact-form-intro">Décrivez votre idée ou posez votre question. Les champs marqués * sont obligatoires.</p>
   <form class="contact-form">
-    <label>Votre nom *<input name="name" autocomplete="name" minlength="2" maxlength="100" required></label>
-    <label>Votre e-mail *<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-    <label>Téléphone (facultatif)<input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
-    <label>Sujet *<select name="topic" required><option value="" disabled selected>Choisissez un sujet</option><option value="tattoo">Tatouage</option><option value="permanent">Maquillage permanent</option><option value="formation">Formation</option><option value="other">Autre</option></select></label>
-    <label>Votre message *<textarea name="message" minlength="10" maxlength="5000" required></textarea></label>
+    <label>Votre prénom *<input data-clarity-mask="True" name="name" autocomplete="given-name" placeholder="Camille" minlength="2" maxlength="100" required></label>
+    <label>Votre e-mail *<input data-clarity-mask="True" name="email" placeholder="camille@email.com" type="email" autocomplete="email" maxlength="254" required></label>
+    <div class="contact-phone-field">
+      <label for="contact-phone-number">Téléphone *</label>
+      <div class="contact-phone-row">
+        <div class="contact-phone-prefix">
+          <div class="contact-phone-country">
+            <span data-phone-flag aria-hidden="true">🇫🇷</span>
+            <select data-clarity-mask="True" data-phone-country aria-label="Pays du téléphone"><option value="FR">🇫🇷 France +33</option></select>
+          </div>
+          <input data-clarity-mask="True" data-phone-code type="tel" name="phoneCode" value="+33" autocomplete="tel-country-code" aria-label="Indicatif du pays" maxlength="4" required>
+        </div>
+        <input data-clarity-mask="True" id="contact-phone-number" data-phone-number placeholder="06 12 34 56 78" name="phoneNumber" type="tel" autocomplete="tel-national" aria-label="Numéro de téléphone" maxlength="30" required>
+      </div>
+      <input data-clarity-mask="True" type="hidden" name="phone" data-phone-full>
+    </div>
+    <label>Profil Instagram (facultatif)<input data-clarity-mask="True" name="instagram" type="text" placeholder="@camille_profil" maxlength="254" autocapitalize="none" spellcheck="false"></label>
+    <label>Sujet *<select data-clarity-mask="True" name="topic" required><option value="" disabled selected>Choisissez un sujet</option><option value="tattoo">Tatouage</option><option value="permanent">Maquillage permanent</option><option value="formation">Formation</option><option value="other">Autre</option></select></label>
+    <label>Votre message *<textarea data-clarity-mask="True" name="message" placeholder="Je souhaite un tatouage floral sur l’avant-bras…" minlength="10" maxlength="5000" required></textarea></label>
     <div class="contact-upload">
       <p class="contact-upload-title">Images de référence (facultatif)</p>
       <label class="contact-upload-button" for="contact-images">
         <span>Ajouter des images</span>
-        <input id="contact-images" name="images" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-label="Ajouter des images de référence" aria-describedby="contact-images-help">
+        <input data-clarity-mask="True" id="contact-images" name="images" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-label="Ajouter des images de référence" aria-describedby="contact-images-help">
       </label>
     </div>
-    <p class="contact-form-note" id="contact-images-help">JPG, PNG ou WebP · 3 images maximum · 5 Mo par image, 15 Mo au total · 24 Mpx maximum.</p>
-    <ul class="contact-file-list" data-contact-files aria-label="Images sélectionnées"></ul>
-    <div class="contact-form-trap" aria-hidden="true"><label>Site internet<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="contact-form-note" id="contact-images-help">JPG, PNG ou WebP · 3 images maximum · 5 Mo par image, 10 Mo au total · 24 Mpx maximum.</p>
+    <ul class="contact-file-list" data-contact-files data-clarity-mask="True" aria-label="Images sélectionnées"></ul>
+    <div class="contact-form-trap" aria-hidden="true"><label>Site internet<input data-clarity-mask="True" name="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="contact-form-note">Vos coordonnées servent à répondre à votre demande. <a href="mentions-legales.html#confidentialite">Confidentialité</a></p>
+    <div class="contact-turnstile" data-contact-turnstile hidden></div>
     <p class="contact-form-status" role="status" aria-live="polite"></p>
     <button class="contact-form-submit" type="submit" disabled>ENVOYER MA DEMANDE</button>
     <p class="contact-form-note">Vous préférez discuter directement ? <a href="https://api.whatsapp.com/send/?phone=33781689669&amp;text&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener noreferrer">Écrivez sur WhatsApp</a> ou <a href="https://www.instagram.com/alynaa_beauty/" target="_blank" rel="noopener noreferrer">Instagram</a>.</p>
   </form>
+</dialog>
+
+<dialog data-clarity-mask="True" class="contact-dialog contact-success-dialog" id="contact-success-dialog" aria-labelledby="contact-success-title" aria-describedby="contact-success-message">
+  <div class="contact-success-mark" aria-hidden="true">✓</div>
+  <h2 id="contact-success-title">Merci pour votre demande !</h2>
+  <p id="contact-success-message">Votre demande a bien été enregistrée. Alina vous répondra par e-mail.</p>
+  <button class="contact-success-close" type="button" data-contact-success-close autofocus>Fermer</button>
+</dialog>
+
+<dialog class="privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-title" aria-describedby="privacy-description">
+  <button class="privacy-close" type="button" data-privacy-close aria-label="Fermer les préférences de confidentialité">×</button>
+  <div class="privacy-copy">
+  <h2 id="privacy-title">Votre confidentialité compte</h2>
+  <p id="privacy-description">Avec votre accord, nous utilisons Microsoft Clarity pour comprendre comment vous naviguez et améliorer votre expérience. Vous pouvez refuser ou changer d’avis à tout moment.</p>
+  <p><a data-privacy-policy href="mentions-legales.html#cookies">En savoir plus sur les cookies</a></p>
+  </div>
+  <div class="privacy-actions">
+    <button type="button" data-analytics-choice="denied" autofocus>Refuser</button>
+    <button type="button" data-analytics-choice="granted">Accepter</button>
+  </div>
 </dialog>
 
 </body>

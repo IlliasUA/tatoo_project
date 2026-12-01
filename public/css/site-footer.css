@@ -1,0 +1,54 @@
+/* Legal information and cookie controls on standalone pages. */
+.site-footer { position: relative; --paper: #c8c0cc; color: var(--paper); font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.site-footer .legal-footer {
+    position: relative;
+    z-index: 1;
+    padding: 40px 20px 30px;
+    color: var(--paper);
+    background: #050606;
+    text-align: center;
+  }.site-footer .legal-footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: min(260px, 76%);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #bd67db 22%, #bd67db 78%, transparent);
+    transform: translateX(-50%);
+  }.site-footer .legal-footer-title {
+    margin: 0 0 21px;
+    color: rgba(200,192,204,.88);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .24em;
+  }.site-footer .legal-footer-items {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: clamp(8px, 2vw, 24px);
+    color: rgba(200,192,204,.58);
+    font-size: 11px;
+    line-height: 1.45;
+  }.site-footer .legal-footer-items p { white-space: nowrap; }.site-footer .legal-footer-items a { color: inherit; text-decoration: none; }.site-footer .legal-footer-items a:hover { color: var(--paper); }.site-footer .legal-footer-items a:focus-visible { outline: 2px solid #d497e6; outline-offset: 4px; }.site-footer .legal-footer-items p,
+.site-footer .legal-footer-copyright {
+    margin: 0;
+  }.site-footer .legal-footer-copyright {
+    margin-top: 25px;
+    padding-top: 19px;
+    border-top: 1px solid rgba(255,255,255,.09);
+    color: rgba(200,192,204,.4);
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+.site-footer .legal-footer { background: transparent; }
+.site-footer .legal-footer::before { content: none; }
+@media (min-width: 768px) {
+  .site-footer .legal-footer { padding: 80px max(32px, calc((100% - 1200px) / 2)) 32px; }
+  .site-footer .legal-footer-items { font-size: 12px; gap: 24px; }
+}
+@media (max-width: 767px) {
+  .site-footer .legal-footer-items { flex-direction: column; align-items: center; gap: 12px; }
+}

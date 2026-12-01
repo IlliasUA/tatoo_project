@@ -35,4 +35,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   CONTACT_FROM: Env.schema.string.optional(),
   CONTACT_TO: Env.schema.string(),
   RESEND_API_KEY: Env.schema.string.optional(),
+  TURNSTILE_ENABLED: Env.schema.boolean.optional(),
+  TURNSTILE_SITE_KEY: Env.schema.string.optional(),
+  TURNSTILE_SECRET_KEY: Env.schema.string.optional(),
+  TURNSTILE_HOSTNAMES: Env.schema.string.optional(),
 })

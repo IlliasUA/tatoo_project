@@ -1,0 +1,110 @@
+.privacy-controls {
+  position: absolute; left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom)); z-index: 110;
+}
+.privacy-controls--standalone {
+  position: static;
+  padding: 20px max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
+}
+.privacy-controls-heading { display: none; }
+.privacy-controls button, .privacy-dialog button {
+  box-sizing: border-box; min-height: 44px; border: 1px solid rgba(212,151,230,.65);
+  border-radius: 12px; color: #eee7f2; background: #1a1321;
+  font: 400 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.privacy-controls button { padding: 8px 12px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.privacy-dialog {
+  box-sizing: border-box; color-scheme: dark; position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 120;
+  width: min(380px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
+  overflow-x: hidden; overflow-y: auto; padding: 12px 18px; color: #eee7f2; background: #100b16;
+  border: 1px solid rgba(200,192,204,.35); border-radius: 16px;
+  font: 400 13px/1.4 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.privacy-dialog::backdrop { background: transparent; backdrop-filter: none; }
+.privacy-dialog h2 { margin: 0 36px 8px 0; font: 400 23px/1.15 'Iowan Old Style', Georgia, serif; }
+.privacy-dialog p { margin: 0 0 6px; }
+.privacy-dialog a { color: #dda1ed; text-decoration: underline; }
+.privacy-dialog .privacy-close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; min-width: 0; padding: 2px 6px 0 0; display: flex; align-items: flex-start; justify-content: flex-end; background: transparent; border: 0; font-size: 24px; line-height: 1; }
+.privacy-actions { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.privacy-actions button { padding: 8px; font-size: 13px; }
+.privacy-actions button:hover, .privacy-controls button:hover { background: #2a1934; }
+.privacy-actions button[data-analytics-choice="granted"] {
+  border-color: transparent;
+  border-radius: .75rem;
+  color: #090909;
+  background: var(--paper, #c8c0cc);
+  text-align: center;
+}
+.privacy-actions button[data-analytics-choice="granted"]:hover {
+  background: #ddd5e1;
+}
+
+.privacy-dialog button:focus-visible, .privacy-controls button:focus-visible, .privacy-dialog a:focus-visible {
+  outline: 2px solid #d497e6; outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .privacy-dialog { padding: 12px 16px; }
+  .privacy-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Phones: keep cookie preferences beside the legal information, in page flow. */
+@media (max-width: 767px) {
+  .legal-footer .legal-footer-items {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .privacy-controls {
+    position: static;
+    margin: 0;
+  }
+  .privacy-controls button {
+    appearance: none;
+    max-width: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    box-shadow: none;
+  }
+  .privacy-controls button:hover {
+    background: transparent;
+    color: var(--paper, #eee7f2);
+  }
+  .privacy-controls--standalone {
+    padding: 20px 16px max(20px, env(safe-area-inset-bottom));
+    text-align: center;
+    color: rgba(200,192,204,.7);
+    font: 400 12px/1.45 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  .privacy-controls-heading {
+    display: block;
+    margin-bottom: 8px;
+    color: rgba(200,192,204,.7);
+    font: 400 12px/1.45 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+}
+
+@media (min-width: 768px) {
+  .privacy-dialog {
+    inset: auto 16px max(16px, env(safe-area-inset-bottom));
+    width: min(940px, calc(100% - 32px));
+    padding: 10px 60px 10px 22px;
+  }
+  .privacy-dialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(200px, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  .privacy-copy { min-width: 0; }
+  .privacy-dialog h2 { margin: 0 24px 5px 0; font-size: 22px; }
+  .privacy-dialog p { margin-bottom: 5px; }
+  .privacy-copy p:last-child { margin-bottom: 0; }
+  .privacy-dialog .privacy-actions { margin: 0; gap: 10px; }
+  .privacy-actions button { padding: 8px; }
+}

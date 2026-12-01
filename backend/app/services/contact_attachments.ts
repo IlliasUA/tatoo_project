@@ -19,8 +19,8 @@ export interface PreparedImage {
 export default class ContactAttachments {
   static async prepare(files: MultipartFile[]): Promise<PreparedImage[]> {
     if (files.length > 3) throw invalid('Vous pouvez joindre 3 images maximum.')
-    if (files.reduce((total, file) => total + file.size, 0) > 15 * 1024 * 1024) {
-      throw invalid('Les images ne doivent pas dépasser 15 Mo au total.')
+    if (files.reduce((total, file) => total + file.size, 0) > 10 * 1024 * 1024) {
+      throw invalid('Les images ne doivent pas dépasser 10 Mo au total.')
     }
     const images: PreparedImage[] = []
     for (const [index, file] of files.entries()) {
