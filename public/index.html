@@ -2,18 +2,18 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-  <script src="js/locales/ru.js?v=13" defer></script>
-  <script src="js/locales/en.js?v=12" defer></script>
+  <script src="js/locales/ru.js?v=18" defer></script>
+  <script src="js/locales/en.js?v=17" defer></script>
   <script src="js/i18n.js?v=2" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alina Tattoo Artist</title>
-<link rel="stylesheet" href="css/home.css?v=10">
+<link rel="stylesheet" href="css/home.css?v=13">
   <link rel="stylesheet" href="css/reviews.css?v=7">
   <script src="js/reviews.js?v=5" defer></script>
   <link rel="stylesheet" href="css/faq.css?v=2">
   <script src="js/faq.js?v=4" defer></script>
-  <link rel="stylesheet" href="css/landscape-home.css?v=11">
-  <link rel="stylesheet" href="css/responsive-home.css?v=57">
+  <link rel="stylesheet" href="css/landscape-home.css?v=12">
+  <link rel="stylesheet" href="css/responsive-home.css?v=60">
   <link rel="stylesheet" href="css/portfolio.css?v=6">
   <script src="js/portfolio.js?v=5" defer></script>
   <link rel="stylesheet" href="css/language-glass.css?v=1">
@@ -25,11 +25,12 @@
   <script src="js/contact-turnstile.js?v=1" defer></script>
   <script src="js/contact-form.js?v=10" defer></script>
   <link rel="stylesheet" href="css/i18n.css?v=4">
-  <link rel="stylesheet" href="css/analytics-consent.css?v=11">
+  <link rel="stylesheet" href="css/analytics-consent.css?v=14">
   <script src="js/analytics-config.js?v=1" defer></script>
   <script src="js/analytics-consent.js?v=3" defer></script>
+  <link rel="stylesheet" href="css/responsive-middle.css?v=1">
 </head>
-<body>
+<body class="home-page">
 
 <main class="alina-stage" id="alina-mobile-concept">
   <div class="phone-shell">
@@ -141,13 +142,12 @@
         <img src="images/about-artist.png" alt="">
       </div>
       <div class="about-copy">
-        <div class="about-role">TATTOO ARTIST</div>
+        <h2 class="about-signature" id="about-title" data-no-i18n>Bienvenue dans mon univers ♡</h2>
         <div class="about-rule" aria-hidden="true"></div>
-        <h2 class="about-signature" id="about-title" data-no-i18n>Bonjour ♡</h2>
-        <p>Je m’appelle Alina. Originaire d’Ukraine, je <span id="botanical-anchor">suis tatoueuse à Montpellier.</span></p>
-        <p>Passionnée par l’art du tatouage, j’exerce depuis plus de cinq ans. Je travaille principalement le réalisme, le fine line et le black &amp; grey.</p>
-        <p>Chaque tatouage est imaginé sur mesure afin de refléter votre personnalité, votre histoire et vos envies.</p>
-        <p>Vous avez une idée en tête&nbsp;? Parlons-en ensemble pour créer un projet qui vous ressemble.</p>
+        <p>Je suis Alina, tatoueuse originaire d’Ukraine, <span id="botanical-anchor">installée à Montpellier.</span> Depuis plus de cinq ans, je crée des tatouages sur mesure, entre réalisme, fine line et nuances de noir et de gris.</p>
+        <p>Ce qui m’intéresse, c’est la rencontre entre une idée et le corps qui va la porter : les détails du dessin, son équilibre et la place qu’il prend sur la peau.</p>
+        <p>Une envie précise, quelques images de référence ou une idée encore floue : notre échange est le point de départ du projet. Nous prenons le temps d’en préciser le motif, l’emplacement et les dimensions.</p>
+        <p>Votre tatouage peut raconter quelque chose ou simplement vous plaire. Parlons de ce que vous avez envie de porter.</p>
       </div>
       <div class="about-style-icons-legacy" hidden aria-hidden="true">
         <img src="images/about-style-icons-legacy.jpg" alt="">
@@ -424,7 +424,7 @@
   </div>
 </main>
 
-<script src="js/home.js?v=12"></script>
+<script src="js/home.js?v=13"></script>
 <script src="js/hero-botanical.js?v=2"></script>
 <dialog class="portfolio-viewer" id="portfolio-viewer" aria-label="Aperçu de la réalisation">
   <div class="portfolio-viewer-frame">
@@ -460,7 +460,7 @@
           </div>
           <input data-clarity-mask="True" data-phone-code type="tel" name="phoneCode" value="+33" autocomplete="tel-country-code" aria-label="Indicatif du pays" maxlength="4" required>
         </div>
-        <input data-clarity-mask="True" id="contact-phone-number" data-phone-number placeholder="06 12 34 56 78" name="phoneNumber" type="tel" autocomplete="tel-national" aria-label="Numéro de téléphone" maxlength="30" required>
+        <input data-clarity-mask="True" id="contact-phone-number" data-phone-number placeholder="612345678" name="phoneNumber" type="tel" autocomplete="tel-national" aria-label="Numéro de téléphone" maxlength="30" required>
       </div>
       <input data-clarity-mask="True" type="hidden" name="phone" data-phone-full>
     </div>
@@ -500,8 +500,8 @@
   <p><a data-privacy-policy href="mentions-legales.html#cookies">En savoir plus sur les cookies</a></p>
   </div>
   <div class="privacy-actions">
-    <button type="button" data-analytics-choice="denied" autofocus>Refuser</button>
-    <button type="button" data-analytics-choice="granted">Accepter</button>
+    <button type="button" data-analytics-choice="denied">Refuser</button>
+    <button type="button" data-analytics-choice="granted" autofocus>Accepter</button>
   </div>
 </dialog>
 

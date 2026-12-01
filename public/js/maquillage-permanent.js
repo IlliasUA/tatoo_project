@@ -20,9 +20,9 @@
   const translations = {
     FR: {
       lang: 'fr', title: 'Maquillage permanent à Montpellier — Alina',
-      description: 'Découvrez le maquillage permanent des sourcils proposé par Alina à Montpellier et quelques exemples de ses réalisations.',
+      description: 'Découvrez le maquillage permanent des sourcils et des lèvres proposé par Alina à Montpellier et ses réalisations sur Instagram.',
       eyebrow: 'MAQUILLAGE PERMANENT', headline: 'Un regard qui vous ressemble',
-      intro: 'Des sourcils dessinés pour mettre en valeur votre regard et accompagner les lignes de votre visage.',
+      intro: 'Envie de redéfinir vos sourcils ou de mettre vos lèvres en valeur ? Découvrez mes réalisations et échangeons sur vos envies.',
       returnToSite: 'Retour au site', navHome: 'Accueil', navAbout: 'À propos',
       navWork: 'Portfolio', navPermanent: 'Maquillage permanent',
       navFormation: 'Formation', navContact: 'Contact', contactArtist: 'CONTACTER L’ARTISTE',
@@ -33,9 +33,9 @@
     },
     ENG: {
       lang: 'en', title: 'Permanent makeup in Montpellier — Alina',
-      description: 'Discover permanent eyebrow makeup by Alina in Montpellier and examples of her work.',
+      description: 'Discover permanent eyebrow and lip makeup by Alina in Montpellier and her work on Instagram.',
       eyebrow: 'PERMANENT MAKEUP', headline: 'A look that feels like you',
-      intro: 'Eyebrows designed to enhance your eyes and complement the contours of your face.',
+      intro: 'Would you like to redefine your brows or enhance your lips? Explore my work and let’s talk about your ideas.',
       returnToSite: 'Back to the website', navHome: 'Home', navAbout: 'About',
       navWork: 'Portfolio', navPermanent: 'Permanent makeup',
       navFormation: 'Training', navContact: 'Contact', contactArtist: 'CONTACT THE ARTIST',
@@ -46,9 +46,9 @@
     },
     RUS: {
       lang: 'ru', title: 'Перманентный макияж в Монпелье — Алина',
-      description: 'Перманентный макияж бровей от Алины в Монпелье и примеры её работ.',
+      description: 'Перманентный макияж бровей и губ от Алины в Монпелье и её работы в Instagram.',
       eyebrow: 'ПЕРМАНЕНТНЫЙ МАКИЯЖ', headline: 'Взгляд, в котором вы узнаёте себя',
-      intro: 'Брови, созданные, чтобы подчеркнуть ваш взгляд и гармонировать с линиями вашего лица.',
+      intro: 'Хотите подчеркнуть форму бровей или красоту губ? Посмотрите мои работы и давайте обсудим ваши пожелания.',
       returnToSite: 'Вернуться на сайт', navHome: 'Главная', navAbout: 'О мастере',
       navWork: 'Портфолио', navPermanent: 'Перманентный макияж',
       navFormation: 'Обучение', navContact: 'Контакты', contactArtist: 'СВЯЗАТЬСЯ С МАСТЕРОМ',

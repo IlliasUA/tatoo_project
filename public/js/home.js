@@ -94,7 +94,7 @@
     const anchorLine = botanicalAnchor?.getClientRects()[0];
     if (wideArtwork && heroComposition && aboutPanel) {
       // Start beside the section heading, independently of canvas loading and text wrapping.
-      const heading = aboutPanel.querySelector('.about-role');
+      const heading = aboutPanel.querySelector('#about-title');
       const headingTop = heading.getBoundingClientRect().top -
         aboutPanel.getBoundingClientRect().top - aboutPanel.clientTop;
       heroComposition.style.setProperty('--botanical-top', `${Math.max(0, headingTop - 24)}px`);

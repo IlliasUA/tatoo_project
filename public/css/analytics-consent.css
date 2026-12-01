@@ -50,6 +50,10 @@
 
 /* Phones: keep cookie preferences beside the legal information, in page flow. */
 @media (max-width: 767px) {
+  .privacy-dialog {
+    inset: auto 12px max(12px, env(safe-area-inset-bottom));
+    margin: 0 auto;
+  }
   .legal-footer .legal-footer-items {
     flex-direction: column;
     align-items: center;
@@ -90,6 +94,12 @@
 }
 
 @media (min-width: 768px) {
+  .privacy-controls button {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .privacy-controls button:hover { background: transparent; }
   .privacy-dialog {
     inset: auto 16px max(16px, env(safe-area-inset-bottom));
     width: min(940px, calc(100% - 32px));

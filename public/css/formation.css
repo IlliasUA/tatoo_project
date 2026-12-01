@@ -19,3 +19,26 @@
   .formation-hero .hero-slideshow.is-ready img { animation: none; opacity: 0; transform: none; }
   .formation-hero .hero-slideshow.is-ready img:first-child { opacity: 1; }
 }
+
+/* Match the permanent-makeup hero's lower placement on phones and tablets. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .pm-content .formation-hero {
+    box-sizing: border-box;
+    min-height: max(760px, var(--phone-viewport-h));
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: calc(var(--header-h) + 72px) 0 8px;
+  }
+  .pm-content .formation-hero .hero-copy {
+    position: relative; top: auto; bottom: auto; margin: 0;
+    min-height: 0; box-sizing: border-box; padding: 0 22px;
+    transform: none;
+  }
+  .pm-content .formation-hero .hero-cta { margin-top: 18px; }
+}
+@media (min-width: 768px) and (max-width: 1199px) and (min-height: 601px) {
+  .pm-content .formation-hero .hero-copy {
+    justify-content: flex-end;
+    padding-top: calc(var(--header-h) + 120px);
+    padding-bottom: 12px;
+  }
+}

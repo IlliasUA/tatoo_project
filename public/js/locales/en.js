@@ -1,5 +1,27 @@
 // French source text → English. Brand labels and reviews are excluded by i18n.js.
 window.AlinaEnglish = Object.freeze({
+  "Je suis Alina, tatoueuse originaire d’Ukraine,": "I’m Alina, a tattoo artist originally from Ukraine,",
+  "installée à Montpellier.": "based in Montpellier.",
+  "Depuis plus de cinq ans, je crée des tatouages sur mesure, entre réalisme, fine line et nuances de noir et de gris.": "For over five years, I’ve been creating custom tattoos, working with realism, fine line and shades of black and grey.",
+  "Ce qui m’intéresse, c’est la rencontre entre une idée et le corps qui va la porter : les détails du dessin, son équilibre et la place qu’il prend sur la peau.": "What interests me is how an idea meets the body that will wear it: the details of the design, its balance and the space it occupies on the skin.",
+  "Une envie précise, quelques images de référence ou une idée encore floue : notre échange est le point de départ du projet. Nous prenons le temps d’en préciser le motif, l’emplacement et les dimensions.": "A clear vision, a few reference images or an idea still taking shape: our conversation is where the project begins. We take the time to work out the design, placement and size.",
+  "Votre tatouage peut raconter quelque chose ou simplement vous plaire. Parlons de ce que vous avez envie de porter.": "Your tattoo can tell a story or simply be something you love. Let’s talk about what you’d like to wear.",
+
+  "Voir plus sur Instagram": "See more on Instagram",
+
+"Découvrez mes réalisations": "View my work",
+"sur Instagram": "on Instagram",
+
+  "Envie de redéfinir vos sourcils ou de mettre vos lèvres en valeur ? Découvrez mes réalisations et échangeons sur vos envies.": "Would you like to redefine your brows or enhance your lips? Explore my work and let’s talk about your ideas.",
+  "Découvrez le maquillage permanent des sourcils et des lèvres proposé par Alina à Montpellier et ses réalisations sur Instagram.": "Discover permanent eyebrow and lip makeup by Alina in Montpellier and her work on Instagram.",
+  "Mes réalisations": "My work",
+  "Découvrez une sélection de mes réalisations sur Instagram.": "Explore a selection of my work on Instagram.",
+  "Voir sur Instagram": "View on Instagram",
+  "Maquillage permanent des lèvres": "Permanent lip makeup",
+  "Maquillage permanent des sourcils": "Permanent eyebrow makeup",
+  "Découvrez mes réalisations sur Instagram": "View my work on Instagram",
+  "Voir le profil": "View profile",
+
   "Votre confidentialité compte": "Your privacy matters",
   "Avec votre accord, nous utilisons Microsoft Clarity pour comprendre comment vous naviguez et améliorer votre expérience. Vous pouvez refuser ou changer d’avis à tout moment.": "With your permission, we use Microsoft Clarity to understand how you browse and improve your experience. You can decline or change your mind at any time.",
   "En savoir plus sur les cookies": "Learn more about cookies",

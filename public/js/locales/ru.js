@@ -1,5 +1,27 @@
 // French source text → Russian. Whitespace is normalized by i18n.js.
 window.AlinaRussian = Object.freeze({
+  "Je suis Alina, tatoueuse originaire d’Ukraine,": "Я Алина, тату-мастер родом из Украины,",
+  "installée à Montpellier.": "живу и работаю в Монпелье.",
+  "Depuis plus de cinq ans, je crée des tatouages sur mesure, entre réalisme, fine line et nuances de noir et de gris.": "Более пяти лет я создаю индивидуальные татуировки, сочетая реализм, тонкие линии и оттенки чёрного и серого.",
+  "Ce qui m’intéresse, c’est la rencontre entre une idée et le corps qui va la porter : les détails du dessin, son équilibre et la place qu’il prend sur la peau.": "Мне интересно, как идея сочетается с телом, на котором она воплотится: детали рисунка, его равновесие и место, которое он занимает на коже.",
+  "Une envie précise, quelques images de référence ou une idée encore floue : notre échange est le point de départ du projet. Nous prenons le temps d’en préciser le motif, l’emplacement et les dimensions.": "Конкретное пожелание, несколько изображений для вдохновения или пока ещё смутная идея — наш разговор становится отправной точкой проекта. Мы уделяем время тому, чтобы определить рисунок, расположение и размер.",
+  "Votre tatouage peut raconter quelque chose ou simplement vous plaire. Parlons de ce que vous avez envie de porter.": "Ваша татуировка может о чём-то рассказывать или просто вам нравиться. Давайте обсудим, что вы хотели бы видеть на своём теле.",
+
+  "Voir plus sur Instagram": "Увидеть больше в Instagram",
+
+"Découvrez mes réalisations": "Посмотреть мои работы",
+"sur Instagram": "в Instagram",
+
+  "Envie de redéfinir vos sourcils ou de mettre vos lèvres en valeur ? Découvrez mes réalisations et échangeons sur vos envies.": "Хотите подчеркнуть форму бровей или красоту губ? Посмотрите мои работы и давайте обсудим ваши пожелания.",
+  "Découvrez le maquillage permanent des sourcils et des lèvres proposé par Alina à Montpellier et ses réalisations sur Instagram.": "Перманентный макияж бровей и губ от Алины в Монпелье и её работы в Instagram.",
+  "Mes réalisations": "Мои работы",
+  "Découvrez une sélection de mes réalisations sur Instagram.": "Посмотрите подборку моих работ в Instagram.",
+  "Voir sur Instagram": "Смотреть в Instagram",
+  "Maquillage permanent des lèvres": "Перманентный макияж губ",
+  "Maquillage permanent des sourcils": "Перманентный макияж бровей",
+  "Découvrez mes réalisations sur Instagram": "Посмотреть мои работы в Instagram",
+  "Voir le profil": "Открыть профиль",
+
   "Votre confidentialité compte": "Ваша конфиденциальность важна",
   "Avec votre accord, nous utilisons Microsoft Clarity pour comprendre comment vous naviguez et améliorer votre expérience. Vous pouvez refuser ou changer d’avis à tout moment.": "С вашего согласия мы используем Microsoft Clarity, чтобы понять, как вы пользуетесь сайтом, и сделать его удобнее. Вы можете отказаться или изменить решение в любой момент.",
   "En savoir plus sur les cookies": "Подробнее о файлах cookie",

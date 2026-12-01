@@ -2,18 +2,20 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <script src="js/locales/ru.js?v=13" defer></script>
-  <script src="js/locales/en.js?v=12" defer></script>
+  <script src="js/locales/ru.js?v=18" defer></script>
+  <script src="js/locales/en.js?v=17" defer></script>
   <script src="js/i18n.js?v=2" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Maquillage permanent à Montpellier — Alina</title>
-  <meta name="description" content="Découvrez le maquillage permanent des sourcils proposé par Alina à Montpellier et quelques exemples de ses réalisations.">
+  <meta name="description" content="Découvrez le maquillage permanent des sourcils et des lèvres proposé par Alina à Montpellier et ses réalisations sur Instagram.">
   <link rel="stylesheet" href="css/pm-shared.css?v=menu-language-v3">
-  <link rel="stylesheet" href="css/maquillage-permanent.css?v=no-focus-frame-v5">
-  <script src="js/maquillage-permanent.js?v=responsive-v5" defer></script>
-  <link rel="stylesheet" href="css/landscape-home.css?v=11">
+  <link rel="stylesheet" href="css/maquillage-permanent.css?v=gallery-v6">
+  <script src="js/maquillage-permanent.js?v=gallery-v6" defer></script>
+  <link rel="stylesheet" href="css/landscape-home.css?v=12">
   <link rel="stylesheet" href="css/landscape-services.css?v=1">
   <link rel="stylesheet" href="css/responsive-services.css?v=3">
+  <link rel="stylesheet" href="css/instagram-card.css?v=2">
+  <link rel="stylesheet" href="css/pm-instagram.css?v=6">
   <link rel="stylesheet" href="css/language-glass.css?v=1">
   <link rel="stylesheet" href="css/drawer-glass.css?v=6">
   <link rel="stylesheet" href="css/interactive-hover.css?v=5">
@@ -24,11 +26,12 @@
   <script src="js/contact-turnstile.js?v=1" defer></script>
   <script src="js/contact-form.js?v=10" defer></script>
   <link rel="stylesheet" href="css/site-footer.css?v=1">
-  <link rel="stylesheet" href="css/analytics-consent.css?v=11">
+  <link rel="stylesheet" href="css/analytics-consent.css?v=14">
   <script src="js/analytics-config.js?v=1" defer></script>
   <script src="js/analytics-consent.js?v=3" defer></script>
+  <link rel="stylesheet" href="css/responsive-middle.css?v=1">
 </head>
-<body>
+<body class="service-page">
 <div class="alina-stage">
   <div class="phone-shell">
     <header class="site-header">
@@ -88,20 +91,18 @@
           <div class="hero-copy-text">
             <div class="eyebrow"><span data-i18n="eyebrow">MAQUILLAGE PERMANENT</span></div>
             <h1 id="pm-title" data-i18n="headline">Un regard qui vous ressemble</h1>
-            <p data-i18n="intro">Des sourcils dessinés pour mettre en valeur votre regard et accompagner les lignes de votre visage.</p>
+            <p data-i18n="intro">Envie de redéfinir vos sourcils ou de mettre vos lèvres en valeur ? Découvrez mes réalisations et échangeons sur vos envies.</p>
           </div>
-          <div class="hero-cta">
-            <div class="cta primary pm-contact" role="group" data-i18n-aria="contactAlina" aria-label="Contacter Alina">
-              <a class="pm-social-link" href="https://www.instagram.com/alynaa_beauty/" target="_blank" rel="noopener noreferrer" data-i18n-aria="instagram" aria-label="Ouvrir le profil Instagram d’Alina">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".8" fill="currentColor" stroke="none"/></svg>
-              </a>
-              <a class="pm-social-link" href="https://api.whatsapp.com/send/?phone=33781689669&amp;text&amp;type=phone_number&amp;app_absent=0" data-i18n-aria="whatsapp" aria-label="Ouvrir une conversation WhatsApp avec Alina" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.2Z"/><path d="M8.2 7.8c.2-.4.4-.4.7-.4h.5l1 2.3c.1.3.1.5-.1.7l-.7.8c-.2.2-.1.4 0 .6.7 1.2 1.7 2.1 3 2.7.2.1.4.1.6-.1l.9-1c.2-.2.4-.2.7-.1l2.1 1c.3.1.4.3.4.5 0 .7-.3 1.4-.9 1.8-.5.4-1.2.6-1.9.5-1.2-.2-2.5-.7-3.8-1.6-2-1.4-3.4-3.2-3.8-4.5-.3-1-.1-2.2.3-2.8Z"/></svg>
-              </a>
-            </div>
+          <div class="hero-cta hero-cta--instagram">
+    <a class="pm-instagram-card" href="https://www.instagram.com/alynaa_beauty/" target="_blank" rel="noopener noreferrer">
+      <span class="pm-instagram-content"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".8" fill="currentColor" stroke="none"/></svg><strong>@alynaa_beauty</strong><span>Découvrez mes réalisations sur Instagram</span></span>
+      <span class="pm-instagram-caption"><span>Voir le profil</span><span aria-hidden="true">↗</span></span>
+    </a>
           </div>
         </section>
       </main>
+
+
 
 <div class="site-footer">
 
@@ -155,7 +156,7 @@
           </div>
           <input data-clarity-mask="True" data-phone-code type="tel" name="phoneCode" value="+33" autocomplete="tel-country-code" aria-label="Indicatif du pays" maxlength="4" required>
         </div>
-        <input data-clarity-mask="True" id="contact-phone-number" data-phone-number placeholder="06 12 34 56 78" name="phoneNumber" type="tel" autocomplete="tel-national" aria-label="Numéro de téléphone" maxlength="30" required>
+        <input data-clarity-mask="True" id="contact-phone-number" data-phone-number placeholder="612345678" name="phoneNumber" type="tel" autocomplete="tel-national" aria-label="Numéro de téléphone" maxlength="30" required>
       </div>
       <input data-clarity-mask="True" type="hidden" name="phone" data-phone-full>
     </div>
@@ -195,8 +196,8 @@
   <p><a data-privacy-policy href="mentions-legales.html#cookies">En savoir plus sur les cookies</a></p>
   </div>
   <div class="privacy-actions">
-    <button type="button" data-analytics-choice="denied" autofocus>Refuser</button>
-    <button type="button" data-analytics-choice="granted">Accepter</button>
+    <button type="button" data-analytics-choice="denied">Refuser</button>
+    <button type="button" data-analytics-choice="granted" autofocus>Accepter</button>
   </div>
 </dialog>
 

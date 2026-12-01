@@ -1,0 +1,31 @@
+/* Permanent-makeup hero positioning. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .pm-content {
+    height: auto; min-height: max(760px, var(--phone-viewport-h));
+    box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: calc(var(--header-h) + 72px) 0 8px;
+  }
+  .pm-content .home-scroll-space { display: none; }
+  .pm-content .hero-copy {
+    position: relative; top: auto; bottom: auto; margin: 0;
+    min-height: 0; box-sizing: border-box; padding: 0 22px;
+    transform: none;
+  }
+  .pm-content .hero-copy h1 { max-width: 340px; font-size: clamp(42px, 12vw, 51px); }
+  .pm-content .hero-copy p { font-size: 16px; line-height: 1.55; max-width: 325px; }
+  .pm-content .hero-copy .eyebrow { font-size: 12px; letter-spacing: .16em; }
+  .pm-content .hero-cta { margin-top: 18px; }
+}
+@media (min-width: 768px) and (max-width: 1199px) and (min-height: 601px) {
+  .pm-content .hero-copy {
+    justify-content: flex-end;
+    padding-top: calc(var(--header-h) + 120px);
+    padding-bottom: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
+  .pm-instagram-card { padding: 8px 12px; }
+  .pm-instagram-caption { margin-top: 6px; padding-top: 5px; }
+}
+

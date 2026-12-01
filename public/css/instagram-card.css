@@ -1,0 +1,23 @@
+/* Compact Instagram profile card in the permanent-makeup hero. */
+.hero-cta--instagram { justify-items: start; }
+.pm-instagram-card {
+  display: block; width: min(320px, 100%); box-sizing: border-box;
+  padding: 14px 16px 10px; pointer-events: auto;
+  border: 1px solid rgba(200,192,204,.24); border-radius: 16px;
+  color: var(--paper); background: radial-gradient(ellipse at 30% 20%, rgba(189,103,219,.16), transparent 85%), #191122;
+  text-decoration: none; text-shadow: none;
+}
+.pm-instagram-content {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px; row-gap: 4px; align-items: center;
+}
+.pm-instagram-content svg { grid-row: 1 / 3; width: 36px; height: 36px; color: #bd67db; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.pm-instagram-content strong { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.pm-instagram-content > span { font-size: 12px; line-height: 1.4; color: rgba(200,192,204,.8); }
+.pm-instagram-caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(200,192,204,.12); font-size: 11px; line-height: 1.4; }
+.pm-instagram-card:hover { border-color: #bd67db; }
+.pm-instagram-card:focus-visible { outline: 2px solid #d497e6; outline-offset: 4px; }
+
+@media (max-width: 1199px) {
+  .pm-instagram-card { width: min(280px, 100%); }
+}

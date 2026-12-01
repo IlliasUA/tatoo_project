@@ -199,8 +199,8 @@
   }
   .about-photo img { width: 100%; max-width: 420px; }
   .about-signature {
-    grid-column: 2; grid-row: 3; width: 100%; margin: 0 0 24px;
-    font-size: clamp(42px, 4vw, 58px); line-height: 1.15; text-align: left;
+    grid-column: 1 / -1; grid-row: 1; width: 100%; margin: 0 0 24px;
+    font-size: clamp(42px, 4vw, 58px); line-height: 1.15; text-align: center;
     transform: rotate(-3deg);
   }
   .about-copy p {
@@ -441,4 +441,12 @@
     grid-column: 1 / -1; grid-row: 2;
     font-size: 16px; line-height: 1.6;
   }
+}
+
+@media (min-width: 1024px) and (min-height: 601px), (min-width: 1200px) {
+  .about-copy p { position: relative; top: -20px; }
+}
+
+@media (min-width: 1200px) {
+  .about-copy p { top: -120px; }
 }
