@@ -79,7 +79,8 @@
     card.type = 'button';
     card.dataset.galleryId = String(item.id);
     const photo = document.createElement('img');
-    photo.src = item.src;
+    if (!allPage && window.AlinaDeferredImages) photo.setAttribute('data-defer-src', item.src);
+    else photo.src = item.src;
     photo.alt = item.alt || 'Tatouage réalisé par Alina';
     photo.width = item.width || 676;
     photo.height = item.height || 1194;
@@ -113,6 +114,7 @@
     } else {
       grid.append(...cards);
     }
+    window.AlinaDeferredImages?.watchWithin(grid, panel);
     updateStripMotion();
     requestAnimationFrame(measureStrip);
   }
@@ -158,6 +160,7 @@
     if (!cards.length) return;
     currentImage = (index + cards.length) % cards.length;
     const thumbnail = cards[currentImage].querySelector('img');
+    window.AlinaDeferredImages?.loadWithin(cards[currentImage]);
     globalThis.AlinaAnalytics?.track('gallery_open', { photo: cards[currentImage].dataset.galleryId });
     image.src = thumbnail.currentSrc || thumbnail.src;
     image.alt = thumbnail.alt;
@@ -192,10 +195,11 @@
     const card = event.target.closest('.gallery-card');
     if (!card || !grid.contains(card)) return;
     const thumbnail = card.querySelector('img');
+    const sourceOf = photo => new URL(photo.dataset.deferSrc || photo.src, location.href).href;
     opener = card.closest('[data-portfolio-clone]') ? panel.querySelector('h2') : card;
     if (opener.tagName === 'H2') opener.tabIndex = -1;
     panel.classList.add('is-viewing');
-    currentImage = Math.max(0, cards.findIndex(item => item.querySelector('img').src === thumbnail.src));
+    currentImage = Math.max(0, cards.findIndex(item => sourceOf(item.querySelector('img')) === sourceOf(thumbnail)));
     document.documentElement.classList.add('portfolio-viewer-open');
     document.body.classList.add('portfolio-viewer-open');
     phone.classList.add('portfolio-viewer-open');

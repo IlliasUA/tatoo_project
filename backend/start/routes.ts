@@ -17,12 +17,14 @@ router.post('/api/admin/forgot-password', [AdminPasswordController, 'forgot'])
 router.post('/api/admin/reset-password', [AdminPasswordController, 'reset'])
 router.get('/api/admin/dashboard', [AdminSessionController, 'dashboard'])
 router.get('/api/admin/statistics', [AdminSessionController, 'statistics'])
+router.get('/api/admin/statistics/year', [AdminSessionController, 'annualStatistics'])
 
 const AdminRequestsController = () => import('#controllers/admin_requests_controller')
 router.get('/api/admin/requests', [AdminRequestsController, 'index'])
 router.get('/api/admin/requests/unread-count', [AdminRequestsController, 'unreadCount'])
 router.get('/api/admin/requests/:id', [AdminRequestsController, 'show'])
 router.post('/api/admin/requests/:id/read', [AdminRequestsController, 'markRead'])
+router.post('/api/admin/requests/:id/archive', [AdminRequestsController, 'archive'])
 router.get('/api/admin/requests/:id/attachments/:attachment', [
   AdminRequestsController,
   'attachment',
@@ -36,3 +38,9 @@ router.get('/api/admin/gallery', [GalleryController, 'index'])
 router.post('/api/admin/gallery', [GalleryController, 'store'])
 router.patch('/api/admin/gallery/:id', [GalleryController, 'update'])
 router.delete('/api/admin/gallery/:id', [GalleryController, 'destroy'])
+
+const AdminPushController = () => import('#controllers/admin_push_controller')
+router.get('/api/admin/push/config', [AdminPushController, 'config'])
+router.post('/api/admin/push/subscribe', [AdminPushController, 'subscribe'])
+router.post('/api/admin/push/unsubscribe', [AdminPushController, 'unsubscribe'])
+router.post('/api/admin/push/test', [AdminPushController, 'test'])

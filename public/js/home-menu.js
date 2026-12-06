@@ -24,6 +24,7 @@
     if (open && desktop.matches) return;
     const wasOpen = isOpen();
     if (open) {
+      globalThis.AlinaDeferredImages?.loadWithin(drawer);
       phone.style.setProperty('--menu-scroll-top', `${phone.scrollTop}px`);
       document.getElementById('language')?.classList.remove('open');
       document.getElementById('languageTrigger')?.setAttribute('aria-expanded', 'false');

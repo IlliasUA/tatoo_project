@@ -31,6 +31,7 @@ async function request(notificationStatus = 'sent', offset = -1000) {
     topic: 'tattoo',
     message: 'Private cleanup test message',
     notification_status: notificationStatus,
+    archived_at: now,
     created_at: new Date(cutoff + offset),
   })
   return id
@@ -81,7 +82,7 @@ test.group('Contact cleanup', (group) => {
     assert.equal(task.attempts, 0)
   })
 
-  test('apply removes all expired idle statuses and exact boundary, preserving fresh and sending requests', async ({
+  test('apply removes expired archived statuses at the boundary, preserving active, fresh and sending requests', async ({
     assert,
   }) => {
     const old = []
@@ -91,6 +92,9 @@ test.group('Contact cleanup', (group) => {
     }
     const fresh = await request('sent', 1000)
     const freshKey = await attachment(fresh)
+    const active = await request('failed', -100000)
+    await db.from('contact_requests').where('id', active).update({ archived_at: null })
+    const activeKey = await attachment(active)
     const busy = await request('sending')
     const busyKey = await attachment(busy)
     const orphan = `${randomUUID()}.jpg`
@@ -104,6 +108,8 @@ test.group('Contact cleanup', (group) => {
       assert.isFalse(await exists(join(attachmentDirectory(), item.key)))
     }
     assert.isTrue(await exists(join(attachmentDirectory(), freshKey)))
+    assert.exists(await db.from('contact_requests').where('id', active).first())
+    assert.isTrue(await exists(join(attachmentDirectory(), activeKey)))
     assert.isTrue(await exists(join(attachmentDirectory(), busyKey)))
     assert.isTrue(await exists(join(attachmentDirectory(), orphan)))
     await db.from('contact_requests').where('id', busy).update({ notification_status: 'sent' })
@@ -121,6 +127,30 @@ test.group('Contact cleanup', (group) => {
       ...old.map((item) => item.id),
     ])
       assert.notInclude(output, secret)
+  })
+
+  test('a request restored after candidate selection is not removed by cleanup', async ({
+    assert,
+  }) => {
+    const id = await request()
+    const key = await attachment(id)
+    const transaction = db.transaction.bind(db)
+    let restored = false
+    db.transaction = (async (callback: (trx: TransactionClientContract) => Promise<unknown>) => {
+      if (!restored) {
+        restored = true
+        await db.from('contact_requests').where('id', id).update({ archived_at: null })
+      }
+      return transaction(callback)
+    }) as typeof db.transaction
+    try {
+      const report = await new ContactCleanup().run({ apply: true, now })
+      assert.isTrue('deletedRequests' in report && report.deletedRequests === 0)
+    } finally {
+      db.transaction = transaction
+    }
+    assert.exists(await db.from('contact_requests').where('id', id).first())
+    assert.isTrue(await exists(join(attachmentDirectory(), key)))
   })
 
   test('database rollback preserves requests, files and does not commit deletion tasks', async ({

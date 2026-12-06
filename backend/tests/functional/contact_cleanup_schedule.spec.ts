@@ -29,6 +29,7 @@ async function expired() {
     topic: 'tattoo',
     message: 'A private message',
     created_at: new Date('2026-05-01T10:00:00Z'),
+    archived_at: now,
   })
   await db.table('contact_attachments').insert({
     id: randomUUID(),

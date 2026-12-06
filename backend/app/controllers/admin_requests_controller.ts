@@ -19,7 +19,12 @@ const iso = (value: Date | string | null) => (value ? new Date(value).toISOStrin
 export default class AdminRequestsController {
   async unreadCount(ctx: HttpContext) {
     if (!(await administrator(ctx))) return unauthorized(ctx)
-    const row = await db.from('contact_requests').whereNull('read_at').count('* as total').first()
+    const row = await db
+      .from('contact_requests')
+      .whereNull('read_at')
+      .whereNull('archived_at')
+      .count('* as total')
+      .first()
     return { unread: Number(row?.total || 0) }
   }
 
@@ -39,11 +44,19 @@ export default class AdminRequestsController {
 
   async index(ctx: HttpContext) {
     if (!(await administrator(ctx))) return unauthorized(ctx)
-    const { page = '1', from = '', to = '', status = '', notification = '' } = ctx.request.qs()
+    const {
+      page = '1',
+      from = '',
+      to = '',
+      status = '',
+      notification = '',
+      view = 'all',
+    } = ctx.request.qs()
     if (
       !/^\d{1,6}$/.test(String(page)) ||
       Number(page) < 1 ||
-      ![from, to, status, notification].every((value) => typeof value === 'string') ||
+      ![from, to, status, notification, view].every((value) => typeof value === 'string') ||
+      !['all', 'received', 'archive', 'not_sent'].includes(view) ||
       (status && !/^[a-z_]{1,30}$/.test(status)) ||
       (notification &&
         !['pending', 'sending', 'sent', 'failed', 'needs_attention', 'not_sent'].includes(
@@ -60,6 +73,9 @@ export default class AdminRequestsController {
       return ctx.response.badRequest({ message: 'Vérifiez les dates de début et de fin.' })
     }
     const query = db.from('contact_requests')
+    if (view === 'archive') query.whereNotNull('archived_at')
+    else if (view !== 'all') query.whereNull('archived_at')
+    if (view === 'not_sent') query.whereNot('notification_status', 'sent')
     if (start) query.where('created_at', '>=', start.startOf('day').toJSDate())
     if (end) query.where('created_at', '<', end.plus({ days: 1 }).startOf('day').toJSDate())
     if (status) query.where('status', status)
@@ -79,6 +95,7 @@ export default class AdminRequestsController {
         'notification_status',
         'message',
         'read_at',
+        'archived_at',
         'notified_at'
       )
       .orderBy('created_at', 'desc')
@@ -96,6 +113,7 @@ export default class AdminRequestsController {
         preview: message.slice(0, 120),
         created_at: iso(row.created_at),
         read_at: iso(row.read_at),
+        archived_at: iso(row.archived_at),
         notified_at: iso(row.notified_at),
       })),
       total,
@@ -122,6 +140,7 @@ export default class AdminRequestsController {
         'message',
         'status',
         'created_at',
+        'archived_at',
         'notification_status',
         'notification_attempts',
         'notification_error_code',
@@ -139,6 +158,10 @@ export default class AdminRequestsController {
     return {
       ...row,
       created_at: iso(row.created_at),
+      archived_at: iso(row.archived_at),
+      archive_expired:
+        new Date(row.created_at) <=
+        DateTime.now().setZone('Europe/Paris').minus({ months: 6 }).toJSDate(),
       notified_at: iso(row.notified_at),
       notification_next_attempt_at: iso(row.notification_next_attempt_at),
       attachments: attachments.map((file) => ({
@@ -179,6 +202,34 @@ export default class AdminRequestsController {
     } catch {
       return missing(ctx)
     }
+  }
+
+  async archive(ctx: HttpContext) {
+    if (!(await administrator(ctx))) return unauthorized(ctx)
+    const id = String(ctx.params.id)
+    if (!uuid(id)) return missing(ctx)
+    const archived = ctx.request.input('archived')
+    if (typeof archived !== 'boolean')
+      return ctx.response.badRequest({ message: 'Choisissez une action d’archivage valide.' })
+    const outcome = await db.transaction(async (trx) => {
+      const row = await trx.from('contact_requests').where('id', id).forUpdate().first()
+      if (!row) return { state: 'missing' as const }
+      const expired =
+        new Date(row.created_at) <=
+        DateTime.now().setZone('Europe/Paris').minus({ months: 6 }).toJSDate()
+      if (archived && !row.archived_at && expired && ctx.request.input('confirmation') !== id)
+        return { state: 'confirmation' as const }
+      const archivedAt = archived ? row.archived_at || new Date() : null
+      await trx.from('contact_requests').where('id', id).update({ archived_at: archivedAt })
+      return { state: 'updated' as const, archivedAt }
+    })
+    if (outcome.state === 'missing') return missing(ctx)
+    if (outcome.state === 'confirmation')
+      return ctx.response.conflict({
+        message:
+          'Cette demande a plus de six mois. Confirmez son archivage avant le prochain nettoyage.',
+      })
+    return { archived_at: iso(outcome.archivedAt) }
   }
 
   async destroy(ctx: HttpContext) {

@@ -10,7 +10,7 @@ export default class ContactRetentionPreview {
   async generate(now = new Date()) {
     const checkedAt = DateTime.fromJSDate(now, { zone: 'Europe/Paris' })
     if (!checkedAt.isValid) throw new Error('Invalid preview date')
-    // Calendar months, not 180 days. No status is exempt from this preview.
+    // Calendar months from receipt; only archived requests are eligible.
     const cutoff = checkedAt.minus({ months: 6 }).toJSDate()
     const { groups, attachments } = await db.transaction(async (trx) => {
       const requestGroups = await trx
@@ -18,7 +18,10 @@ export default class ContactRetentionPreview {
         .select('status', 'notification_status')
         .count('* as total')
         .select(
-          db.raw('SUM(CASE WHEN created_at <= ? THEN 1 ELSE 0 END) AS past_retention', [cutoff])
+          db.raw(
+            'SUM(CASE WHEN archived_at IS NOT NULL AND created_at <= ? THEN 1 ELSE 0 END) AS past_retention',
+            [cutoff]
+          )
         )
         .groupBy('status', 'notification_status')
         .orderBy('status')
@@ -26,7 +29,12 @@ export default class ContactRetentionPreview {
       const attachmentRows = await trx
         .from('contact_attachments')
         .join('contact_requests', 'contact_requests.id', 'contact_attachments.contact_request_id')
-        .select('storage_key', 'size', 'contact_requests.created_at')
+        .select(
+          'storage_key',
+          'size',
+          'contact_requests.created_at',
+          'contact_requests.archived_at'
+        )
       return { groups: requestGroups, attachments: attachmentRows }
     })
     const byStatus = groups.map((row) => ({
@@ -36,7 +44,9 @@ export default class ContactRetentionPreview {
       pastRetention: Number(row.past_retention),
     }))
     const referenced = new Set(attachments.map((row) => row.storage_key as string))
-    const pastRetention = attachments.filter((row) => new Date(row.created_at) <= cutoff)
+    const pastRetention = attachments.filter(
+      (row) => row.archived_at && new Date(row.created_at) <= cutoff
+    )
     const pastRetentionKeys = new Set(pastRetention.map((row) => row.storage_key as string))
     const directory = attachmentDirectory()
     const warnings = new Set<string>()
@@ -95,6 +105,7 @@ export default class ContactRetentionPreview {
         checkedAt: checkedAt.toISO(),
         cutoffInclusive: cutoff.toISOString(),
         allStatusesIncluded: true,
+        archivedOnly: true,
       },
       requests: {
         total: byStatus.reduce((n, row) => n + row.total, 0),

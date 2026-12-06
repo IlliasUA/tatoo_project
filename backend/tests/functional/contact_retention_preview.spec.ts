@@ -74,7 +74,7 @@ test.group('Contact retention preview', (group) => {
     assert.isFalse(exists)
   })
 
-  test('includes active and failed requests at the boundary, counts files and never changes data', async ({
+  test('counts only archived requests at the boundary, preserves active requests and never changes data', async ({
     assert,
   }) => {
     const now = DateTime.fromISO('2026-12-02T12:00', { zone: 'Europe/Paris' })
@@ -97,9 +97,11 @@ test.group('Contact retention preview', (group) => {
       message: 'Private test message that must never appear in the report',
       status,
       notification_status: notificationStatus,
+      archived_at: now.toJSDate(),
       created_at: new Date(cutoff + (index === 5 ? 1000 : index === 3 ? 0 : -1000)),
     }))
     await db.table('contact_requests').insert(rows)
+    await db.table('contact_requests').insert({ ...rows[0]!, id: randomUUID(), archived_at: null })
     const attachments = [
       { request: rows[1]!, key: 'private-old.jpg', content: 'old!', size: 4 },
       { request: rows[5]!, key: 'private-recent.jpg', content: 'recent', size: 6 },
@@ -124,8 +126,9 @@ test.group('Contact retention preview', (group) => {
     const beforeAttachments = await db.from('contact_attachments').select('*').orderBy('id')
     const beforeFiles = await fileSnapshot()
     const report = await new ContactRetentionPreview().generate(now.toJSDate())
-    assert.equal(report.requests.total, 6)
+    assert.equal(report.requests.total, 7)
     assert.equal(report.requests.pastRetention, 5)
+    assert.isTrue(report.policy.archivedOnly)
     for (const status of ['pending', 'failed', 'needs_attention', 'sending']) {
       assert.equal(
         report.requests.byStatus.find((row) => row.notificationStatus === status)?.pastRetention,

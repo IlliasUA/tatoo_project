@@ -8,6 +8,8 @@ import ContactNotification, { contactEnabled } from '#services/contact_notificat
 import ContactAttachments from '#services/contact_attachments'
 import { turnstileSettings } from '#services/contact_turnstile'
 import ContactStorage from '#services/contact_storage'
+import TelegramNotifications from '#services/telegram_notifications'
+import AdminPush from '#services/admin_push'
 import { attachmentDirectory } from '#services/contact_attachments'
 
 export default class ContactController {
@@ -124,6 +126,8 @@ export default class ContactController {
 
         const attachments = await ContactAttachments.save(images, id, written)
         if (attachments.length) await trx.table('contact_attachments').insert(attachments)
+        await new TelegramNotifications().received(trx, { id, topic: contact.topic })
+        await new AdminPush().received(trx, id)
         return true
       })
       committed = saved

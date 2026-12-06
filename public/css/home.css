@@ -915,7 +915,7 @@
     background-color: #0f0f10;
     background-image:
       linear-gradient(180deg, rgba(6,5,7,.12), rgba(6,5,7,.32)),
-      url("../images/style-realism-background.webp");
+      var(--style-realism-background, none);
     background-position: center;
     background-size: 103% 103%;
     background-repeat: no-repeat;
@@ -924,7 +924,7 @@
     background-color: #0f0f10;
     background-image:
       linear-gradient(180deg, rgba(6,5,7,.16), rgba(6,5,7,.38)),
-      url("../images/style-fine-line-background.webp");
+      var(--style-fine-line-background, none);
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;

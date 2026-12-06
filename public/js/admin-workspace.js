@@ -8,7 +8,7 @@
     const topics = { tattoo: 'Tatouage', permanent: 'Maquillage permanent', formation: 'Formation', other: 'Autre' };
     const date = value => globalThis.AlinaAdminI18n?.formatDate(value) || new Date(value).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: 'short', year: 'numeric' });
     const time = value => globalThis.AlinaAdminI18n?.formatTime(value) || new Date(value).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
-    let active = false, epoch = 0, selectedTab = 'statistics', period = '30', page = 1, pages = 1, filter = '', dateFrom = '', dateTo = '', currentMessage = null;
+    let active = false, epoch = 0, selectedTab = 'statistics', period = '30', page = 1, pages = 1, filter = 'received', dateFrom = '', dateTo = '', currentMessage = null;
     let photos = [], photoId = null, galleryBusy = false, messageBusy = false, messageLoad = 0, galleryLoad = 0, statsLoad = 0, toastTimer;
     let upload = null;
     const messageLabels = new Map();
@@ -44,15 +44,19 @@
       epoch++; active = false; photos = []; currentMessage = null; photoId = null; upload = null; messageLabels.clear();
       for (const id of ['message-list', 'message-contacts', 'message-attachments', 'gallery-grid']) $(id).replaceChildren();
       for (const id of ['detail-name', 'detail-topic', 'detail-text', 'detail-received', 'message-error', 'messages-status', 'gallery-status']) $(id).textContent = '';
-      for (const id of ['photo-dialog', 'message-delete-dialog']) if ($(id).open) $(id).close();
+      for (const id of ['photo-dialog', 'message-delete-dialog', 'message-archive-dialog']) if ($(id).open) $(id).close();
+      $('archive-retention-note').textContent = '';
       $('detail-received').removeAttribute('data-admin-datetime');
       $('selected-photo').removeAttribute('src'); $('photo-location').textContent = ''; $('photo-delete-description').textContent = '';
       $('photo-upload').value = ''; for (const name of ['requests','visits','unique','pageviews','submissions','instagram','whatsapp']) $(`stat-${name}`).textContent = '—';
       for (const id of ['analytics-chart','analytics-sources','analytics-pages','analytics-photos']) $(id).replaceChildren();
-      chartData = null; for (const mode of modes) $(`change-${mode}`).textContent = ''; $('analytics-chart-caption').textContent = ''; $('analytics-hourly-note').textContent = '';
-      $('analytics-form').textContent = ''; $('analytics-note').textContent = ''; $('message-detail').hidden = true; $('toast').hidden = true;
+      annualData = null; $('statistics-month-grid').replaceChildren(); $('statistics-year-status').textContent = '';
+      chartData = null; for (const mode of modes) $(`change-${mode}`).textContent = '';
+      $('analytics-form').textContent = ''; $('message-detail').hidden = true; $('toast').hidden = true;
     }
     let chartMode = 'visits', chartData = null, statsFrom = '', statsTo = '';
+    let statisticsModel = 'chart', annualData = null;
+    let annualYear = Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Paris', year: 'numeric' }).format(new Date()));
     const modes = ['visits', 'unique', 'pageviews'];
     const labels = { visits: 'Visites', unique: 'Visiteurs uniques', pageviews: 'Pages vues' };
     const series = { visits: 'chart', unique: 'uniqueChart', pageviews: 'pageViewsChart' };
@@ -61,17 +65,68 @@
       for (const mode of modes) $(`chart-mode-${mode}`).setAttribute('aria-pressed', String(mode === chartMode));
       $('traffic-title').textContent = labels[chartMode];
       const hourly = chartData?.hourly;
-      $('chart-compare').disabled = !chartData?.previous || (hourly && !chartData.previous.hourly?.[series[chartMode]]?.some(point => point.total !== null));
-      $('analytics-hourly-note').textContent = hourly?.partial ? 'La collecte horaire a commencé en cours de journée ou plus tard. Les heures antérieures sont indisponibles ; les totaux du jour restent complets.' : '';
-      const unit = hourly ? 'heure' : period === 'all' ? 'mois' : 'jour';
-      $('analytics-chart-caption').textContent = chartMode === 'unique' ? `Uniques par ${unit} · le total de la période est dédupliqué.` : chartMode === 'pageviews' ? 'Pages vues par intervalle.' : `Visites par ${unit}.`;
       analyticsChart((hourly || chartData)?.[series[chartMode]] || []);
     }
     for (const mode of modes) $(`chart-mode-${mode}`).addEventListener('click', () => {
-      chartMode = mode; renderChart();
+      chartMode = mode; if (statisticsModel === 'annual') renderAnnual(); else renderChart();
     });
-    $('chart-compare').addEventListener('change', renderChart);
-    document.addEventListener('alina:adminlanguagechange', () => { if (active) renderChart(); });
+    document.addEventListener('alina:adminlanguagechange', () => { if (active) { if (statisticsModel === 'annual') renderAnnual(); else renderChart(); } });
+    const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    const percentage = change => change === null || change === undefined ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`;
+    function yearOptions(years) {
+      $('statistics-year').replaceChildren(...years.map(year => { const option = literal('option', String(year)); option.value = String(year); return option; }));
+      $('statistics-year').value = String(annualYear);
+    }
+    yearOptions([annualYear, annualYear - 1]);
+    function renderAnnual() {
+      for (const mode of modes) {
+        $(`chart-mode-${mode}`).setAttribute('aria-pressed', String(mode === chartMode));
+        $(`stat-${mode}`).textContent = annualData ? String(annualData.totals[values[mode]] ?? 0) : '—';
+      }
+      const months = annualData?.months || monthNames.map((_, index) => ({ month: index + 1, totals: null, changes: {}, state: 'loading' }));
+      $('statistics-month-grid').replaceChildren(...months.map(month => {
+        const card = make('article', undefined, 'month-card');
+        const heading = make('div', undefined, 'month-card-heading');
+        heading.append(make('h4', monthNames[month.month - 1], 'month-name'));
+        const state = month.state === 'current' ? 'En cours' : month.state === 'future' ? 'À venir' : month.state === 'unavailable' ? 'Indisponible' : '';
+        heading.append(make('span', state, 'month-state'));
+        const count = month.totals?.[values[chartMode]];
+        const change = count === null || count === undefined ? null : month.changes?.[values[chartMode]];
+        card.dataset.trend = change > 0 ? 'positive' : change < 0 ? 'negative' : 'neutral';
+        card.dataset.state = month.state;
+        card.append(heading, literal('strong', count === null || count === undefined ? '—' : Number(count).toLocaleString(globalThis.AlinaAdminI18n?.language || 'fr'), 'month-total'), literal('span', percentage(change), 'month-change'));
+        return card;
+      }));
+    }
+    async function annualStats() {
+      const version = epoch, load = ++statsLoad;
+      annualData = null; renderAnnual(); $('statistics-year-status').textContent = 'Chargement…';
+      try {
+        const result = await request(`statistics/year?year=${annualYear}&environment=${statsEnvironment}`);
+        if (!active || version !== epoch || load !== statsLoad || statisticsModel !== 'annual') return;
+        annualData = result; annualYear = result.year; yearOptions(result.years);
+        $('statistics-year-status').textContent = ''; renderAnnual();
+      } catch (error) { if (active && version === epoch && load === statsLoad) { $('statistics-year-status').textContent = ''; fail(error); } }
+    }
+    function selectStatisticsModel(model) {
+      if (!active || model === statisticsModel) return;
+      statisticsModel = model;
+      const annual = model === 'annual';
+      $('traffic-panel').dataset.model = model;
+      $('statistics-model-chart').setAttribute('aria-pressed', String(!annual));
+      $('statistics-model-year').setAttribute('aria-pressed', String(annual));
+      $('statistics-year-control').hidden = !annual;
+      $('statistics-year-view').hidden = !annual;
+      $('statistics-chart-view').hidden = annual;
+      for (const id of ['statistics-periods', 'statistics-date-filter', 'statistics-contact', 'statistics-details']) $(id).hidden = annual;
+      stats();
+    }
+    $('statistics-model-chart').addEventListener('click', () => selectStatisticsModel('chart'));
+    $('statistics-model-year').addEventListener('click', () => selectStatisticsModel('annual'));
+    $('statistics-year').addEventListener('change', () => {
+      const year = Number($('statistics-year').value);
+      if (Number.isInteger(year) && year !== annualYear) { annualYear = year; if (active && statisticsModel === 'annual') annualStats(); }
+    });
     function applyStatsDates() {
       const from = $('stats-from').value, to = $('stats-to').value;
       if (!from || !to) return;
@@ -86,7 +141,7 @@
     $('stats-reset').addEventListener('click', () => {
       statsFrom = ''; statsTo = ''; period = '30';
       $('stats-from').value = ''; $('stats-to').value = ''; $('stats-date-error').textContent = '';
-      $('chart-period').textContent = '30 jours'; $('chart-compare').checked = false;
+      $('chart-period').textContent = '30 jours';
       document.querySelectorAll('[data-period]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.period === '30 jours')));
       if (active) stats();
     });
@@ -102,19 +157,19 @@
     function analyticsChart(points = []) {
       const chart = $('analytics-chart'); chart.replaceChildren();
       const hourly = Boolean(chartData?.hourly);
-      const previousPoints = $('chart-compare').checked ? (hourly ? chartData?.previous?.hourly : chartData?.previous)?.[series[chartMode]] || [] : [];
-      const previous = hourly ? points.map(point => previousPoints.find(old => old.slot === point.slot)) : previousPoints;
       const translate = text => globalThis.AlinaAdminI18n?.translate(text) || text;
       const pointDate = point => hourly ? `${point.date.slice(0, 10)} ${point.interval}` : point.date;
       const pointValue = point => point.total === null ? translate(point.state === 'future' ? 'Heure à venir' : 'Données indisponibles') : point.total;
-      const maximum = Math.max(0, ...points.map(point => point.total), ...previous.map(point => point?.total || 0));
+      const maximum = Math.max(0, ...points.map(point => point.total));
       chart.setAttribute('aria-label', labels[chartMode] + ' · ' + (points.map(point => `${pointDate(point)} : ${pointValue(point)}`).join(', ') || 'Aucune donnée'));
       if (!maximum && !(hourly && points.some(point => point.total !== null))) { chart.append(make('p', hourly ? 'Données indisponibles' : chartMode === 'unique' ? 'Les premiers visiteurs uniques apparaîtront ici.' : 'Aucune donnée pour cette période.', 'muted')); return; }
-      const top = Math.max(1, Math.ceil(maximum / 4) * 4), width = 900, left = 46, right = 884, floor = 220;
+      const top = Math.max(1, Math.ceil(maximum / 4) * 4);
+      const width = Math.max(160, chart.clientWidth || 900), height = Math.max(160, chart.clientHeight || 255);
+      const left = Math.max(34, String(top).length * 7 + 14), right = width - 12, floor = height - 30, ceiling = 12;
       const x = (index, length) => length === 1 ? (left + right) / 2 : left + index / (length - 1) * (right - left);
-      const y = total => floor - total / top * 200;
+      const y = total => floor - total / top * (floor - ceiling);
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', `0 0 ${width} 255`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`); svg.setAttribute('preserveAspectRatio', 'xMinYMin meet'); svg.setAttribute('aria-hidden', 'true');
       function shape(name, attributes, text) {
         const node = document.createElementNS('http://www.w3.org/2000/svg', name);
         for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
@@ -140,29 +195,38 @@
         draw();
       }
       if (hourly) {
-        if (previous.length) drawSeries(previous, 'traffic-previous');
         drawSeries(points, 'traffic-line', true);
       } else {
         const coordinates = points.map((point, index) => `${x(index, points.length)},${y(point.total)}`);
         if (points.length > 1) shape('polygon', { points: `${left},${floor} ${coordinates.join(' ')} ${right},${floor}`, class: 'traffic-area' });
-        if (previous.length) shape('polyline', { points: previous.map((point, index) => `${x(index, previous.length)},${y(point.total)}`).join(' '), class: 'traffic-previous' });
         shape('polyline', { points: coordinates.join(' '), class: 'traffic-line' });
         if (points.length === 1) shape('circle', { cx: x(0, 1), cy: y(points[0].total), r: 4, class: 'traffic-dot' });
       }
+      const labelCount = Math.min(points.length, 7, Math.max(2, Math.floor((right - left) / 70) + 1));
+      const labelIndexes = new Set(Array.from({ length: labelCount }, (_, index) => labelCount === 1 ? 0 : Math.round(index * (points.length - 1) / (labelCount - 1))));
       points.forEach((point, index) => {
-        if (index % Math.max(1, Math.ceil(points.length / 6)) === 0 || index === points.length - 1)
-          shape('text', { x: x(index, points.length), y: 246, 'text-anchor': index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle', class: 'traffic-axis' }, hourly ? point.label : point.date.slice(5) || point.date);
+        if (labelIndexes.has(index))
+          shape('text', { x: x(index, points.length), y: height - 6, 'text-anchor': index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle', class: 'traffic-axis' }, hourly ? point.label : point.date.slice(5) || point.date);
       });
       const tooltip = make('p', '', 'traffic-tooltip'); tooltip.setAttribute('role', 'status');
       const targets = make('div', undefined, 'traffic-targets');
       const descriptions = [];
+      let selectedPoint = null;
       targets.style.gridTemplateColumns = `repeat(${points.length}, minmax(0, 1fr))`;
+      targets.style.left = `${left}px`; targets.style.right = `${width - right}px`;
+      targets.style.top = `${ceiling}px`; targets.style.bottom = `${height - floor}px`;
       points.forEach((point, index) => {
         const target = make('button', undefined, 'traffic-target'); target.type = 'button';
         const translatedLabel = globalThis.AlinaAdminI18n?.translate(labels[chartMode]) || labels[chartMode];
         const description = `${pointDate(point)} · ${translatedLabel} : ${pointValue(point)}`;
         target.setAttribute('aria-label', description); target.title = description; target.tabIndex = index === 0 ? 0 : -1;
-        const describe = () => { tooltip.textContent = description + (previous[index] ? ` · ${pointDate(previous[index])} : ${pointValue(previous[index])}` : ''); };
+        const describe = () => {
+          if (selectedPoint !== target) {
+            selectedPoint?.removeAttribute('data-active');
+            target.setAttribute('data-active', 'true'); selectedPoint = target;
+          }
+          tooltip.textContent = description;
+        };
         descriptions.push(describe);
         for (const event of ['pointerenter', 'focus', 'click']) target.addEventListener(event, describe);
         target.addEventListener('keydown', event => {
@@ -195,7 +259,19 @@
       for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) targets.addEventListener(event, endDrag);
       chart.append(svg, targets, tooltip);
     }
+    if (typeof ResizeObserver !== 'undefined') {
+      let chartWidth = 0, chartHeight = 0;
+      const chart = $('analytics-chart');
+      const chartObserver = new ResizeObserver(() => {
+        const width = chart.clientWidth, height = chart.clientHeight;
+        if (!width || !height || (width === chartWidth && height === chartHeight)) return;
+        chartWidth = width; chartHeight = height;
+        if (active && chartData) renderChart();
+      });
+      chartObserver.observe(chart);
+    }
     async function stats() {
+      if (statisticsModel === 'annual') return annualStats();
       const version = epoch, load = ++statsLoad;
       chartData = null; for (const mode of modes) { $(`change-${mode}`).textContent = ''; $(`stat-${mode}`).textContent = '—'; } renderChart();
       try {
@@ -208,26 +284,28 @@
         $('stat-submissions').textContent = String(result.totals?.form_submit ?? 0);
         for (const mode of modes) {
           const before = result.previous?.[values[mode]], current = result[values[mode]] ?? 0;
-          $(`change-${mode}`).textContent = before > 0 ? `${current >= before ? '↑' : '↓'} ${Math.abs(Math.round((current - before) / before * 100))}%` : '—';
-          $(`change-${mode}`).title = 'Par rapport à la période précédente';
+          const change = before > 0 ? Math.round((current - before) / before * 100) : null;
+          const indicator = $(`change-${mode}`);
+          indicator.textContent = change === null ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`;
+          indicator.dataset.trend = change > 0 ? 'positive' : change < 0 ? 'negative' : 'neutral';
+          indicator.title = 'Par rapport à la période précédente';
         }
         $('analytics-incomplete').hidden = period === 'custom' && statsTo < new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
         chartData = result; renderChart();
-        $('analytics-note').textContent = `${statsEnvironment === 'preview' ? 'Données de test · ' : ''}Statistiques après consentement · appareil administrateur exclu · un clic ne confirme pas un message envoyé.`;
         analyticsList('analytics-sources', result.sources, { direct: 'Accès direct / non identifié', instagram: 'Instagram', facebook: 'Facebook', google: 'Google', bing: 'Bing', other: 'Autres sites' });
         analyticsList('analytics-pages', result.pages, { home: 'Accueil', portfolio: 'Portfolio', permanent: 'Maquillage permanent', formation: 'Formation', legal: 'Mentions légales' });
         $('analytics-form').textContent = `${result.totals?.form_open || 0} ouvertures · ${result.totals?.form_submit || 0} envois confirmés sur le site`;
         $('analytics-photos').replaceChildren(...(result.photos?.length ? result.photos.map(photo => {
           const figure = make('figure'), image = make('img'); image.src = photo.src; image.alt = 'Réalisation'; image.loading = 'lazy'; figure.append(image, make('figcaption', `${photo.total} consultation(s)`)); return figure;
         }) : [make('p', 'Aucune consultation pour cette période.', 'muted')]));
-      } catch (error) { if (version === epoch) fail(error); }
+      } catch (error) { if (active && version === epoch && load === statsLoad) fail(error); }
     }
     function tab(name) {
       if (!active) return; selectedTab = name;
       document.querySelectorAll('[data-tab]').forEach(button => { if (button.dataset.tab === name) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
       document.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.id !== name; });
       if (name === 'statistics') stats();
-      if (name === 'messages') { $('message-date-filter').hidden = false; $('message-detail').hidden = true; $('message-list').hidden = false; $('message-pages').hidden = false; loadMessages(); }
+      if (name === 'messages') { currentMessage = null; filter = 'received'; page = 1; selectMessageFilter(); $('message-date-filter').hidden = false; $('message-detail').hidden = true; $('message-list').hidden = false; $('message-pages').hidden = false; loadMessages(); }
       if (name === 'gallery') loadGallery();
     }
     document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => tab(button.dataset.tab)));
@@ -253,7 +331,7 @@
       const version = epoch, load = ++messageLoad;
       $('messages-status').textContent = 'Chargement…'; $('messages-prev').disabled = true; $('messages-next').disabled = true;
       try {
-        const result = await request(`requests?page=${page}${filter ? `&notification=${filter}` : ''}${dateFrom ? `&from=${encodeURIComponent(dateFrom)}` : ''}${dateTo ? `&to=${encodeURIComponent(dateTo)}` : ''}`);
+        const result = await request(`requests?page=${page}&view=${filter}${dateFrom ? `&from=${encodeURIComponent(dateFrom)}` : ''}${dateTo ? `&to=${encodeURIComponent(dateTo)}` : ''}`);
         if (!active || version !== epoch || load !== messageLoad) return;
         page = result.page; pages = result.pages;
         $('messages-page').textContent = `${page} / ${pages}`;
@@ -265,6 +343,7 @@
           const sent = item.notification_status === 'sent', when = sent && item.notified_at ? item.notified_at : item.created_at;
           const labels = make('span', undefined, 'message-labels');
           messageLabels.set(item.id, labels);
+          if (item.archived_at) labels.append(make('span', 'Archives', 'status-pill'));
           if (!item.read_at) labels.append(make('span', 'New', 'status-pill new-pill'));
           right.append(labels, dated(when, 'message-date'), dated(when, 'message-time', true));
           row.append(left, right); row.addEventListener('click', () => showMessage(item.id)); return row;
@@ -277,8 +356,13 @@
       const problems = { attachment_unavailable: 'Une image jointe est indisponible.', worker_interrupted: 'L’envoi a été interrompu.', provider_timeout: 'Le service d’envoi n’a pas répondu à temps.' };
       $('message-error').textContent = item.notification_status === 'sending' ? 'Envoi en cours…' : item.notification_error_code ? (problems[item.notification_error_code] || 'Le service e-mail n’a pas confirmé l’envoi.') + (item.notification_next_attempt_at ? ` Nouvelle tentative : ${date(item.notification_next_attempt_at)} à ${time(item.notification_next_attempt_at)}.` : '') : '';
     }
+    function renderMessageArchive(item) {
+      $('archive-message').textContent = item.archived_at ? 'Restaurer la demande' : 'Archiver';
+      $('archive-message').disabled = messageBusy;
+      $('archive-retention-note').textContent = item.archived_at ? 'Demande archivée. Suppression automatique après six mois depuis sa réception, lors du nettoyage quotidien.' : '';
+    }
     document.addEventListener?.('alina:adminlanguagechange', () => {
-      if (currentMessage) renderMessageError(currentMessage);
+      if (currentMessage) { renderMessageError(currentMessage); renderMessageArchive(currentMessage); }
     });
     async function showMessage(id) {
       const version = epoch, load = ++messageLoad; $('messages-status').textContent = 'Chargement…'; currentMessage = null;
@@ -295,15 +379,18 @@
           const image = make('img'); image.src = file.url; image.alt = `Référence ${index + 1}`; image.loading = 'lazy'; link.append(image); return link;
         }));
         renderMessageError(item);
-        $('delete-message').disabled = item.notification_status === 'sending'; $('messages-status').textContent = '';
+        renderMessageArchive(item);
+        $('delete-message').disabled = messageBusy || item.notification_status === 'sending'; $('messages-status').textContent = '';
         $('message-date-filter').hidden = true; $('message-list').hidden = true; $('message-pages').hidden = true; $('message-detail').hidden = false; $('detail-name').focus();
         await request(`requests/${encodeURIComponent(id)}/read`, {});
-        if (active && version === epoch) { messageLabels.get(id)?.replaceChildren(); refreshUnread(); stats(); }
+        if (active && version === epoch) { messageLabels.get(id)?.replaceChildren(...(item.archived_at ? [make('span', 'Archives', 'status-pill')] : [])); refreshUnread(); stats(); }
       } catch (error) { if (version === epoch && load === messageLoad) fail(error, 'messages-status'); }
     }
+    function selectMessageFilter() {
+      document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === filter)));
+    }
     document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
-      filter = { all: '', sent: 'sent', failed: 'not_sent' }[button.dataset.filter]; page = 1;
-      document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      filter = button.dataset.filter; page = 1; currentMessage = null; selectMessageFilter();
       $('message-date-filter').hidden = false; $('message-detail').hidden = true; $('message-list').hidden = false; $('message-pages').hidden = false; loadMessages();
     }));
     $('messages-prev').addEventListener('click', () => { if (page > 1) { page--; loadMessages(); } });
@@ -324,6 +411,35 @@
     $('clear-message-dates').addEventListener('click', () => {
       dateFrom = ''; dateTo = ''; $('messages-from').value = ''; $('messages-to').value = ''; page = 1; loadMessages();
     });
+    $('archive-message').addEventListener('click', () => {
+      if (!currentMessage || messageBusy) return;
+      if (currentMessage.archived_at) { setMessageArchived(false); return; }
+      $('message-archive-warning').textContent = currentMessage.archive_expired
+        ? 'Cette demande a plus de six mois. Elle sera supprimée avec ses images lors du prochain nettoyage automatique.'
+        : 'La demande sera conservée dans les archives, puis supprimée avec ses images après six mois depuis sa réception. Une demande déjà âgée de six mois sera supprimée lors du prochain nettoyage.';
+      $('message-archive-dialog').showModal(); $('cancel-message-archive').focus();
+    });
+    $('cancel-message-archive').addEventListener('click', () => { if (!messageBusy) $('message-archive-dialog').close(); });
+    $('message-archive-dialog').addEventListener('cancel', event => { if (messageBusy) event.preventDefault(); });
+    $('confirm-message-archive').addEventListener('click', () => setMessageArchived(true));
+    async function setMessageArchived(archived) {
+      if (!currentMessage || messageBusy) return;
+      messageBusy = true; const version = epoch, id = currentMessage.id;
+      $('archive-message').disabled = true; $('delete-message').disabled = true; $('confirm-message-archive').disabled = true;
+      try {
+        await request(`requests/${encodeURIComponent(id)}/archive`, { archived, confirmation: id });
+        if (!active || version !== epoch || currentMessage?.id !== id) return;
+        $('message-archive-dialog').close(); currentMessage = null;
+        $('detail-text').textContent = ''; $('message-attachments').replaceChildren();
+        $('message-detail').hidden = true; $('message-date-filter').hidden = false; $('message-list').hidden = false; $('message-pages').hidden = false;
+        page = 1; refreshUnread(); stats(); await loadMessages();
+        toast(archived ? 'Demande archivée.' : 'Demande restaurée.', 'success');
+      } catch (error) { if (active && version === epoch) { $('message-archive-dialog').close(); fail(error); } }
+      finally {
+        messageBusy = false; $('confirm-message-archive').disabled = false;
+        if (active && version === epoch && currentMessage?.id === id) { renderMessageArchive(currentMessage); $('delete-message').disabled = currentMessage.notification_status === 'sending'; }
+      }
+    }
     $('delete-message').addEventListener('click', () => { if (currentMessage && !messageBusy) { $('message-delete-dialog').showModal(); $('cancel-message-delete').focus(); } });
     $('cancel-message-delete').addEventListener('click', () => { if (!messageBusy) $('message-delete-dialog').close(); });
     $('message-delete-dialog').addEventListener('cancel', event => { if (messageBusy) event.preventDefault(); });
@@ -398,6 +514,11 @@
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 20 * 1024 ** 2) { toast('Utilisez une photo JPG, PNG ou WebP de 20 Mo maximum.', 'deleted'); return; }
       upload = { file, id: crypto.randomUUID() }; sendPhoto();
     });
-    return { setAuthenticated(value) { if (!value) clear(); else { active = true; refreshUnread(); tab(selectedTab); } } };
+    let pendingRequest = typeof location !== 'undefined' ? /^#request=([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.exec(location.hash || '')?.[1] : null;
+    return { setAuthenticated(value) { if (!value) clear(); else {
+      active = true; refreshUnread();
+      if (pendingRequest) { const id = pendingRequest; pendingRequest = null; tab('messages'); showMessage(id); }
+      else tab(selectedTab);
+    } } };
   } };
 })();

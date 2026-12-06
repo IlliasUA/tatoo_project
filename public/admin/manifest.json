@@ -1,0 +1,15 @@
+{
+  "id": "/admin/",
+  "name": "Alina · Administration",
+  "short_name": "Alina Admin",
+  "lang": "fr",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#f6f3fb",
+  "theme_color": "#7545a5",
+  "icons": [
+    { "src": "/admin/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/admin/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

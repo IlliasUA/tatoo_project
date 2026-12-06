@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const flush = () => new Promise(resolve => setImmediate(resolve));
-function fixture() {
+function fixture(hash = '') {
   class Element {
     constructor() { this.children = []; this.events = {}; this.dataset = {}; this.attributes = {}; this.value = ''; this.style = {}; }
     set innerHTML(_) { throw new Error('Unsafe HTML'); }
@@ -22,10 +22,10 @@ function fixture() {
     showModal() { this.open = true; }
     close() { this.open = false; }
   }
-  let timerId = 0; const timers = new Map();
+  let timerId = 0; const timers = new Map(), resizeObservers = [];
   const nodes = new Map(), $ = id => { if (!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id); };
-  const tabs = ['statistics', 'messages', 'gallery'].map(name => { const n = new Element(); n.dataset.tab = name; return n; });
-  const filters = ['all', 'sent', 'failed'].map(name => { const n = new Element(); n.dataset.filter = name; return n; });
+  const tabs = ['statistics', 'messages', 'gallery', 'settings'].map(name => { const n = new Element(); n.dataset.tab = name; return n; });
+  const filters = ['all', 'received', 'archive', 'not_sent'].map(name => { const n = new Element(); n.dataset.filter = name; return n; });
   const requests = [], photo = { id: 1, src: 'images/work.webp', alt: 'Work', pinned: true };
   const message = { id: 'request-id', name: '<img onerror=alert(1)>', email: 'client@example.com', phone: '+33612345678', topic: 'tattoo', preview: 'A project', message: '<script>private-message</script>', created_at: '2026-12-05T10:00:00Z', notified_at: '2026-12-05T10:01:00Z', notification_status: 'sent', attachments: [] };
   let transport = async (url, data, method) => {
@@ -38,6 +38,8 @@ function fixture() {
     return { deleted: true };
   };
   const context = {
+    location: { hash },
+    ResizeObserver: class { constructor(callback) { this.callback = callback; resizeObservers.push(this); } observe(target) { this.target = target; } },
     document: { addEventListener() {}, getElementById: $, createElement: () => new Element(), createElementNS: () => new Element(), documentElement: new Element(), querySelectorAll: selector => ({ '[data-tab]': tabs, '[data-panel]': [], '[data-period]': [], '[data-filter]': filters })[selector] || [] },
     crypto: { randomUUID }, FormData: class extends Map {}, setTimeout: (callback, delay) => {const id=++timerId;timers.set(id,{callback,delay});return id;}, clearTimeout(id) {timers.delete(id);},
   };
@@ -45,7 +47,7 @@ function fixture() {
   let expired = false;
   const workspace = context.AlinaAdminWorkspace.create({ request: async (url, data, method) => { requests.push({ url, data, method }); return transport(url, data, method); }, onUnauthorized() { expired = true; workspace.setAuthenticated(false); } });
   workspace.setAuthenticated(true);
-  return { $, tabs, filters, requests, photo, message, workspace, pollUnread() {const entry=[...timers].find(([,timer])=>timer.delay===30000);if(entry){timers.delete(entry[0]);return entry[1].callback();}}, get expired() { return expired; }, setTransport(value) { transport = value; } };
+  return { $, tabs, filters, requests, photo, message, workspace, resizeChart(width, height) { $('analytics-chart').clientWidth = width; $('analytics-chart').clientHeight = height; for (const observer of resizeObservers) observer.callback(); }, pollUnread() {const entry=[...timers].find(([,timer])=>timer.delay===30000);if(entry){timers.delete(entry[0]);return entry[1].callback();}}, get expired() { return expired; }, setTransport(value) { transport = value; } };
 }
 test('live messages render safe server data and require confirmation before deleting', async () => {
   const f = fixture(); f.tabs[1].click(); await flush();
@@ -60,6 +62,54 @@ test('live messages render safe server data and require confirmation before dele
   f.$('delete-message').click(); assert.equal(f.requests.filter(r => r.method === 'DELETE').length, 0);
   await f.$('confirm-message-delete').click();
   const deletion = f.requests.find(r => r.method === 'DELETE'); assert.equal(deletion.data.confirmation, f.message.id);
+});
+test('messages always opens Received; Archive and Not sent keep independent filters', async () => {
+  const f = fixture(); f.tabs[1].click(); await flush();
+  assert(f.requests.some(r => r.url === 'requests?page=1&view=received'));
+  assert.equal(f.filters[1].attributes['aria-pressed'], 'true');
+  f.filters[2].click(); await flush();
+  assert.match(f.requests.at(-1).url, /view=archive/);
+  f.filters[3].click(); await flush();
+  assert.match(f.requests.at(-1).url, /view=not_sent/);
+  f.tabs[0].click(); f.tabs[1].click(); await flush();
+  assert.match(f.requests.at(-1).url, /view=received/);
+  assert.equal(f.filters[1].attributes['aria-pressed'], 'true');
+});
+test('archive requires confirmation, restores without deletion and refreshes the current list', async () => {
+  const f = fixture(); f.tabs[1].click(); await flush();
+  f.$('message-list').children[0].click(); await flush();
+  f.message.archive_expired = true;
+  f.$('archive-message').click();
+  assert.equal(f.$('message-archive-dialog').open, true);
+  assert.match(f.$('message-archive-warning').textContent, /plus de six mois/);
+  assert.equal(f.requests.filter(r => r.url.endsWith('/archive')).length, 0);
+  await f.$('confirm-message-archive').click(); await flush();
+  const archive = f.requests.find(r => r.url.endsWith('/archive'));
+  assert.equal(archive.data.archived, true); assert.equal(archive.data.confirmation, f.message.id);
+  assert.equal(f.$('message-detail').hidden, true);
+  assert.equal(f.$('message-archive-dialog').open, false);
+  f.message.archived_at = '2026-12-06T10:00:00Z';
+  f.filters[2].click(); await flush();
+  f.$('message-list').children[0].click(); await flush();
+  assert.equal(f.$('archive-message').textContent, 'Restaurer la demande');
+  f.$('archive-message').click(); await flush();
+  assert.equal(f.requests.filter(r => r.url.endsWith('/archive')).at(-1).data.archived, false);
+  assert.equal(f.requests.filter(r => r.method === 'DELETE').length, 0);
+});
+test('failed archive keeps the request open, and late responses cannot repaint after logout', async () => {
+  const f = fixture(); f.tabs[1].click(); await flush();
+  f.$('message-list').children[0].click(); await flush();
+  f.setTransport(async () => { throw new Error('Offline'); });
+  f.$('archive-message').click(); await f.$('confirm-message-archive').click();
+  assert.equal(f.$('message-detail').hidden, false);
+  assert.equal(f.$('archive-message').disabled, false);
+  let finish;
+  f.setTransport(() => new Promise(resolve => { finish = resolve; }));
+  f.$('archive-message').click(); const pending = f.$('confirm-message-archive').click();
+  f.workspace.setAuthenticated(false); finish({ archived_at: '2026-12-06' }); await pending;
+  assert.equal(f.$('detail-text').textContent, '');
+  assert.equal(f.$('message-list').children.length, 0);
+  assert.equal(f.$('message-archive-dialog').open, false);
 });
 test('homepage membership waits for server confirmation and keeps the photo in gallery', async () => {
   const f = fixture(); f.tabs[2].click(); await flush(); f.$('gallery-grid').children[0].click();
@@ -155,28 +205,32 @@ test('chart toggles between visits and unique browsers without refetching or cha
   assert.match(f.$('analytics-chart').attributes['aria-label'], /2026-12-05 : 2/);
   assert.match(f.$('analytics-chart').attributes['aria-label'], /2026-12-06 : 1/);
   assert.match(f.$('analytics-chart').attributes['aria-label'],/Visiteurs uniques/);
-  assert.match(f.$('analytics-chart-caption').textContent,/total.*dédupliqué/);
   f.$('chart-mode-visits').click(); assert.match(f.$('analytics-chart').attributes['aria-label'], /2026-12-05 : 5/);
   f.workspace.setAuthenticated(false); f.$('chart-mode-unique').click();
   assert.equal(f.$('analytics-chart').children[0].textContent,'Les premiers visiteurs uniques apparaîtront ici.');
 });
 
 
-test('pageview metric switches the graph and comparison uses the matching series', async () => {
+test('pageview metric switches only the current graph and preserves percentage changes', async () => {
   const f=fixture(); await flush();
-  f.setTransport(async()=>({requests:2,uniqueVisitors:3,visits:5,pageViews:12,chart:[{date:'2026-12-06',total:5}],pageViewsChart:[{date:'2026-12-06',total:12}],previous:{visits:2,uniqueVisitors:2,pageViews:6,pageViewsChart:[{date:'2026-12-05',total:6}]},totals:{form_submit:4}}));
+  f.setTransport(async()=>({requests:2,uniqueVisitors:1,visits:2,pageViews:12,chart:[{date:'2026-12-06',total:5}],pageViewsChart:[{date:'2026-12-06',total:12}],previous:{visits:2,uniqueVisitors:2,pageViews:6,pageViewsChart:[{date:'2026-12-05',total:6}]},totals:{form_submit:4}}));
   f.$('analytics-environment').fire('change'); await flush();
   assert.equal(f.$('stat-pageviews').textContent,'12');
   assert.equal(f.$('stat-submissions').textContent,'4');
-  assert.equal(f.$('change-pageviews').textContent,'↑ 100%');
+  assert.equal(f.$('change-pageviews').textContent,'+100%');
+  assert.equal(f.$('change-pageviews').dataset.trend,'positive');
+  assert.equal(f.$('change-unique').textContent,'−50%');
+  assert.equal(f.$('change-unique').dataset.trend,'negative');
+  assert.equal(f.$('change-visits').textContent,'0%');
+  assert.equal(f.$('change-visits').dataset.trend,'neutral');
   const before=f.requests.length;
   f.$('chart-mode-pageviews').click();
-  f.$('chart-compare').checked=true; f.$('chart-compare').fire('change');
   assert.equal(f.requests.length,before);
   assert.match(f.$('analytics-chart').attributes['aria-label'], /Pages vues.*12/);
-  assert(f.$('analytics-chart').children[0].children.some(node => node.attributes.class==='traffic-previous'));
+  assert(!f.$('analytics-chart').children[0].children.some(node => node.attributes.class==='traffic-previous'));
   f.$('analytics-chart').children[1].children[0].click();
-  assert.match(f.$('analytics-chart').children[2].textContent,/2026-12-05 : 6/);
+  assert.match(f.$('analytics-chart').children[2].textContent,/2026-12-06.*: 12/);
+  assert.doesNotMatch(f.$('analytics-chart').children[2].textContent,/2026-12-05/);
 });
 test('custom statistics dates apply only after both dates, in either order; reversed dates do not fetch', async () => {
   const f=fixture(); await flush(); const before=f.requests.length;
@@ -191,14 +245,12 @@ test('custom statistics dates apply only after both dates, in either order; reve
 });
 
 
-test('reset statistics dates clears both inputs and comparison and reloads the default thirty days', async () => {
+test('reset statistics dates clears both inputs and reloads the default thirty days', async () => {
   const f=fixture(); await flush();
   f.$('stats-from').value='2026-12-01'; f.$('stats-to').value='2026-12-06';
   f.$('stats-to').fire('change'); await flush();
-  f.$('chart-compare').checked=true;
   f.$('stats-reset').click(); await flush();
   assert.equal(f.$('stats-from').value,''); assert.equal(f.$('stats-to').value,'');
-  assert.equal(f.$('chart-compare').checked,false);
   assert.match(f.requests.at(-1).url,/period=30&/);
   assert(!f.requests.at(-1).url.includes('&from='));
   assert.equal(f.$('chart-period').textContent,'30 jours');
@@ -210,9 +262,6 @@ test('hourly chart leaves unavailable and future hours blank and preserves daily
   f.setTransport(async()=>({requests:0,visits:9,uniqueVisitors:3,pageViews:15,hourly:{partial:true,chart:points,uniqueChart:points.map(p=>({...p,total:p.total===null?null:1})),pageViewsChart:points.map(p=>({...p,total:p.total===null?null:6}))},previous:{hourly:{chart:points.map(p=>({...p,total:null}))}}}));
   f.$('analytics-environment').fire('change'); await flush();
   assert.equal(f.$('stat-visits').textContent,'9');
-  assert.equal(f.$('chart-compare').disabled,true);
-  assert.match(f.$('analytics-chart-caption').textContent,/par heure/);
-  assert.match(f.$('analytics-hourly-note').textContent,/antérieures.*indisponibles/);
   const [svg,targets,tooltip]=f.$('analytics-chart').children;
   const line=svg.children.find(n=>n.attributes.class==='traffic-line');
   assert.equal(line.attributes.points.split(' ').length,2);
@@ -221,21 +270,21 @@ test('hourly chart leaves unavailable and future hours blank and preserves daily
   targets.children[3].click(); assert.match(tooltip.textContent,/Heure à venir/);
   targets.children[2].click(); assert.match(tooltip.textContent,/02:00–03:00.*: 4/);
   const requests=f.requests.length; f.$('chart-mode-unique').click();
-  assert.equal(f.requests.length,requests); assert.match(f.$('analytics-chart-caption').textContent,/par heure/);
+  assert.equal(f.requests.length,requests);
   assert.equal(f.$('stat-unique').textContent,'3');
-  f.workspace.setAuthenticated(false); assert.equal(f.$('analytics-hourly-note').textContent,'');
+  f.workspace.setAuthenticated(false);
 });
-test('hourly comparison aligns local hours rather than array indexes across DST days', async () => {
+test('hourly chart shows only current intervals across DST days', async () => {
   const f=fixture(); await flush();
   const point=(slot,total,date='2026-10-25')=>({date:date+'T02:00:00+01:00',slot,label:slot.slice(0,5),interval:slot.slice(0,5)+'–03:00',total});
   const current=[point('02:00#0',3),point('02:00#1',4),point('03:00#0',5)];
   const previous=[point('02:00#0',7,'2026-10-24'),point('03:00#0',9,'2026-10-24')];
   f.setTransport(async()=>({hourly:{chart:current},previous:{hourly:{chart:previous}}}));
   f.$('analytics-environment').fire('change'); await flush();
-  f.$('chart-compare').checked=true; f.$('chart-compare').fire('change');
   const targets=f.$('analytics-chart').children[1], tooltip=f.$('analytics-chart').children[2];
   targets.children[1].click(); assert.doesNotMatch(tooltip.textContent,/2026-10-24/);
-  targets.children[2].click(); assert.match(tooltip.textContent,/2026-10-24.*: 9/);
+  targets.children[2].click(); assert.match(tooltip.textContent,/2026-10-25.*: 5/);
+  assert.doesNotMatch(tooltip.textContent,/2026-10-24/);
 });
 test('collected empty hours render a zero line instead of an unavailable chart', async()=>{
   const f=fixture(); await flush();
@@ -243,6 +292,33 @@ test('collected empty hours render a zero line instead of an unavailable chart',
   f.$('analytics-environment').fire('change'); await flush();
   assert.equal(f.$('analytics-chart').children.length,3);
   assert(f.$('analytics-chart').children[0].children.some(n=>n.attributes.class==='traffic-dot'));
+});
+
+test('chart uses the actual pixel dimensions and reduces axis labels on phones without additional requests', async () => {
+  const f = fixture(); await flush();
+  const points = Array.from({ length: 30 }, (_, index) => ({ date: `2026-11-${String(index + 1).padStart(2, '0')}`, total: index + 1 }));
+  f.setTransport(async () => ({ chart: points }));
+  f.$('analytics-environment').fire('change'); await flush();
+  const count = f.requests.length;
+  for (const [width, height] of [[248, 210], [360, 210], [540, 300], [900, 300]]) {
+    f.resizeChart(width, height);
+    const [svg, targets] = f.$('analytics-chart').children;
+    assert.equal(svg.attributes.viewBox, `0 0 ${width} ${height}`);
+    assert.equal(svg.attributes.preserveAspectRatio, 'xMinYMin meet');
+    const labels = svg.children.filter(node => node.attributes.class === 'traffic-axis' && node.attributes.y === String(height - 6));
+    assert.equal(labels[0].textContent, '11-01');
+    assert.equal(labels.at(-1).textContent, '11-30');
+    assert(labels.length <= 7);
+    if (width === 248) assert.equal(labels.length, 3);
+    if (width === 900) assert.equal(labels.length, 7);
+    for (let index = 1; index < labels.length; index++) assert(Number(labels[index].attributes.x) - Number(labels[index - 1].attributes.x) >= 60);
+    assert.equal(targets.style.right, '12px'); assert.equal(targets.style.bottom, '30px');
+  }
+  assert.equal(f.requests.length, count);
+  const rendered = f.$('analytics-chart').children[0];
+  f.resizeChart(900, 300); assert.equal(f.$('analytics-chart').children[0], rendered);
+  f.workspace.setAuthenticated(false); f.resizeChart(360, 210);
+  assert.equal(f.$('analytics-chart').children.length, 0);
 });
 
 test('dragging over the chart updates the nearest point until the gesture ends without fetching', async()=>{
@@ -256,17 +332,23 @@ test('dragging over the chart updates the nearest point until the gesture ends w
   targets.hasPointerCapture=id=>captured===id;
   targets.releasePointerCapture=()=>{captured=null};
   const count=f.requests.length;
-  targets.fire('pointerdown',{pointerId:1,button:0,clientX:100});
+  targets.fire('pointerdown',{pointerId:1,pointerType:'touch',button:0,clientX:100});
   assert.equal(captured,1); assert.match(tooltip.textContent,/2026-12-04.*: 2/);
+  assert.equal(targets.children[0].attributes['data-active'],'true');
   targets.fire('pointermove',{pointerId:2,clientX:400});
   assert.match(tooltip.textContent,/2026-12-04.*: 2/);
-  targets.fire('pointermove',{pointerId:1,clientX:250});
+  targets.fire('pointermove',{pointerId:1,pointerType:'touch',clientX:250});
   assert.match(tooltip.textContent,/2026-12-05.*: 4/);
+  assert.equal(targets.children[0].attributes['data-active'],undefined);
+  assert.equal(targets.children[1].attributes['data-active'],'true');
   targets.fire('pointermove',{pointerId:1,clientX:900});
   assert.match(tooltip.textContent,/2026-12-06.*: 7/);
+  assert.equal(targets.children[1].attributes['data-active'],undefined);
+  assert.equal(targets.children[2].attributes['data-active'],'true');
   targets.fire('pointercancel',{pointerId:1}); assert.equal(captured,null);
   targets.fire('pointermove',{pointerId:1,clientX:100});
   assert.match(tooltip.textContent,/2026-12-06.*: 7/);
+  assert.equal(targets.children[2].attributes['data-active'],'true');
   assert.equal(f.requests.length,count);
 });
 
@@ -297,4 +379,54 @@ test('a late unread response cannot restore the badge after logout', async()=>{
   f.setTransport(()=>new Promise(resolve=>{finish=resolve}));
   const pending=f.pollUnread();f.workspace.setAuthenticated(false);finish({unread:5});await pending;
   assert.equal(f.$('nav-unread').hidden,true);assert.equal(f.$('nav-unread').textContent,'');
+});
+
+test('Telegram request link opens the requested detail only after authentication', async () => {
+  const id = randomUUID(), f = fixture(`#request=${id}`); await flush();
+  assert(f.requests.some(r => r.url === `requests/${id}`));
+  assert.equal(f.$('detail-text').textContent, f.message.message);
+  const malformed = fixture('#request=../../other'); await flush();
+  assert(!malformed.requests.some(r => r.url.includes('../')));
+});
+
+function annualReport(year) {
+  return { year, years:[year,year-1], totals:{visits:120,uniqueVisitors:7,pageViews:340}, months:Array.from({length:12},(_,i)=>({month:i+1,state:i===11?'future':i===10?'current':'complete',totals:i===11?null:{visits:10+i,uniqueVisitors:2+i,pageViews:30+i},changes:{visits:[20,-10,0,null][i%4],uniqueVisitors:-50,pageViews:100}})) };
+}
+test('annual model renders twelve months and switches metrics locally without changing model 1',async()=>{
+  const f=fixture();await flush();const year=Number(f.$('statistics-year').value);
+  assert(!f.requests.some(r=>r.url.startsWith('statistics/year')));
+  f.setTransport(async url=>url.startsWith('statistics/year')?annualReport(year):{});
+  f.$('statistics-model-year').click();await flush();
+  const cards=f.$('statistics-month-grid').children;
+  assert.equal(cards.length,12);assert.equal(cards[0].children[0].children[0].textContent,'Janvier');
+  assert.equal(cards[0].dataset.trend,'positive');assert.equal(cards[1].dataset.trend,'negative');assert.equal(cards[2].dataset.trend,'neutral');
+  assert.equal(cards[0].children[1].textContent,'10');assert.equal(cards[0].children[2].textContent,'+20%');
+  assert.equal(cards[11].children[1].textContent,'—');
+  assert.equal(f.$('statistics-chart-view').hidden,true);assert.equal(f.$('statistics-periods').hidden,true);
+  assert.equal(f.$('statistics-contact').hidden,true);assert.equal(f.$('stat-visits').textContent,'120');
+  const before=f.requests.length;f.$('chart-mode-unique').click();
+  assert.equal(f.requests.length,before);assert.equal(f.$('stat-unique').textContent,'7');
+  assert.equal(f.$('statistics-month-grid').children[0].children[1].textContent,'2');
+  assert.equal(f.$('statistics-month-grid').children[0].dataset.trend,'negative');
+  f.$('chart-mode-pageviews').click();assert.equal(f.requests.length,before);
+  assert.equal(f.$('statistics-month-grid').children[0].children[1].textContent,'30');
+  f.$('statistics-model-chart').click();await flush();
+  assert.equal(f.$('statistics-chart-view').hidden,false);assert.equal(f.$('statistics-periods').hidden,false);
+  assert.equal(f.$('statistics-contact').hidden,false);assert(f.requests.at(-1).url.includes('period=30'));
+});
+test('year and environment changes ignore older annual responses',async()=>{
+  const f=fixture();await flush();const year=Number(f.$('statistics-year').value);let finish;
+  f.setTransport(url=>url.includes(`year=${year}&`)?new Promise(resolve=>{finish=resolve;}):Promise.resolve(annualReport(year-1)));
+  f.$('statistics-model-year').click();await flush();
+  f.$('statistics-year').value=String(year-1);f.$('statistics-year').fire('change');await flush();
+  assert(f.requests.at(-1).url.includes(`year=${year-1}&`));
+  finish(annualReport(year));await flush();assert.equal(f.$('statistics-year').value,String(year-1));
+  f.$('analytics-environment').value='production';f.$('analytics-environment').fire('change');await flush();
+  assert(f.requests.at(-1).url.includes('environment=production'));
+});
+test('annual data cannot return after logout',async()=>{
+  const f=fixture();await flush();const year=Number(f.$('statistics-year').value);let finish;
+  f.setTransport(()=>new Promise(resolve=>{finish=resolve;}));f.$('statistics-model-year').click();await flush();
+  f.workspace.setAuthenticated(false);finish(annualReport(year));await flush();
+  assert.equal(f.$('statistics-month-grid').children.length,0);assert.equal(f.$('stat-visits').textContent,'—');
 });

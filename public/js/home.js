@@ -216,6 +216,7 @@
   alignBotanicalComposition();
   updateSmartHeader();
   window.addEventListener('load', scheduleArtworkLayout, {once: true});
+  phone.addEventListener('load', scheduleArtworkLayout, true);
 
   const serviceReturnKey = 'alina-maquillage-return';
   const serviceRestoreKey = 'alina-maquillage-restore';
@@ -315,7 +316,8 @@
     if (cardStyle === 'fine-line') {
       const sourceImage = back.querySelector('img');
       if (sourceImage) {
-        sourceImage.src = 'images/fine-line-card-source.webp';
+        if (window.AlinaDeferredImages) sourceImage.setAttribute('data-defer-src', 'images/fine-line-card-source.webp');
+        else sourceImage.src = 'images/fine-line-card-source.webp';
         sourceImage.removeAttribute('srcset');
         sourceImage.decoding = 'async';
       }
@@ -324,7 +326,8 @@
     if (cardStyle === 'black-grey' && !front.querySelector('.style-card-silhouette--black-grey')) {
       const silhouette = document.createElement('img');
       silhouette.className = 'style-card-silhouette--black-grey';
-      silhouette.src = 'images/black-grey-tattoo-silhouette.webp';
+      if (window.AlinaDeferredImages) silhouette.setAttribute('data-defer-src', 'images/black-grey-tattoo-silhouette.webp');
+      else silhouette.src = 'images/black-grey-tattoo-silhouette.webp';
       silhouette.alt = '';
       silhouette.decoding = 'async';
       silhouette.setAttribute('aria-hidden', 'true');
@@ -334,7 +337,8 @@
     if (cardStyle === 'unique' && !front.querySelector('.style-card-silhouette--unique')) {
       const silhouette = document.createElement('img');
       silhouette.className = 'style-card-silhouette--unique';
-      silhouette.src = 'images/unique-tattoo-silhouette.webp';
+      if (window.AlinaDeferredImages) silhouette.setAttribute('data-defer-src', 'images/unique-tattoo-silhouette.webp');
+      else silhouette.src = 'images/unique-tattoo-silhouette.webp';
       silhouette.alt = '';
       silhouette.decoding = 'async';
       silhouette.setAttribute('aria-hidden', 'true');

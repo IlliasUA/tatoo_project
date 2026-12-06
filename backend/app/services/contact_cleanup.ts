@@ -40,6 +40,7 @@ export default class ContactCleanup {
       const candidates = await db
         .from('contact_requests')
         .select('id')
+        .whereNotNull('archived_at')
         .where('created_at', '<=', cutoff)
         .where('id', '>', cursor)
         .orderBy('id')
@@ -56,6 +57,7 @@ export default class ContactCleanup {
             candidates.map((row) => row.id)
           )
           .where('created_at', '<=', cutoff)
+          .whereNotNull('archived_at')
           .orderBy('id')
           .forUpdate()
         const idle = rows.filter((row) => row.notification_status !== 'sending')
@@ -96,6 +98,7 @@ export default class ContactCleanup {
       mode: 'apply',
       months: 6,
       dateBasis: 'created_at',
+      archivedOnly: true,
       cutoffInclusive: cutoff.toISOString(),
       deletedRequests,
       scheduledFiles,

@@ -58,11 +58,10 @@
       if (baseCanvas) baseCanvas.style.display = 'none';
     };
 
-    if (originalImage?.complete) {
+    originalImage?.addEventListener('load', showBotanicalArtwork, { once: true });
+    originalImage?.addEventListener('error', showFallbackArtwork, { once: true });
+    if (originalImage?.complete && originalImage.getAttribute('src')) {
       originalImage.naturalWidth ? showBotanicalArtwork() : showFallbackArtwork();
-    } else {
-      originalImage?.addEventListener('load', showBotanicalArtwork, { once: true });
-      originalImage?.addEventListener('error', showFallbackArtwork, { once: true });
     }
 
   })();

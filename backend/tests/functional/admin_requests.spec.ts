@@ -50,6 +50,14 @@ async function property<K extends keyof TestBody>(response: Response, field: K) 
   const result = await json(response)
   return result[field]
 }
+async function statusOf(response: Promise<Response>) {
+  const result = await response
+  return result.status
+}
+async function archivedAt(requestId: string) {
+  const row = await db.from('contact_requests').where('id', requestId).firstOrFail()
+  return row.archived_at
+}
 async function login() {
   const bootstrap = await call('session')
   token = await property(bootstrap, 'csrfToken')
@@ -196,11 +204,73 @@ test.group('Admin requests', (group) => {
       'from=2026-05-02&to=2026-05-01',
       'page=0',
       'notification=invalid',
+      'view=invalid',
       'status=%27%20OR%201=1',
     ]) {
       const invalid = await call(`requests?${query}`)
       assert.equal(invalid.status, 400)
     }
+  })
+
+  test('archive filters separate inbox from archive and preserve mail status, attachments and receipt date', async ({
+    assert,
+  }) => {
+    const failed = await seed({ notification_status: 'failed' })
+    await login()
+    assert.equal(await property(await call('requests?view=received'), 'total'), 2)
+    assert.equal(await property(await call('requests?view=not_sent'), 'total'), 1)
+    assert.equal(await property(await call('requests?view=archive'), 'total'), 0)
+    const before = await db.from('contact_requests').where('id', id).firstOrFail()
+    assert.equal(
+      await statusOf(call(`requests/${id}/archive`, 'POST', { archived: true }, '')),
+      403
+    )
+    assert.equal(await statusOf(call(`requests/${id}/archive`, 'POST', { archived: 'true' })), 400)
+    assert.equal(await statusOf(call(`requests/${id}/archive`, 'POST', { archived: true })), 200)
+    const first = await db.from('contact_requests').where('id', id).firstOrFail()
+    assert.exists(first.archived_at)
+    assert.equal(first.notification_status, before.notification_status)
+    assert.equal(new Date(first.created_at).getTime(), new Date(before.created_at).getTime())
+    assert.equal(await property(await call('requests?view=all'), 'total'), 2)
+    assert.equal(await property(await call('requests?view=received'), 'total'), 1)
+    const archived = await property(await call('requests?view=archive'), 'items')
+    assert.equal(archived[0].id, id)
+    assert.isString(archived[0].archived_at)
+    assert.equal(await property(await call('requests/unread-count'), 'unread'), 1)
+    assert.equal(await property(await call('statistics?period=all'), 'requests'), 1)
+    assert.equal(await statusOf(call(`requests/${id}/attachments/${fileId}`)), 200)
+    await call(`requests/${id}/archive`, 'POST', { archived: true })
+    const repeated = await db.from('contact_requests').where('id', id).firstOrFail()
+    assert.equal(new Date(repeated.archived_at).getTime(), new Date(first.archived_at).getTime())
+    await call(`requests/${failed}/archive`, 'POST', { archived: true })
+    assert.equal(await property(await call('requests?view=not_sent'), 'total'), 0)
+    await call(`requests/${id}/archive`, 'POST', { archived: false })
+    assert.isNull(await archivedAt(id))
+    assert.equal(await property(await call('requests?view=received'), 'total'), 1)
+  })
+
+  test('archiving an old request requires confirmation, and unarchiving is protected by administrator permissions', async ({
+    assert,
+  }) => {
+    await db
+      .from('contact_requests')
+      .where('id', id)
+      .update({ created_at: new Date('2020-01-01') })
+    assert.equal(await statusOf(call(`requests/${id}/archive`, 'POST', { archived: true })), 403)
+    await login()
+    assert.equal(await statusOf(call(`requests/${id}/archive`, 'POST', { archived: true })), 409)
+    assert.isNull(await archivedAt(id))
+    assert.equal(
+      await statusOf(call(`requests/${id}/archive`, 'POST', { archived: true, confirmation: id })),
+      200
+    )
+    assert.equal(
+      await statusOf(call(`requests/${randomUUID()}/archive`, 'POST', { archived: false })),
+      404
+    )
+    await db.from('users').where('email', 'admin@example.com').update({ is_admin: false })
+    assert.equal(await statusOf(call(`requests/${id}/archive`, 'POST', { archived: false })), 401)
+    assert.exists(await archivedAt(id))
   })
 
   test('details expose delivery state and protected image URLs, never storage keys or payload hashes', async ({

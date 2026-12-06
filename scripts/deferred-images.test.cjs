@@ -1,0 +1,85 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+
+function fixture({ supported = true } = {}) {
+  const image = (attributes = {}) => ({
+    attributes: { ...attributes }, isConnected: true, events: {},
+    style: { setProperty(name, value) { this[name] = value; } },
+    getAttribute(name) { return this.attributes[name] || null; },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    removeAttribute(name) { delete this.attributes[name]; },
+    matches() { return Boolean(this.attributes['data-defer-src'] || this.attributes['data-defer-href'] || this.attributes['data-defer-background']); },
+    querySelectorAll() { return []; },
+    addEventListener(name, callback) { this.events[name] = callback; },
+  });
+  const about = {}, portfolio = {}, hero = image();
+  hero.complete = false; hero.naturalWidth = 0;
+  const near = image({ 'data-defer-src': 'about.webp', 'data-defer-section': '#about' });
+  const far = image({ 'data-defer-src': 'work.webp', 'data-defer-section': '#portfolio' });
+  const menu = image({ 'data-defer-src': 'portrait.webp', 'data-defer-on': 'menu' });
+  const svg = image({ 'data-defer-href': 'art.webp', 'data-defer-section': '#portfolio' });
+  const background = image({ 'data-defer-background': 'images/background.webp', 'data-defer-property': '--art', 'data-defer-section': '#portfolio' });
+  const frames = [], events = {}, observed = new Set(); let intersection;
+  const window = { addEventListener(name, callback) { events[name] = callback; } };
+  const document = {
+    baseURI: 'https://example.test/',
+    querySelector(selector) { return selector === '#about' ? about : selector === '#portfolio' ? portfolio : hero; },
+    querySelectorAll() { return [near, far, menu, svg, background]; },
+  };
+  const context = { window, document, URL, requestAnimationFrame(callback) { frames.push(callback); } };
+  if (supported) context.IntersectionObserver = class {
+    constructor(callback, options) { intersection = callback; assert.equal(options.rootMargin, '250px 0px'); }
+    observe(target) { observed.add(target); }
+    unobserve(target) { observed.delete(target); }
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/deferred-images.js'), 'utf8'), context);
+  return { near, far, menu, svg, background, hero, about, portfolio, image, observed, api: window.AlinaDeferredImages,
+    intersect(target, isIntersecting = true) { intersection([{ target, isIntersecting }]); },
+    start() { hero.events.load(); while (frames.length) frames.shift()(); },
+    windowLoaded() { events.load(); while (frames.length) frames.shift()(); },
+  };
+}
+
+test('nearby images wait for the hero paint; distant sections and closed menu stay deferred', () => {
+  const f = fixture(); f.intersect(f.about);
+  assert.equal(f.near.getAttribute('src'), null);
+  f.start();
+  assert.equal(f.near.getAttribute('src'), 'about.webp');
+  assert.equal(f.far.getAttribute('src'), null);
+  assert.equal(f.menu.getAttribute('src'), null);
+  assert.equal(f.observed.has(f.about), false);
+  f.intersect(f.portfolio);
+  assert.equal(f.far.getAttribute('src'), 'work.webp');
+  assert.equal(f.svg.getAttribute('href'), 'art.webp');
+  assert.equal(f.background.style['--art'], 'url("https://example.test/images/background.webp")');
+  assert.equal(f.background.getAttribute('data-defer-background'), null);
+});
+
+test('opening a menu loads its portrait immediately; a section scrolled away before hero load stays deferred', () => {
+  const f = fixture(); f.intersect(f.about); f.intersect(f.about, false);
+  f.api.loadWithin({ querySelectorAll: () => [f.menu] });
+  assert.equal(f.menu.getAttribute('src'), 'portrait.webp');
+  f.start(); assert.equal(f.near.getAttribute('src'), null);
+  f.intersect(f.about); assert.equal(f.near.getAttribute('src'), 'about.webp');
+});
+
+test('new gallery clones load in an already activated section, removed images do not load', () => {
+  const f = fixture(); f.far.isConnected = false;
+  f.intersect(f.portfolio); f.start();
+  assert.equal(f.far.getAttribute('src'), null);
+  const clone = f.image({ 'data-defer-src': 'clone.webp' });
+  f.api.watchWithin(clone, f.portfolio);
+  assert.equal(clone.getAttribute('src'), 'clone.webp');
+});
+
+test('without IntersectionObserver, window load releases content while the menu stays on demand', () => {
+  const f = fixture({ supported: false });
+  assert.equal(f.near.getAttribute('src'), null);
+  f.windowLoaded();
+  assert.equal(f.near.getAttribute('src'), 'about.webp');
+  assert.equal(f.far.getAttribute('src'), 'work.webp');
+  assert.equal(f.menu.getAttribute('src'), null);
+});

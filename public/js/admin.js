@@ -44,12 +44,15 @@
     updateButtons();
   }
   const requestsPanel = globalThis.AlinaAdminWorkspace?.create({ request, onUnauthorized: () => { csrf = ''; showUser(null); initialize(true); } });
+  const pushPanel = globalThis.AlinaAdminPush?.create({ request });
   function message(text, error = false) { status.textContent = text; status.dataset.error = String(error); status.dataset.success = 'false'; }
   function showUser(user, focus = false) {
     login.hidden = Boolean(user); dashboard.hidden = !user;
     requestsPanel?.setAuthenticated(Boolean(user));
+    pushPanel?.setAuthenticated(Boolean(user));
     if (user) { captcha?.close(); clearTimeout(recoveryTimer); }
-    document.getElementById('welcome').textContent = user ? `Bienvenue, ${user.name}` : '';
+    const name = user ? user.name.trim() : '';
+    document.getElementById('welcome').textContent = user ? `Bienvenue, ${name.charAt(0).toLocaleUpperCase('fr-FR')}${name.slice(1)}` : '';
     if (focus) document.getElementById(user ? 'dashboard-title' : 'email').focus();
   }
   async function request(path, data, method) {
@@ -97,7 +100,7 @@
   });
   logout.addEventListener('click', async () => {
     if (busy) return; busy = true; logout.disabled = true;
-    try { await request('logout', {}); csrf = ''; showUser(null); message('Vous êtes déconnecté.'); await initialize(true); }
+    try { const pushEndpoint = await pushPanel?.endpointForLogout(); await request('logout', { pushEndpoint }); await pushPanel?.clearAfterLogout(); csrf = ''; showUser(null); message('Vous êtes déconnecté.'); await initialize(true); }
     catch { message('La déconnexion n’a pas été confirmée. Réessayez avant de quitter cet appareil.', true); }
     finally { busy = false; logout.disabled = false; updateButtons(); }
   });

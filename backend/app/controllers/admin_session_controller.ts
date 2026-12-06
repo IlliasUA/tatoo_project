@@ -5,10 +5,29 @@ import { administrator, csrfToken, takeAttempt } from '#services/admin_security'
 import { DateTime } from 'luxon'
 import { turnstileSettings, verifyContactTurnstile } from '#services/contact_turnstile'
 import { analyticsStatistics, excludeAdminAnalytics } from '#services/site_analytics'
+import { pushEndpointHash } from '#services/admin_push'
+import { annualAnalytics } from '#services/annual_analytics'
 
 const identity = (user: User) => ({ name: user.fullName || 'Administrateur' })
 
 export default class AdminSessionController {
+  async annualStatistics(ctx: HttpContext) {
+    if (!(await administrator(ctx)))
+      return ctx.response.unauthorized({ message: 'Reconnectez-vous pour continuer.' })
+    const now = DateTime.now().setZone('Europe/Paris')
+    const year = ctx.request.input('year', String(now.year))
+    const environment = ctx.request.input('environment', 'production')
+    if (
+      typeof year !== 'string' ||
+      !/^\d{4}$/.test(year) ||
+      Number(year) < now.startOf('month').minus({ months: 12 }).year ||
+      Number(year) > now.year ||
+      !['production', 'preview'].includes(environment)
+    )
+      return ctx.response.badRequest({ message: 'Année incorrecte.' })
+    return annualAnalytics(Number(year), environment, now)
+  }
+
   async statistics(ctx: HttpContext) {
     if (!(await administrator(ctx)))
       return ctx.response.unauthorized({ message: 'Reconnectez-vous pour continuer.' })
@@ -38,7 +57,12 @@ export default class AdminSessionController {
     )
       return ctx.response.badRequest({ message: 'Période incorrecte.' })
 
-    const count = await db.from('contact_requests').whereNull('read_at').count('* as total').first()
+    const count = await db
+      .from('contact_requests')
+      .whereNull('read_at')
+      .whereNull('archived_at')
+      .count('* as total')
+      .first()
     const environment = ctx.request.input('environment', 'production')
     if (!['production', 'preview'].includes(environment))
       return ctx.response.badRequest({ message: 'Environnement incorrect.' })
@@ -142,6 +166,16 @@ export default class AdminSessionController {
   }
 
   async logout(ctx: HttpContext) {
+    const endpoint = ctx.request.input('pushEndpoint')
+    if (typeof endpoint === 'string' && endpoint.length <= 2048) {
+      const user = await administrator(ctx)
+      if (user)
+        await db
+          .from('admin_push_subscriptions')
+          .where('user_id', user.id)
+          .where('endpoint_hash', pushEndpointHash(endpoint))
+          .delete()
+    }
     await ctx.auth.use('web').logout()
     ctx.session.clear()
     ctx.session.regenerate()
