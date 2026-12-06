@@ -1,4 +1,3 @@
-import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig, stores } from '@adonisjs/session'
 
@@ -33,7 +32,7 @@ const sessionConfig = defineConfig({
     /**
      * Restrict the cookie to a URL path. '/' means all routes.
      */
-    path: '/',
+    path: '/api/admin',
 
     /**
      * Prevent JavaScript access to the cookie in the browser.
@@ -52,11 +51,9 @@ const sessionConfig = defineConfig({
   },
 
   /**
-   * The store to use. Make sure to validate the environment
-   * variable in order to infer the store name without any
-   * errors.
+   * Keep administrative sessions revocable on the server, independent of SESSION_DRIVER.
    */
-  store: env.get('SESSION_DRIVER'),
+  store: 'database',
 
   /**
    * List of configured stores. Refer documentation to see
@@ -71,7 +68,7 @@ const sessionConfig = defineConfig({
     /**
      * Store session data inside the configured database.
      */
-    database: stores.database(),
+    database: stores.database({ encrypt: true }),
   },
 })
 

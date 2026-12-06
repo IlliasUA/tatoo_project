@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "src": "images/reel-preview-01.jpg",
+    "src": "images/reel-preview-01.webp",
     "alt": "Tatouage réalisé par Alina — réalisation 1",
     "width": 676,
     "height": 1194,
@@ -10,7 +10,7 @@
   },
   {
     "id": 2,
-    "src": "images/reel-preview-02.jpg",
+    "src": "images/reel-preview-02.webp",
     "alt": "Tatouage réalisé par Alina — réalisation 2",
     "width": 676,
     "height": 1194,
@@ -19,7 +19,7 @@
   },
   {
     "id": 3,
-    "src": "images/reel-preview-03.jpg",
+    "src": "images/reel-preview-03.webp",
     "alt": "Tatouage réalisé par Alina — réalisation 3",
     "width": 816,
     "height": 1448,
@@ -37,7 +37,7 @@
   },
   {
     "id": 5,
-    "src": "images/reel-preview-05.jpg",
+    "src": "images/reel-preview-05.webp",
     "alt": "Tatouage réalisé par Alina — réalisation 5",
     "width": 676,
     "height": 1194,
@@ -64,7 +64,7 @@
   },
   {
     "id": 8,
-    "src": "images/reel-preview-08.jpg",
+    "src": "images/reel-preview-08.webp",
     "alt": "Tatouage réalisé par Alina — réalisation 8",
     "width": 702,
     "height": 1252,
@@ -73,7 +73,7 @@
   },
   {
     "id": 9,
-    "src": "images/reel-preview-09.jpg",
+    "src": "images/reel-preview-09.webp",
     "alt": "Tatouage réalisé par Alina — réalisation 9",
     "width": 676,
     "height": 1194,
@@ -100,7 +100,7 @@
   },
   {
     "id": 12,
-    "src": "images/reel-preview-12.jpg",
+    "src": "images/reel-preview-12.webp",
     "alt": "Tatouage réalisé par Alina — réalisation 12",
     "width": 676,
     "height": 1194,

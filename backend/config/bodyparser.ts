@@ -51,7 +51,7 @@ const bodyParserConfig = defineConfig({
     /**
      * Automatically process uploaded files into the system tmp directory.
      */
-    autoProcess: ['/api/contact'],
+    autoProcess: ['/api/contact', '/api/admin/gallery'],
 
     /**
      * Normalize empty string values to null.
@@ -66,7 +66,7 @@ const bodyParserConfig = defineConfig({
     /**
      * Maximum accepted payload size for multipart requests.
      */
-    limit: '11mb',
+    limit: '21mb',
 
     /**
      * Content types handled by the multipart parser.

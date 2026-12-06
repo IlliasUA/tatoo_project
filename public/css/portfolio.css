@@ -18,7 +18,7 @@
 .portfolio-viewer-stage.is-zoomed:active { cursor: grabbing; }
 .portfolio-viewer-image { width: 100%; height: 100%; display: block; object-fit: contain; transform-origin: center; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .portfolio-viewer .portfolio-close { position: absolute; z-index: 2; top: 8px; right: 8px; width: 44px; padding: 0; font-size: 30px; line-height: 1; background: rgba(15,10,20,.8); }
-.portfolio-zoom-controls { position: absolute; z-index: 2; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(15,10,20,.85); }
+.portfolio-zoom-controls { display: none; }
 .portfolio-zoom-value { min-width: 52px; text-align: center; font: 14px/1.4 sans-serif; }
 html.portfolio-viewer-open, body.portfolio-viewer-open { overflow: hidden; }
 .phone.portfolio-viewer-open { overflow-y: hidden; }
@@ -71,12 +71,19 @@ html.portfolio-viewer-open, body.portfolio-viewer-open { overflow: hidden; }
 }
 @media (max-width: 420px) { .portfolio-viewer-frame { height: calc(100dvh - 24px); } }
 
-.portfolio-strip-controls, .portfolio-image-nav { display: none; }
+.portfolio-strip-controls { display: none; }
+.portfolio-viewer .portfolio-image-nav {
+  display: block; position: absolute; z-index: 3; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; padding: 0; border: 1px solid rgba(200,192,204,.4);
+  border-radius: 50%; background: rgba(15,10,20,.8); color: #e7dfeb; font: 32px/1 sans-serif; cursor: pointer;
+}
+[data-image-prev] { left: 8px; }
+[data-image-next] { right: 8px; }
 @media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
   .has-moving-strip .portfolio-strip-viewport { touch-action: pan-y; cursor: grab; }
   .has-moving-strip.is-strip-dragging .portfolio-strip-viewport { cursor: grabbing; }
   .has-moving-strip .portfolio-strip-controls { display: contents; }
-  .portfolio-strip-controls button, .portfolio-image-nav {
+  .portfolio-strip-controls button {
     position: absolute; z-index: 3; top: 50%; transform: translateY(-50%);
     width: 44px; height: 44px; padding: 0; border: 1px solid rgba(200,192,204,.4);
     border-radius: 50%; background: rgba(15,10,20,.8); color: #e7dfeb; font: 32px/1 sans-serif; cursor: pointer;
@@ -84,9 +91,6 @@ html.portfolio-viewer-open, body.portfolio-viewer-open { overflow: hidden; }
   .portfolio-strip-controls button:focus-visible { outline: 2px solid #d497e6; outline-offset: 3px; }
   [data-strip-prev] { left: 12px; }
   [data-strip-next] { right: 12px; }
-  .portfolio-viewer .portfolio-image-nav { display: block; }
-  [data-image-prev] { left: 8px; }
-  [data-image-next] { right: 8px; }
 }
 
 /* Isolate the wide moving track from the page's intrinsic layout width. */

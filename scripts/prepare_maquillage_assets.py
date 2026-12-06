@@ -27,7 +27,7 @@ style = (DEST / 'css' / 'home.css').read_text()
 shared = []
 for start, end in [
     ('  :root {', '  .home-scroll-space {'),
-    ('  .home-scroll-space {', '  .hero-video {'),
+    ('  .home-scroll-space {', '  .video-shade {'),
     ('  .site-header {', '  .hero-botanical-composition {'),
     ('  .hero-copy {', '  .cta-icon {'),
     ('  .veil {', '  .about-panel {'),

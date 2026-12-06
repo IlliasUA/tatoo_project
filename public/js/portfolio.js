@@ -6,12 +6,13 @@
   const allPage = panel.dataset.portfolioMode === 'all';
   const fallbackCards = [...grid.querySelectorAll('.gallery-card')];
   let cards = fallbackCards;
-  let catalogue = null;
+  let catalogue = [];
   const wide = matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)');
   const viewport = panel.querySelector('.portfolio-strip-viewport');
   let stripDrag = null, suppressOpenUntil = 0;
   function updateStripMotion() {
-    grid.style.animationPlayState = stripDrag || panel.classList.contains('is-viewing') ? 'paused' : 'running';
+    const paused = stripDrag || panel.classList.contains('is-viewing') || grid.contains(document.activeElement);
+    grid.style.animationPlayState = paused ? 'paused' : 'running';
   }
   function moveStripBy(distance) {
     const animation = grid.getAnimations?.()[0];
@@ -37,6 +38,8 @@
       controls.append(button);
     }
     viewport.append(controls);
+    grid.addEventListener('focusin', updateStripMotion);
+    grid.addEventListener('focusout', () => queueMicrotask(updateStripMotion));
     viewport.addEventListener('pointerdown', event => {
       if (!wide.matches || event.target.closest('.portfolio-strip-controls') || (event.pointerType === 'mouse' && event.button !== 0)) return;
       stripDrag = {id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, moved: false};
@@ -91,7 +94,7 @@
   }
   function renderGallery() {
     stripDrag = null;
-    const items = catalogue?.filter(item => allPage || wide.matches || item.pinned);
+    const items = catalogue?.filter(item => allPage || item.pinned);
     cards = items ? items.map(makeCard) : fallbackCards.map(card => card.cloneNode(true));
     grid.replaceChildren();
     panel.classList.toggle('has-moving-strip', wide.matches && !allPage && cards.length > 1);
@@ -115,18 +118,18 @@
   }
   wide.addEventListener('change', renderGallery);
   renderGallery();
-  fetch(panel.dataset.portfolioSource || 'data/portfolio.json', {cache: 'no-store'})
+  fetch(panel.dataset.portfolioSource || '/api/gallery', {cache: 'no-store'})
     .then(response => { if (!response.ok) throw new Error('Portfolio unavailable'); return response.json(); })
     .then(items => {
       if (!Array.isArray(items)) throw new Error('Invalid portfolio catalogue');
       catalogue = items.filter(item => {
         if (!item || typeof item.src !== 'string' || item.published === false) return false;
         const url = new URL(item.src, location.href);
-        return url.origin === location.origin && /^(images|uploads)\//.test(item.src) && !item.src.includes('..');
+        return url.origin === location.origin && (/^(images|uploads)\//.test(item.src) || /^api\/gallery\/images\/[\da-f-]+\.webp$/i.test(item.src)) && !item.src.includes('..');
       });
       renderGallery();
     })
-    .catch(error => console.warn('Using the existing portfolio photographs.', error));
+    .catch(() => console.warn('Portfolio temporarily unavailable.'));
   window.addEventListener('resize', () => requestAnimationFrame(measureStrip), {passive: true});
 
   const viewer = document.getElementById('portfolio-viewer');
@@ -155,6 +158,7 @@
     if (!cards.length) return;
     currentImage = (index + cards.length) % cards.length;
     const thumbnail = cards[currentImage].querySelector('img');
+    globalThis.AlinaAnalytics?.track('gallery_open', { photo: cards[currentImage].dataset.galleryId });
     image.src = thumbnail.currentSrc || thumbnail.src;
     image.alt = thumbnail.alt;
     fitViewerFrame(thumbnail);

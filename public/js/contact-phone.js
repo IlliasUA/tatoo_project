@@ -77,7 +77,7 @@
       if (country.value) code.value = callingCode(country.value);
       paint(); validate();
     });
-    number.addEventListener('input', () => {
+    const sync = () => {
       // Pasting a complete international number updates both controls, without duplicating its prefix.
       if (/^(\+|00)/.test(number.value.trim())) {
         const parsed = lib.parsePhoneNumberFromString(number.value.trim().replace(/^00/, '+'), { extract: false });
@@ -89,14 +89,15 @@
         }
       }
       validate();
-    });
+    };
+    number.addEventListener('input', sync);
     const reset = () => {
       country.value = 'FR'; code.value = '+33'; number.value = ''; full.value = '';
       code.setCustomValidity(''); number.setCustomValidity(''); paint();
     };
     populate(); reset();
     doc.addEventListener('alina:languagechange', () => { populate(); validate(); });
-    return { validate, reset };
+    return { validate, reset, sync };
   }
   return { bind, parse, countryForCode, flag };
 });

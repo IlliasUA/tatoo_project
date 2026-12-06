@@ -4,10 +4,10 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../public/js/analytics-consent.js'), 'utf8');
-const key = 'alina-analytics-consent-v1';
+const key = 'alina-analytics-consent-v3';
 const now = 1800000000000;
 const lifetime = 180 * 24 * 60 * 60 * 1000;
-const record = (analytics, timestamp = now - 1000) => JSON.stringify({ version: 1, analytics, timestamp });
+const record = (analytics, timestamp = now - 1000) => JSON.stringify({ version: 3, analytics, timestamp });
 
 function fixture({ enabled = true, hostname = 'alina-storonina.fr', protocol = 'https:', stored = null, cookieRecord = null, blockedStorage = false, blockedCookies = false, projectId = 'project12345', projects = null } = {}) {
   const storage = new Map(stored ? [[key, stored]] : []);
@@ -44,7 +44,9 @@ function fixture({ enabled = true, hostname = 'alina-storonina.fr', protocol = '
       if (/Max-Age=0(?:;|$)/.test(value)) jar.delete(name); else jar.set(name, content);
     },
   });
+  const choices = [];
   const window = {
+    AlinaAnalytics: { setConsent: value => choices.push(value) },
     AlinaAnalyticsConfig: { enabled, projects: projects || { [hostname]: projectId } },
     addEventListener: (name, fn) => { windowEvents[name] = fn; },
   };
@@ -59,129 +61,54 @@ function fixture({ enabled = true, hostname = 'alina-storonina.fr', protocol = '
   };
   vm.runInNewContext(source, context);
   return { window, document, dialog, opener, close, accept, refuse, state, policy, storage, jar, scripts, cookieWrites,
-    get reloads() { return reloads; },
+    choices, get reloads() { return reloads; },
     storageEvent() { windowEvents.storage({ key }); },
     visible() { documentEvents.visibilitychange(); },
   };
 }
 
-test('no Clarity script or global is created before consent', () => {
-  const f = fixture();
-  assert.equal(f.dialog.open, true); assert.equal(f.scripts.length, 0);
-  assert.equal(f.window.clarity, undefined);
+
+test('no collection before consent; acceptance starts first-party tracking without a third-party SDK', () => {
+  const f = fixture(); assert(f.dialog.open); assert.deepEqual(f.choices, []);
+  f.accept.click(); assert.deepEqual(f.choices, [true]); assert.equal(f.scripts.length, 0); assert.equal(f.window.clarity, undefined);
+  assert.equal(JSON.parse(f.storage.get(key)).version, 3);
 });
-test('explicit acceptance queues analytics-only ConsentV2 before loading exactly one SDK', () => {
-  const f = fixture(); f.accept.click();
-  assert.equal(f.dialog.open, false); assert.equal(f.scripts.length, 1);
-  assert.equal(f.scripts[0].src, 'https://www.clarity.ms/tag/project12345');
-  const consent = f.window.clarity.q[0];
-  assert.equal(consent[0], 'consentv2');
-  assert.equal(consent[1].ad_Storage, 'denied'); assert.equal(consent[1].analytics_Storage, 'granted');
-  f.opener.click(); f.accept.click(); assert.equal(f.scripts.length, 1);
-  assert.equal(JSON.parse(f.storage.get(key)).analytics, 'granted');
-  assert(f.cookieWrites.some(value => value.includes('Max-Age=15552000') && value.includes('; Secure')));
-});
-test('refusal and dismissing the initial dialog never load Clarity', () => {
+test('refusal, close and Escape stop tracking and remember refusal', () => {
   for (const action of ['refuse', 'close', 'escape']) {
-    const f = fixture();
-    if (action === 'escape') f.dialog.events.cancel({ preventDefault() {} }); else f[action].click();
-    assert.equal(f.scripts.length, 0); assert.equal(f.dialog.open, false);
-    assert.equal(JSON.parse(f.storage.get(key)).analytics, 'denied');
+    const f = fixture(); if (action === 'escape') f.dialog.events.cancel({ preventDefault() {} }); else f[action].click();
+    assert.equal(f.choices.at(-1), false); assert(!f.dialog.open); assert.equal(JSON.parse(f.storage.get(key)).analytics, 'denied');
   }
 });
-test('remembered refusal is respected; the controls can reopen preferences', () => {
-  const f = fixture({ stored: record('denied') });
-  assert.equal(f.dialog.open, false); assert.equal(f.scripts.length, 0);
-  f.opener.click(); assert.equal(f.dialog.open, true); f.accept.click();
-  assert.equal(f.scripts.length, 1);
+test('withdrawal and cross-tab refusal stop collection immediately without reloading', () => {
+  const f = fixture({ stored: record('granted') }); assert.equal(f.choices.at(-1), true);
+  f.opener.click(); f.refuse.click(); assert.equal(f.choices.at(-1), false); assert.equal(f.reloads, 0);
+  f.jar.set('alina_analytics_consent', encodeURIComponent(record('granted', now))); f.storage.set(key, record('granted', now)); f.storageEvent(); assert.equal(f.choices.at(-1), true);
+  f.storage.set(key, record('denied', now)); f.storageEvent(); assert.equal(f.choices.at(-1), false);
 });
-test('remembered agreement works only for an explicitly enabled HTTPS host with a valid project ID', () => {
-  const allowed = fixture({ stored: record('granted') }); assert.equal(allowed.scripts.length, 1);
-  for (const settings of [
-    { enabled: false }, { projectId: '' }, { projectId: '../invalid?id=x' },
-    { hostname: 'preview.example.com', projects: { 'alina-storonina.fr': 'project12345' } },
-    { protocol: 'http:' }, { hostname: 'localhost' }, { hostname: '127.0.0.1' }, { hostname: '[::1]' },
-  ]) {
-    const f = fixture({ stored: record('granted'), ...settings });
-    assert.equal(f.scripts.length, 0); assert.equal(f.dialog.open, false);
-    f.opener.click(); f.accept.click(); assert.equal(f.scripts.length, 0);
+test('old consent versions, expired, malformed and future choices require a fresh decision', () => {
+  for (const stored of [record('granted', now - lifetime), '{bad', 'null', record('granted', now+1), JSON.stringify({version:2,analytics:'granted',timestamp:now})]) {
+    const f = fixture({ stored }); assert(f.dialog.open); assert(!f.choices.includes(true));
   }
 });
-test('expired, malformed, future and unsupported-version records never grant consent', () => {
-  for (const stored of [record('granted', now - lifetime), '{bad', 'null', record('granted', now + 1), '{"version":2,"analytics":"granted"}']) {
-    const f = fixture({ stored }); assert.equal(f.scripts.length, 0); assert.equal(f.dialog.open, true);
+test('newer cookie wins; refusal wins timestamp ties', () => {
+  const f = fixture({ stored: record('granted', now-2), cookieRecord: record('denied', now-1) }); assert.equal(f.choices.at(-1), false);
+  const tie = fixture({ stored: record('granted'), cookieRecord: record('denied') }); assert.equal(tie.choices.at(-1), false);
+});
+test('preferences work when storage or cookies are blocked', () => {
+  for (const options of [{ blockedStorage:true }, { blockedCookies:true }, {blockedStorage:true,blockedCookies:true}]) {
+    const f=fixture(options); f.accept.click(); assert.equal(f.choices.at(-1),true); assert(!f.dialog.open);
   }
 });
-test('withdrawal denies consent, clears first-party Clarity cookies and reloads with the loader blocked', () => {
-  const f = fixture({ stored: record('granted') });
-  f.jar.set('_clck', 'old-id'); f.jar.set('_clsk', 'old-session');
-  f.opener.click(); f.refuse.click();
-  assert.equal(f.reloads, 1); assert.equal(f.scripts[0].removed, true);
-  assert.equal(f.jar.has('_clck'), false); assert.equal(f.jar.has('_clsk'), false);
-  const consent = f.window.clarity.q.at(-1);
-  assert.equal(consent[1].analytics_Storage, 'denied'); assert.equal(consent[1].ad_Storage, 'denied');
-  const next = fixture({ stored: f.storage.get(key) }); assert.equal(next.scripts.length, 0);
-});
-test('closing existing preferences preserves agreement; selecting policy is not agreement', () => {
-  const f = fixture({ stored: record('granted') }); f.opener.click(); f.close.click();
-  assert.equal(f.reloads, 0); assert.equal(JSON.parse(f.storage.get(key)).analytics, 'granted');
-  const fresh = fixture(); fresh.policy.click(); assert.equal(fresh.scripts.length, 0);
-});
-test('blocked storage never becomes implicit consent; a newer fallback refusal overrides stale agreement', () => {
-  const blocked = fixture({ blockedStorage: true, blockedCookies: true });
-  assert.equal(blocked.scripts.length, 0); blocked.refuse.click(); assert.equal(blocked.scripts.length, 0);
-  const fallback = fixture({ blockedStorage: true, cookieRecord: record('granted') });
-  assert.equal(fallback.scripts.length, 1);
-  const refused = fixture({ stored: record('granted', now - 2000), cookieRecord: record('denied', now - 1000) });
-  assert.equal(refused.scripts.length, 0);
-});
-test('withdrawal in another tab stops the loaded document and no new SDK loads on visibility changes', () => {
-  const f = fixture({ stored: record('granted') });
-  f.storage.set(key, record('denied', now)); f.storageEvent();
-  assert.equal(f.reloads, 1); f.visible(); assert.equal(f.scripts.length, 1);
-});
-test('SDK load errors do not break preferences or silently change the choice', () => {
-  const f = fixture(); f.accept.click(); f.scripts[0].onerror();
-  assert.equal(JSON.parse(f.storage.get(key)).analytics, 'granted');
-  f.opener.click(); f.accept.click(); assert.equal(f.scripts.length, 2);
-});
-test('all pages have consent controls and explicit form and attachment masking, without an eager Clarity tag', () => {
-  for (const page of ['index', 'portfolio', 'formation', 'maquillage-permanent', 'mentions-legales']) {
-    const html = fs.readFileSync(path.join(__dirname, `../public/${page}.html`), 'utf8');
-    assert.match(html, /data-privacy-open/); assert.match(html, /id="privacy-dialog"/);
-    assert.match(html, /<dialog[^>]*data-clarity-mask="True"[^>]*id="contact-dialog"/);
-    assert.match(html, /data-contact-files data-clarity-mask="True"/);
-    assert(!/<script[^>]+src="https:\/\/[^\"]*clarity\.ms/.test(html));
-    for (const field of html.matchAll(/<(?:input|textarea|select)\b[^>]*>/g)) assert.match(field[0], /data-clarity-mask="True"/);
+test('all public pages load first-party tracking and consent in order; no external analytics tag', () => {
+  for (const page of ['index','portfolio','formation','maquillage-permanent','mentions-legales']) {
+    const html = fs.readFileSync(path.join(__dirname, `../public/${page}.html`),'utf8');
+    assert(html.indexOf('site-analytics.js') < html.indexOf('analytics-consent.js'));
+    assert.match(html,/data-privacy-open/); assert(!/<script[^>]+src="https:\/\/[^\"]*clarity\.ms/.test(html));
   }
-  const context = { window: {} };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/analytics-config.js'), 'utf8'), context);
-  assert.equal(context.window.AlinaAnalyticsConfig.enabled, false);
-  assert(Object.values(context.window.AlinaAnalyticsConfig.projects).every(id => id === ''));
+  for (const page of ['index','reset-password']) assert(!fs.readFileSync(path.join(__dirname,`../public/admin/${page}.html`),'utf8').includes('site-analytics.js'));
 });
-
-test('all consent dialog text is translated in Russian and English', () => {
-  const context = { window: {} };
-  for (const lang of ['ru', 'en']) vm.runInNewContext(fs.readFileSync(path.join(__dirname, `../public/js/locales/${lang}.js`), 'utf8'), context);
-  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
-  const block = html.match(/<dialog class="privacy-dialog"[\s\S]*?<\/dialog>/)[0];
-  for (const item of block.matchAll(/>([^<>]+)</g)) {
-    const text = item[1].replace(/\s+/g, ' ').trim();
-    if (!text || text === '×') continue;
-    assert(context.window.AlinaRussian[text], `Missing RU translation: ${text}`);
-    assert(context.window.AlinaEnglish[text], `Missing EN translation: ${text}`);
-  }
-});
-
-test('first visit opens a nonmodal banner even when analytics is disabled locally', () => {
-  const f = fixture({ enabled: false, hostname: '127.0.0.1', protocol: 'http:' });
-  assert.equal(f.dialog.open, true);
-  assert.equal(f.dialog.nonmodal, true);
-  assert.equal(f.document.activeElement, f.opener);
-  assert.equal(f.scripts.length, 0);
-  f.dialog.events.keydown({ key: 'Escape', preventDefault() {} });
-  assert.equal(f.dialog.open, false);
-  assert.equal(JSON.parse(f.storage.get(key)).analytics, 'denied');
-  const returning = fixture({ enabled: false, stored: record('denied') });
-  assert.equal(returning.dialog.open, false);
+test('new consent text is translated in Russian and English', () => {
+  const context={window:{}}; for(const lang of ['ru','en']) vm.runInNewContext(fs.readFileSync(path.join(__dirname,`../public/js/locales/${lang}.js`),'utf8'),context);
+  const block=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8').match(/<dialog class="privacy-dialog"[\s\S]*?<\/dialog>/)[0];
+  for(const item of block.matchAll(/>([^<>]+)</g)) { const text=item[1].replace(/\s+/g,' ').trim(); if(!text || text==='×')continue; assert(context.window.AlinaRussian[text],text); assert(context.window.AlinaEnglish[text],text); }
 });

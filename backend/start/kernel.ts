@@ -33,11 +33,13 @@ server.use([
  * requests with a registered route.
  */
 router.use([
+  () => import('#middleware/analytics_guard_middleware'),
   () => import('#middleware/contact_guard_middleware'),
-  () => import('@adonisjs/core/bodyparser_middleware'),
-  () => import('@adonisjs/session/session_middleware'),
-  () => import('@adonisjs/shield/shield_middleware'),
+  () => import('#middleware/admin_session_middleware'),
   () => import('@adonisjs/auth/initialize_auth_middleware'),
+  () => import('#middleware/admin_security_middleware'),
+  () => import('@adonisjs/core/bodyparser_middleware'),
+  () => import('@adonisjs/shield/shield_middleware'),
   () => import('#middleware/silent_auth_middleware'),
 ])
 

@@ -24,7 +24,7 @@
 .contact-form textarea { resize: vertical; min-height: 128px; }
 .contact-form input:focus-visible, .contact-form select:focus-visible,
 .contact-form textarea:focus-visible, .contact-dialog button:focus-visible {
-  outline: 2px solid #d497e6; outline-offset: 2px;
+  outline: 1px solid #d497e6; outline-offset: 2px;
 }
 .contact-form .contact-form-submit {
   min-height: 48px; padding: 12px 20px; border: 1px solid #c8c0cc; border-radius: 12px;
@@ -57,6 +57,17 @@
 .contact-form-status[data-error="true"] { color: #f0b8c3; }
 .contact-form-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 html.contact-form-open, body.contact-form-open, .phone.contact-form-open { overflow: hidden; }
+/* Keep the long form anchored while mobile browser chrome and keyboards move.
+   Native focus scrolling remains in charge; no per-keystroke viewport resizing. */
+@media (max-width: 1199px), (hover: none) and (pointer: coarse) {
+  .contact-dialog:not(.contact-success-dialog) {
+    box-sizing: border-box;
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top)); bottom: auto;
+    margin: 0 auto;
+    max-height: calc(100svh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  }
+}
 @media (max-width: 520px) {
   .contact-dialog { padding: 24px 18px; }
   .contact-dialog h2 { font-size: 32px; }
@@ -103,6 +114,24 @@ html.contact-form-open, body.contact-form-open, .phone.contact-form-open { overf
   color: #b6a4bf; opacity: .8; letter-spacing: 0;
 }
 .contact-form [aria-invalid="true"] { border-color: #ec9dad; }
+.contact-form [data-valid="true"][aria-invalid="false"] { border-color: #85c99c; }
+.contact-form [data-valid="true"][aria-invalid="false"]:focus-visible { outline-color: #85c99c; }
+.contact-phone-prefix:has(input[data-valid="true"]) { border-color: #85c99c; }
+.contact-phone-prefix:has(input[aria-invalid="true"]) { border-color: #ec9dad; }
+.contact-form input[type="email"][aria-invalid="true"] {
+  border-color: #ec9dad;
+  outline: none;
+}
+.contact-form input[name="instagram"][data-valid="true"][aria-invalid="false"],
+.contact-form input[name="instagram"][aria-invalid="true"] {
+  border-color: rgba(200,192,204,.3);
+}
+.contact-form input[name="instagram"][data-valid="true"][aria-invalid="false"]:focus-visible {
+  outline-color: #d497e6;
+}
+.contact-field-error { margin: 0; color: #ec9dad; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.contact-field-error[hidden] { display: none; }
+.contact-form > .contact-field-error { margin-top: -10px; }
 .contact-success-dialog { width: min(440px, calc(100% - 24px)); text-align: center; }
 .contact-success-dialog h2 { margin: 0 0 16px; }
 .contact-success-dialog p { margin: 0 0 24px; font-size: 16px; line-height: 1.65; }

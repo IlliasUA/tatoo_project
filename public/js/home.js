@@ -1,12 +1,5 @@
 
   const phone = document.getElementById('phone');
-  const heroSlideshow = document.querySelector('.hero-slideshow');
-  Promise.all([...heroSlideshow.querySelectorAll('img')].map((photo) => photo.decode()))
-    .then(() => heroSlideshow.classList.add('is-ready'))
-    .catch((error) => console.error('Unable to load the hero photographs', error));
-  const burger = document.getElementById('burger');
-  const close = document.getElementById('close');
-  const veil = document.getElementById('veil');
   const language = document.getElementById('language');
   const languageTrigger = document.getElementById('languageTrigger');
   const siteHeader = document.querySelector('.site-header');
@@ -41,13 +34,6 @@
 
   function boundedArtworkOffset(offset, bounds) {
     return bounds ? Math.max(bounds.min - bounds.base, Math.min(bounds.max - bounds.base, offset)) : offset;
-  }
-
-  const heroVideo = document.querySelector('.hero-video');
-
-  if (heroVideo) {
-    heroVideo.pause();
-    heroVideo.remove();
   }
 
   let headerScrollFrame = null;
@@ -266,46 +252,7 @@
     } catch { /* Native history restoration remains available. */ }
   });
 
-  function setMenu(open) {
-    if (open) {
-      // Absolute layers use the scroll container's content coordinates.
-      phone.style.setProperty('--menu-scroll-top', `${phone.scrollTop}px`);
-    }
-    phone.classList.toggle('menu-open', open);
-    document.documentElement.classList.toggle('menu-locked', open);
-    document.body.classList.toggle('menu-locked', open);
-    burger.setAttribute('aria-expanded', String(open));
-    updateSmartHeader();
-  }
-  function preventMenuScroll(event) {
-    if (!phone.classList.contains('menu-open')) return;
-    const landscape = window.matchMedia('(orientation: landscape) and (max-height: 600px) and (max-width: 1100px)').matches;
-    const wideLayout = window.matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)').matches;
-    if ((landscape || wideLayout) && event.target.closest?.('.drawer')) return;
-    event.preventDefault();
-  }
-  document.addEventListener('touchmove', preventMenuScroll, { passive: false });
-  document.addEventListener('wheel', preventMenuScroll, { passive: false });
-  window.matchMedia('(min-width: 1200px)').addEventListener('change', event => {
-    if (event.matches && phone.classList.contains('menu-open')) setMenu(false);
-  });
-  burger.addEventListener('click', () => setMenu(true));
-  close.addEventListener('click', () => setMenu(false));
-  veil.addEventListener('click', () => setMenu(false));
-  document.querySelectorAll('.drawer nav a, .desktop-nav a').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      setMenu(false);
-      if (!link.getAttribute('href')?.startsWith('#')) return;
-      const target = document.getElementById(link.hash.slice(1));
-      if (target) {
-        event.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-  });
-  document.querySelectorAll('.drawer-reserve').forEach((link) => {
-    link.addEventListener('click', () => setMenu(false));
-  });
+  document.addEventListener('alina:menu-change', updateSmartHeader);
 
   languageTrigger.addEventListener('click', () => {
     const open = language.classList.toggle('open');
@@ -368,7 +315,7 @@
     if (cardStyle === 'fine-line') {
       const sourceImage = back.querySelector('img');
       if (sourceImage) {
-        sourceImage.src = 'images/fine-line-card-source.png';
+        sourceImage.src = 'images/fine-line-card-source.webp';
         sourceImage.removeAttribute('srcset');
         sourceImage.decoding = 'async';
       }
@@ -377,7 +324,7 @@
     if (cardStyle === 'black-grey' && !front.querySelector('.style-card-silhouette--black-grey')) {
       const silhouette = document.createElement('img');
       silhouette.className = 'style-card-silhouette--black-grey';
-      silhouette.src = 'images/black-grey-tattoo-silhouette.png';
+      silhouette.src = 'images/black-grey-tattoo-silhouette.webp';
       silhouette.alt = '';
       silhouette.decoding = 'async';
       silhouette.setAttribute('aria-hidden', 'true');
@@ -387,7 +334,7 @@
     if (cardStyle === 'unique' && !front.querySelector('.style-card-silhouette--unique')) {
       const silhouette = document.createElement('img');
       silhouette.className = 'style-card-silhouette--unique';
-      silhouette.src = 'images/unique-tattoo-silhouette.png';
+      silhouette.src = 'images/unique-tattoo-silhouette.webp';
       silhouette.alt = '';
       silhouette.decoding = 'async';
       silhouette.setAttribute('aria-hidden', 'true');

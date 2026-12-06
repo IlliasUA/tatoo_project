@@ -18,11 +18,15 @@ export function turnstileSettings() {
   return { required, configured, siteKey, secret, hostnames }
 }
 
-export async function verifyContactTurnstile(token: string | undefined, remoteip: string) {
+export async function verifyContactTurnstile(
+  token: string | undefined,
+  remoteip: string,
+  action = 'contact'
+) {
   const settings = turnstileSettings()
   if (!settings.required) return 'accepted'
   if (!settings.configured) return 'unavailable'
-  if (!token || token.length > 2048) return 'rejected'
+  if (typeof token !== 'string' || !token || token.length > 2048) return 'rejected'
   try {
     const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
@@ -40,7 +44,7 @@ export async function verifyContactTurnstile(token: string | undefined, remoteip
       result.success === true &&
       typeof result.hostname === 'string' &&
       settings.hostnames.includes(result.hostname.toLowerCase()) &&
-      result.action === 'contact'
+      result.action === action
     if (!valid) return 'rejected'
     // Siteverify replay detection is eventually consistent. Claim each verified token locally too.
     const key = createHmac('sha256', env.get('APP_KEY').release())

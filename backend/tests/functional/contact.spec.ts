@@ -7,6 +7,7 @@ import { attachmentDirectory } from '#services/contact_attachments'
 import db from '@adonisjs/lucid/services/db'
 import env from '#start/env'
 import ContactNotification from '#services/contact_notification'
+import logger from '@adonisjs/core/services/logger'
 
 const originalFetch = globalThis.fetch
 let deliveries: { body: Record<string, any>; key: string | null }[] = []
@@ -42,6 +43,8 @@ test.group('Contact form', (group) => {
     env.set('TURNSTILE_SECRET_KEY', 'secret-for-tests')
     env.set('TURNSTILE_HOSTNAMES', 'contact.test')
     env.set('CONTACT_FORM_ENABLED', true)
+    env.set('CONTACT_STORAGE_MAX_BYTES', 1024 ** 3)
+    env.set('CONTACT_STORAGE_MIN_FREE_BYTES', 512 * 1024 ** 2)
     env.set('CONTACT_FROM', 'Site Alina <contact@notify.example.com>')
     env.set('RESEND_API_KEY', 'test-local-no-real-delivery')
     deliveries = []
@@ -339,12 +342,12 @@ test.group('Contact form', (group) => {
     fourth.assertStatus(429)
     assert.lengthOf(await db.from('contact_requests').select('id'), 3)
   })
-  test('caps all IPs together at forty daily requests and duplicate retries do not consume quota', async ({
+  test('caps all IPs together at fifty daily requests and duplicate retries do not consume quota', async ({
     client,
     assert,
   }) => {
     const first = payload()
-    for (let index = 0; index < 40; index++) {
+    for (let index = 0; index < 50; index++) {
       const response = await client
         .post('/api/contact')
         .headers({ ...headers, 'x-real-ip': `192.0.2.${index + 1}` })
@@ -360,15 +363,15 @@ test.group('Contact form', (group) => {
     assert.isAbove(Number(blocked.header('retry-after')), 0)
     const duplicate = await client.post('/api/contact').headers(headers).json(first)
     duplicate.assertStatus(201)
-    assert.lengthOf(await db.from('contact_requests').select('id'), 40)
-    assert.lengthOf(deliveries, 40)
+    assert.lengthOf(await db.from('contact_requests').select('id'), 50)
+    assert.lengthOf(deliveries, 50)
   })
   test('includes earlier requests today and admits only one concurrent request for the final daily slot', async ({
     client,
     assert,
   }) => {
     await db.table('contact_requests').multiInsert(
-      Array.from({ length: 39 }, () => ({
+      Array.from({ length: 49 }, () => ({
         id: randomUUID(),
         payload_hash: 'seed',
         name: 'Existing Client',
@@ -388,7 +391,7 @@ test.group('Contact form', (group) => {
       )
     )
     assert.deepEqual(responses.map((response) => response.status()).sort(), [201, 429])
-    assert.lengthOf(await db.from('contact_requests').select('id'), 40)
+    assert.lengthOf(await db.from('contact_requests').select('id'), 50)
     assert.lengthOf(deliveries, 1)
   })
   test('mail outage keeps the request and retries with the same delivery key', async ({
@@ -402,10 +405,285 @@ test.group('Contact form', (group) => {
     const failed = await db.from('contact_requests').where('id', data.requestId).firstOrFail()
     assert.equal(failed.notification_status, 'failed')
     providerFails = false
+    await db
+      .from('contact_requests')
+      .where('id', data.requestId)
+      .update({ notification_next_attempt_at: new Date(Date.now() - 1000) })
     await new ContactNotification().retryPending()
     const sent = await db.from('contact_requests').where('id', data.requestId).firstOrFail()
     assert.equal(sent.notification_status, 'sent')
     assert.equal(deliveries[0].key, deliveries[1].key)
+  })
+
+  test('mail retries wait for increasing persistent intervals and stop after five attempts', async ({
+    client,
+    assert,
+  }) => {
+    providerFails = true
+    const data = payload()
+    const start = Date.now()
+    const response = await client.post('/api/contact').headers(headers).json(data)
+    response.assertStatus(201)
+    const notification = new ContactNotification()
+    const read = () => db.from('contact_requests').where('id', data.requestId).firstOrFail()
+    let row = await read()
+    assert.equal(row.notification_attempts, 1)
+    assert.equal(row.notification_error_code, 'provider_http_503')
+    assert.isAtLeast(new Date(row.notification_next_attempt_at).getTime(), start + 59000)
+    await notification.retryPending()
+    await notification.deliver(data.requestId)
+    assert.lengthOf(deliveries, 1)
+
+    for (const [index, minutes] of [5, 15, 60].entries()) {
+      await db
+        .from('contact_requests')
+        .where('id', data.requestId)
+        .update({ notification_next_attempt_at: new Date(Date.now() - 1000) })
+      const before = Date.now()
+      // Separate service instances model the persisted schedule surviving a restart.
+      await new ContactNotification().retryPending()
+      row = await read()
+      assert.equal(row.notification_attempts, index + 2)
+      assert.equal(row.notification_status, 'failed')
+      const next = new Date(row.notification_next_attempt_at).getTime()
+      assert.isAtLeast(next, before + minutes * 60000 - 1000)
+      assert.isAtMost(next, Date.now() + minutes * 60000 + 1000)
+      await notification.retryPending()
+      assert.lengthOf(deliveries, index + 2)
+    }
+    await db
+      .from('contact_requests')
+      .where('id', data.requestId)
+      .update({ notification_next_attempt_at: new Date(Date.now() - 1000) })
+    await notification.retryPending()
+    row = await read()
+    assert.equal(row.notification_status, 'needs_attention')
+    assert.equal(row.notification_stop_reason, 'attempts_exhausted')
+    assert.equal(row.notification_attempts, 5)
+    assert.isNull(row.notification_next_attempt_at)
+    await notification.retryPending()
+    await notification.deliver(data.requestId)
+    assert.lengthOf(deliveries, 5)
+    assert.equal(new Set(deliveries.map((item) => item.key)).size, 1)
+    assert.deepEqual(deliveries[0].body, deliveries[4].body)
+  })
+
+  test('expired and interrupted notifications become actionable without unsafe late retries', async ({
+    client,
+    assert,
+  }) => {
+    providerFails = true
+    const notification = new ContactNotification()
+    const expired = payload()
+    const exhausted = payload()
+    const interrupted = payload()
+    for (const data of [expired, exhausted, interrupted]) {
+      const response = await client.post('/api/contact').headers(headers).json(data)
+      response.assertStatus(201)
+    }
+    await db
+      .from('contact_requests')
+      .where('id', expired.requestId)
+      .update({
+        created_at: new Date(Date.now() - 24 * 3600000),
+      })
+    await db
+      .from('contact_requests')
+      .where('id', exhausted.requestId)
+      .update({
+        notification_status: 'sending',
+        notification_attempts: 5,
+        notification_claimed_at: new Date(Date.now() - 6 * 60000),
+      })
+    await db
+      .from('contact_requests')
+      .where('id', interrupted.requestId)
+      .update({
+        notification_status: 'sending',
+        notification_attempts: 3,
+        notification_claimed_at: new Date(Date.now() - 6 * 60000),
+      })
+    await notification.retryPending()
+    const rows = await db.from('contact_requests').select('*')
+    const row = (id: string) => rows.find((item) => item.id === id)!
+    assert.equal(row(expired.requestId).notification_status, 'needs_attention')
+    assert.equal(row(expired.requestId).notification_stop_reason, 'retry_window_expired')
+    assert.equal(row(exhausted.requestId).notification_status, 'needs_attention')
+    assert.equal(row(exhausted.requestId).notification_stop_reason, 'attempts_exhausted')
+    assert.equal(row(exhausted.requestId).notification_error_code, 'worker_interrupted')
+    assert.equal(row(interrupted.requestId).notification_status, 'failed')
+    assert.equal(row(interrupted.requestId).notification_error_code, 'worker_interrupted')
+    assert.isAbove(
+      new Date(row(interrupted.requestId).notification_next_attempt_at).getTime(),
+      Date.now()
+    )
+    assert.lengthOf(deliveries, 3)
+  })
+
+  test('successful retry clears error state and concurrent workers claim only once', async ({
+    client,
+    assert,
+  }) => {
+    providerFails = true
+    const data = payload()
+    const response = await client.post('/api/contact').headers(headers).json(data)
+    response.assertStatus(201)
+    providerFails = false
+    await db
+      .from('contact_requests')
+      .where('id', data.requestId)
+      .update({ notification_next_attempt_at: new Date(Date.now() - 1000) })
+    await Promise.all([
+      new ContactNotification().deliver(data.requestId),
+      new ContactNotification().deliver(data.requestId),
+    ])
+    const row = await db.from('contact_requests').where('id', data.requestId).firstOrFail()
+    assert.equal(row.notification_status, 'sent')
+    assert.equal(row.notification_attempts, 2)
+    assert.isNull(row.notification_error_code)
+    assert.isNull(row.notification_stop_reason)
+    assert.isNull(row.notification_next_attempt_at)
+    assert.lengthOf(deliveries, 2)
+  })
+
+  test('provider errors record only safe technical codes without logging personal data', async ({
+    client,
+    assert,
+  }) => {
+    const data = payload()
+    const warnings: unknown[] = []
+    const warn = logger.warn
+    const fetch = globalThis.fetch
+    logger.warn = ((...args: unknown[]) => {
+      warnings.push(args)
+    }) as typeof logger.warn
+    try {
+      globalThis.fetch = async (input, init) => {
+        if (String(input) !== 'https://api.resend.com/emails') return fetch(input, init)
+        return new Response(
+          JSON.stringify({ error: `Secret error ${data.email} ${data.message}` }),
+          { status: 429 }
+        )
+      }
+      const response = await client.post('/api/contact').headers(headers).json(data)
+      response.assertStatus(201)
+      let row = await db.from('contact_requests').where('id', data.requestId).firstOrFail()
+      assert.equal(row.notification_error_code, 'provider_http_429')
+      for (const [kind, code] of [
+        ['TimeoutError', 'provider_timeout'],
+        ['Error', 'provider_unreachable'],
+        ['invalid', 'provider_invalid_response'],
+      ]) {
+        await db
+          .from('contact_requests')
+          .where('id', data.requestId)
+          .update({ notification_next_attempt_at: new Date(Date.now() - 1000) })
+        globalThis.fetch = async () => {
+          if (kind === 'invalid') return new Response('null', { status: 200 })
+          const error = new Error(`Sensitive details: ${data.email}`)
+          error.name = kind!
+          throw error
+        }
+        await new ContactNotification().deliver(data.requestId)
+        row = await db.from('contact_requests').where('id', data.requestId).firstOrFail()
+        assert.equal(row.notification_error_code, code)
+      }
+      const log = JSON.stringify(warnings)
+      assert.include(log, 'provider_http_429')
+      for (const secret of [
+        data.name,
+        data.email,
+        data.phone,
+        data.message,
+        data.requestId,
+        'Sensitive details',
+        'Secret error',
+        'test-local-no-real-delivery',
+      ]) {
+        assert.notInclude(log, secret)
+      }
+    } finally {
+      logger.warn = warn
+      globalThis.fetch = fetch
+    }
+  })
+
+  test('an interrupted worker finishing late cannot overwrite a recovered successful attempt', async ({
+    client,
+    assert,
+  }) => {
+    const data = payload()
+    const fetch = globalThis.fetch
+    let release!: (response: Response) => void
+    let entered!: () => void
+    const waiting = new Promise<void>((resolve) => {
+      entered = resolve
+    })
+    let calls = 0
+    globalThis.fetch = async (input, init) => {
+      if (String(input) !== 'https://api.resend.com/emails') return fetch(input, init)
+      calls++
+      if (calls === 1) {
+        entered()
+        return new Promise<Response>((resolve) => {
+          release = resolve
+        })
+      }
+      return new Response(JSON.stringify({ id: 'recovered-mail' }), { status: 200 })
+    }
+    const submission = (async () => client.post('/api/contact').headers(headers).json(data))()
+    try {
+      await waiting
+      await db
+        .from('contact_requests')
+        .where('id', data.requestId)
+        .update({
+          notification_claimed_at: new Date(Date.now() - 6 * 60000),
+        })
+      await new ContactNotification().retryPending()
+      release(new Response('unavailable', { status: 503 }))
+      const response = await submission
+      response.assertStatus(201)
+      const row = await db.from('contact_requests').where('id', data.requestId).firstOrFail()
+      assert.equal(calls, 2)
+      assert.equal(row.notification_status, 'sent')
+      assert.equal(row.notification_attempts, 2)
+      assert.equal(row.notification_id, 'recovered-mail')
+      assert.isNull(row.notification_error_code)
+    } finally {
+      release?.(new Response('unavailable', { status: 503 }))
+      globalThis.fetch = fetch
+    }
+  })
+
+  test('a missing private attachment records a technical error and preserves the request', async ({
+    client,
+    assert,
+  }) => {
+    providerFails = true
+    const data = payload()
+    const image = await sharp({
+      create: { width: 8, height: 8, channels: 3, background: '#444444' },
+    })
+      .jpeg()
+      .toBuffer()
+    const response = await client
+      .post('/api/contact')
+      .headers(headers)
+      .fields(data)
+      .file('images', image, 'reference.jpg')
+    response.assertStatus(201)
+    await rm(attachmentDirectory(), { recursive: true, force: true })
+    await db
+      .from('contact_requests')
+      .where('id', data.requestId)
+      .update({ notification_next_attempt_at: new Date(Date.now() - 1000) })
+    await new ContactNotification().retryPending()
+    const row = await db.from('contact_requests').where('id', data.requestId).firstOrFail()
+    assert.equal(row.notification_error_code, 'attachment_unavailable')
+    assert.equal(row.notification_status, 'failed')
+    assert.equal(row.message, data.message)
+    assert.lengthOf(deliveries, 1)
   })
   test('accepts multipart fields without an image', async ({ client }) => {
     const response = await client.post('/api/contact').headers(headers).fields(payload())
@@ -455,6 +733,46 @@ test.group('Contact form', (group) => {
     assert.lengthOf(await db.from('contact_attachments').select('id'), 1)
     assert.lengthOf(await readdir(attachmentDirectory()), 1)
     assert.lengthOf(deliveries, 1)
+  })
+  test('full attachment storage rolls back the request and permits retry after capacity returns', async ({
+    client,
+    assert,
+  }) => {
+    const image = await sharp({
+      create: { width: 16, height: 16, channels: 3, background: '#888888' },
+    })
+      .png()
+      .toBuffer()
+    const data = payload()
+    const send = () =>
+      client.post('/api/contact').headers(headers).fields(data).file('images', image, 'image.png')
+    env.set('CONTACT_STORAGE_MAX_BYTES', 1)
+    const blocked = await send()
+    blocked.assertStatus(507)
+    assert.equal(blocked.body().code, 'E_CONTACT_STORAGE')
+    assert.lengthOf(await db.from('contact_requests').select('id'), 0)
+    assert.lengthOf(await readdir(attachmentDirectory()), 0)
+    assert.lengthOf(deliveries, 0)
+    env.set('CONTACT_STORAGE_MAX_BYTES', 1024 ** 3)
+    const accepted = await send()
+    accepted.assertStatus(201)
+    // An already accepted duplicate must still succeed when the quota is full.
+    env.set('CONTACT_STORAGE_MAX_BYTES', 1)
+    const duplicate = await send()
+    duplicate.assertStatus(201)
+    assert.lengthOf(deliveries, 1)
+    assert.lengthOf(await readdir(attachmentDirectory()), 1)
+  })
+  test('low disk space rejects even a text-only request without losing a stored request', async ({
+    client,
+    assert,
+  }) => {
+    env.set('CONTACT_STORAGE_MIN_FREE_BYTES', Number.MAX_SAFE_INTEGER)
+    const blocked = await client.post('/api/contact').headers(headers).json(payload())
+    blocked.assertStatus(507)
+    assert.equal(blocked.body().code, 'E_CONTACT_STORAGE')
+    assert.lengthOf(await db.from('contact_requests').select('id'), 0)
+    assert.lengthOf(deliveries, 0)
   })
   test('accepts 10 MiB across three images and rejects one byte above the total limit', async ({
     client,
@@ -525,13 +843,18 @@ test.group('Contact form', (group) => {
     })
       .jpeg()
       .toBuffer()
+    const data = payload()
     const response = await client
       .post('/api/contact')
       .headers(headers)
-      .fields(payload())
+      .fields(data)
       .file('images', image, 'ref.jpg')
     response.assertStatus(201)
     providerFails = false
+    await db
+      .from('contact_requests')
+      .where('id', data.requestId)
+      .update({ notification_next_attempt_at: new Date(Date.now() - 1000) })
     await new ContactNotification().retryPending()
     assert.deepEqual(deliveries[0].body.attachments, deliveries[1].body.attachments)
     assert.equal(deliveries[0].key, deliveries[1].key)

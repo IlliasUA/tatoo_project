@@ -38,7 +38,7 @@
         if (!active || current !== generation) return;
         const valid = () => active && current === generation;
         widget = api.render(container, {
-          sitekey: config.siteKey, theme: 'dark', size: 'flexible', action: 'contact',
+          sitekey: config.siteKey, theme: config.theme || 'dark', size: 'flexible', action: config.action || 'contact',
           language: document.documentElement.lang || 'fr', 'response-field': false,
           callback: token => {
             if (!valid()) return;

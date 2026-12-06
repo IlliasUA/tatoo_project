@@ -3,20 +3,14 @@
   const dialog = document.getElementById('privacy-dialog');
   const opener = document.querySelector('[data-privacy-open]');
   if (!dialog || !opener || typeof dialog.show !== 'function') return;
-  const storageKey = 'alina-analytics-consent-v1';
+  const storageKey = 'alina-analytics-consent-v3';
   const cookieName = 'alina_analytics_consent';
   const lifetime = 180 * 24 * 60 * 60 * 1000;
-  const config = window.AlinaAnalyticsConfig || {};
-  const hostname = location.hostname.toLowerCase();
-  const candidate = config.projects?.[hostname];
-  const projectId = typeof candidate === 'string' && /^[a-z0-9]{5,32}$/i.test(candidate) ? candidate : '';
-  const eligible = config.enabled === true && location.protocol === 'https:' &&
-    !['localhost', '127.0.0.1', '[::1]', '::1'].includes(hostname) && !hostname.endsWith('.localhost') && Boolean(projectId);
-  let requested = false, tag, previousFocus;
+  let previousFocus;
   const valid = raw => {
     try {
       const value = JSON.parse(raw);
-      if (value.version !== 1 || !['granted', 'denied'].includes(value.analytics) ||
+      if (value.version !== 3 || !['granted', 'denied'].includes(value.analytics) ||
           !Number.isFinite(value.timestamp) || value.timestamp > Date.now() ||
           Date.now() - value.timestamp >= lifetime) return null;
       return value;
@@ -34,44 +28,15 @@
   };
   let decision = read();
   const persist = analytics => {
-    decision = { version: 1, analytics, timestamp: Date.now() };
+    decision = { version: 3, analytics, timestamp: Date.now() };
     const raw = JSON.stringify(decision);
     try { localStorage.setItem(storageKey, raw); } catch {}
     try {
       document.cookie = `${cookieName}=${encodeURIComponent(raw)}; Path=/; Max-Age=${lifetime / 1000}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
     } catch {}
   };
-  const clearClarityCookies = () => {
-    // First-party cookies only: third-party Microsoft cookies are controlled by Microsoft's API.
-    for (const name of ['_clck', '_clsk']) {
-      const domains = ['', hostname];
-      const parts = hostname.split('.');
-      while (parts.length > 1) { domains.push(`.${parts.join('.')}`); parts.shift(); }
-      for (const domain of new Set(domains)) {
-        try { document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax${domain ? `; Domain=${domain}` : ''}${location.protocol === 'https:' ? '; Secure' : ''}`; } catch {}
-      }
-    }
-  };
-  const start = () => {
-    if (!eligible || decision?.analytics !== 'granted' || requested) return;
-    requested = true;
-    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
-    // Queue consent before downloading the SDK; this integration grants analytics only, never ads.
-    window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
-    tag = document.createElement('script');
-    tag.async = true;
-    tag.src = `https://www.clarity.ms/tag/${projectId}`;
-    tag.onerror = () => { tag.remove(); requested = false; };
-    document.head.append(tag);
-  };
-  const revoke = () => {
-    clearClarityCookies();
-    if (!requested) return;
-    window.clarity?.('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
-    tag?.remove();
-    // ConsentV2 denial alone can leave cookieless tracking active: reload with the SDK blocked.
-    location.reload();
-  };
+  const start = () => window.AlinaAnalytics?.setConsent(decision?.analytics === 'granted');
+  const revoke = () => window.AlinaAnalytics?.setConsent(false);
   const open = (automatic = false) => {
     if (dialog.open) return;
     previousFocus = document.activeElement;
@@ -104,13 +69,13 @@
     if (latest?.analytics === 'granted') start();
     else {
       revoke();
-      if (!latest && !requested) open(true);
+      if (!latest) open(true);
     }
   };
   window.addEventListener('storage', event => { if (event.key === storageKey || event.key === null) synchronize(); });
   window.addEventListener('pageshow', event => { if (event.persisted) synchronize(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') synchronize(); });
-  if (decision?.analytics === 'denied') clearClarityCookies();
+  if (decision?.analytics === 'denied') revoke();
   if (decision?.analytics === 'granted') start();
   else if (!decision) open(true);
 })();

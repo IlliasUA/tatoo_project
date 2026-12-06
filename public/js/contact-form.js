@@ -12,18 +12,91 @@
   const phone = document.getElementById('phone');
   const fileInput = form.querySelector('[type="file"]');
   const fileList = form.querySelector('[data-contact-files]');
-  const requiredFields = [...form.querySelectorAll('[required]')];
+  const validationFields = [...form.querySelectorAll('[required], [name="instagram"]')];
+  const errorNodes = new Map(validationFields.map(field =>
+    [field, form.querySelector(`[data-contact-error="${field.name}"]`)]));
+  if (fileInput) errorNodes.set(fileInput, form.querySelector('[data-contact-error="images"]'));
+  const serverErrors = new Map();
   let selectedFiles = [], turnstileSiteKey = '';
   const MAX_BYTES = 5 * 1024 * 1024;
   const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
   let enabled = false, busy = false, turnstileRequired = false, version = 0, requestId = crypto.randomUUID();
   const translate = text => globalThis.AlinaI18n?.translate(text) || text;
-  const validateText = field => {
-    if (!['name', 'email', 'topic', 'message'].includes(field.name)) return;
+  const textFieldNames = ['name', 'email', 'topic', 'message', 'instagram'];
+  const textError = field => {
     const value = field.value.trim();
-    field.setCustomValidity(!value ? translate('Veuillez remplir ce champ.') :
-      field.minLength > 0 && value.length < field.minLength ?
-        translate(`Veuillez saisir au moins ${field.minLength} caractères.`) : '');
+    return !value && field.required ? 'Veuillez remplir ce champ.' :
+      value && field.minLength > 0 && value.length < field.minLength ?
+        `Veuillez saisir au moins ${field.minLength} caractères.` :
+      field.maxLength > 0 && value.length > field.maxLength ?
+        `Veuillez saisir au maximum ${field.maxLength} caractères.` :
+      value && field.name === 'email' && (field.validity.typeMismatch || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(value)) ?
+        'Indiquez une adresse e-mail valide.' : '';
+  };
+  const validateText = field => {
+    if (textFieldNames.includes(field.name)) field.setCustomValidity(translate(textError(field)));
+  };
+  const paintError = (field, text, checked = false) => {
+    const node = errorNodes.get(field);
+    field.setAttribute('aria-invalid', String(Boolean(text)));
+    if (checked && !text && field.value?.trim() && field.validity.valid) field.setAttribute('data-valid', 'true');
+    else field.removeAttribute('data-valid');
+    if (!node) return;
+    node.textContent = text; node.hidden = !text;
+    const descriptions = new Set((field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
+    if (text) descriptions.add(node.id); else descriptions.delete(node.id);
+    if (descriptions.size) field.setAttribute('aria-describedby', [...descriptions].join(' '));
+    else field.removeAttribute('aria-describedby');
+  };
+  const fieldMessage = field => {
+    if (field.validity.valid) return '';
+    if (field.validity.valueMissing) return translate('Veuillez remplir ce champ.');
+    if (field.name === 'email' && field.validity.typeMismatch) return translate('Indiquez une adresse e-mail valide.');
+    return field.validationMessage || translate('Vérifiez ce champ.');
+  };
+  const validateField = field => {
+    validateText(field);
+    if (['phoneCode', 'phoneNumber'].includes(field.name)) telephone?.validate();
+    if (serverErrors.has(field)) field.setCustomValidity(translate(serverErrors.get(field)));
+    paintError(field, fieldMessage(field), true);
+  };
+  const phoneCountry = form.querySelector('[data-phone-country]');
+  const lastValues = new Map();
+  let autofillTimer;
+  let lastCountry = '';
+  const syncFilledFields = () => {
+    const changed = new Set(validationFields.filter(field => lastValues.get(field) !== field.value));
+    const phoneChanged = [...changed].some(field => ['phoneCode', 'phoneNumber'].includes(field.name)) ||
+      (phoneCountry?.value || '') !== lastCountry;
+    if (phoneChanged) {
+      if (telephone?.sync) telephone.sync(); else telephone?.validate();
+      for (const field of validationFields) {
+        if (['phoneCode', 'phoneNumber'].includes(field.name)) changed.add(field);
+      }
+      lastCountry = phoneCountry?.value || '';
+    }
+    if (changed.size && !busy) requestId = crypto.randomUUID();
+    for (const field of changed) {
+      lastValues.set(field, field.value);
+      serverErrors.delete(field);
+      if (textFieldNames.includes(field.name) && field.validity.customError) field.setCustomValidity('');
+      if (errorNodes.get(field)?.hidden === false) paintError(field, '');
+      field.removeAttribute('aria-invalid');
+      const valid = Boolean(field.value.trim()) && field.validity.valid &&
+        (!textFieldNames.includes(field.name) || !textError(field));
+      if (valid) {
+        field.setAttribute('data-valid', 'true'); field.setAttribute('aria-invalid', 'false');
+      } else field.removeAttribute('data-valid');
+    }
+  };
+  const watchAutofill = () => {
+    clearInterval(autofillTimer);
+    // Some browsers/password managers change values without firing input/change.
+    // Read values only while the dialog is visible; update only changed fields.
+    autofillTimer = setInterval(() => {
+      if (dialog.open && !busy && document.visibilityState !== 'hidden') syncFilledFields();
+    }, 200);
+    syncFilledFields();
   };
   const lock = value => {
     document.documentElement.classList.toggle('contact-form-open', value);
@@ -33,9 +106,21 @@
   const message = (text, error = false) => {
     status.textContent = text; status.dataset.error = String(error);
   };
+  let storageBlocked = false;
+  const storageMessage = () => {
+    message(translate('Le stockage est temporairement indisponible. Contactez Alina directement :'), true);
+    for (const [label, href] of [
+      ['WhatsApp', 'https://api.whatsapp.com/send/?phone=33781689669&text&type=phone_number&app_absent=0'],
+      ['Instagram', 'https://www.instagram.com/alynaa_beauty/'],
+    ]) {
+      const link = document.createElement('a');
+      link.textContent = label; link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      status.append(' ', link);
+    }
+  };
   const security = globalThis.AlinaTurnstile?.create(form.querySelector('[data-contact-turnstile]'), state => {
     updateSubmit();
-    if (dialog.open && !busy) message(state.message, state.error === true);
+    if (dialog.open && !busy && !storageBlocked) message(state.message, state.error === true);
   });
   const updateSubmit = () => {
     submit.disabled = busy || !enabled || (turnstileRequired && !security?.ready());
@@ -59,12 +144,17 @@
     });
   };
   const reset = () => {
+    clearInterval(autofillTimer);
     security?.close(); turnstileRequired = false; enabled = false;
     form.reset(); telephone?.reset(); selectedFiles = []; renderFiles();
-    for (const field of requiredFields) {
-      field.setCustomValidity(''); field.removeAttribute('aria-invalid');
+    serverErrors.clear();
+    for (const field of validationFields) {
+      field.setCustomValidity(''); paintError(field, ''); field.removeAttribute('aria-invalid');
+      lastValues.set(field, field.value);
     }
-    message(''); requestId = crypto.randomUUID();
+    lastCountry = phoneCountry?.value || '';
+    if (fileInput) { paintError(fileInput, ''); fileInput.removeAttribute('aria-invalid'); }
+    storageBlocked = false; message(''); requestId = crypto.randomUUID();
   };
   const restore = () => {
     const open = dialog.open || successDialog?.open;
@@ -81,10 +171,12 @@
     for (const file of added) {
       if (!unique.some(existing => existing.name === file.name && existing.size === file.size && existing.lastModified === file.lastModified)) unique.push(file);
     }
-    if (unique.length > 3) return message('Vous pouvez joindre 3 images maximum.', true);
-    if (unique.some(file => !/\.(jpe?g|png|webp)$/i.test(file.name) || (file.type && !['image/jpeg','image/png','image/webp'].includes(file.type)))) return message('Formats acceptés : JPG, PNG et WebP.', true);
-    if (unique.some(file => !file.size || file.size > MAX_BYTES)) return message('Chaque image doit peser au maximum 5 Mo et ne doit pas être vide.', true);
-    if (unique.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_BYTES) return message('10 Mo maximum au total.', true);
+    const reject = text => { paintError(fileInput, translate(text)); message(text, true); };
+    if (unique.length > 3) return reject('Vous pouvez joindre 3 images maximum.');
+    if (unique.some(file => !/\.(jpe?g|png|webp)$/i.test(file.name) || (file.type && !['image/jpeg','image/png','image/webp'].includes(file.type)))) return reject('Formats acceptés : JPG, PNG et WebP.');
+    if (unique.some(file => !file.size || file.size > MAX_BYTES)) return reject('Chaque image doit peser au maximum 5 Mo et ne doit pas être vide.');
+    if (unique.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_BYTES) return reject('10 Mo maximum au total.');
+    paintError(fileInput, '');
     selectedFiles = unique; requestId = crypto.randomUUID(); renderFiles(); message('');
   });
   for (const trigger of triggers) trigger.addEventListener('click', async event => {
@@ -93,7 +185,8 @@
     if (dialog.open) return;
     const openedVersion = ++version;
     reset();
-    dialog.showModal(); lock(true);
+    dialog.showModal(); lock(true); watchAutofill();
+    globalThis.AlinaAnalytics?.track('form_open');
     submit.disabled = true;
     if (busy) { message('Envoi de votre demande…'); return; }
     message('Vérification de la disponibilité…');
@@ -136,14 +229,21 @@
     if (!dialog.open) { ++version; reset(); }
     restore();
   });
-  form.addEventListener('input', event => {
+  form.addEventListener('input', () => {
     if (!busy) requestId = crypto.randomUUID();
-    if (requiredFields.includes(event.target)) {
-      validateText(event.target);
-      event.target.setAttribute('aria-invalid', String(!event.target.checkValidity()));
-    }
+    syncFilledFields();
+  });
+  form.addEventListener('focusout', event => {
+    const field = event.target;
+    if (validationFields.includes(field)) validateField(field);
+  });
+  form.addEventListener('change', () => {
+    syncFilledFields();
   });
   document.addEventListener('alina:languagechange', () => {
+    for (const field of validationFields) {
+      if (field.getAttribute('aria-invalid') === 'true') validateField(field);
+    }
     if (dialog.open && turnstileRequired && !busy) security?.open({ required: true, siteKey: turnstileSiteKey });
   });
   form.addEventListener('invalid', event => event.target.setAttribute('aria-invalid', 'true'), true);
@@ -151,9 +251,17 @@
     event.preventDefault();
     if (!enabled || busy) return;
     if (turnstileRequired && !security?.ready()) return message('Veuillez terminer la vérification de sécurité.', true);
-    for (const field of requiredFields) validateText(field);
+    syncFilledFields();
+    for (const field of validationFields) validateText(field);
     telephone?.validate();
-    if (!form.reportValidity()) return;
+    for (const [field, text] of serverErrors) field.setCustomValidity(translate(text));
+    for (const field of validationFields) paintError(field, fieldMessage(field), true);
+    const firstInvalid = validationFields.find(field => !field.validity.valid);
+    if (firstInvalid) {
+      message(translate('Veuillez corriger les champs indiqués.'), true);
+      firstInvalid.focus();
+      return;
+    }
     const sendingVersion = version;
     busy = true; submit.disabled = true; submit.setAttribute('aria-busy', 'true');
     message('Envoi de votre demande…');
@@ -162,7 +270,13 @@
     data.delete('phoneCode'); data.delete('phoneNumber');
     data.set('requestId', requestId);
     selectedFiles.forEach(file => data.append('images', file));
-    if (fileInput) fileInput.disabled = true;
+    // Snapshot the payload before disabling controls: disabled fields are excluded from FormData.
+    const sendingFields = [...form.querySelectorAll('input, textarea, select')]
+      .map(field => ({ field, disabled: Boolean(field.disabled) }));
+    const restoreSendingFields = () => {
+      for (const { field, disabled } of sendingFields) field.disabled = disabled;
+    };
+    for (const { field } of sendingFields) field.disabled = true;
     renderFiles();
     try {
       const response = await fetch('/api/contact', {
@@ -173,20 +287,41 @@
         body: data, signal: AbortSignal.timeout(selectedFiles.length ? 60000 : 20000),
       });
       const result = await response.json();
+      restoreSendingFields();
       if (!response.ok) {
+        if (response.status === 507) {
+          storageBlocked = true;
+          throw Object.assign(new Error('Storage unavailable'), { code: 'E_CONTACT_STORAGE' });
+        }
         if (response.status === 413) throw new Error('Les fichiers sont trop volumineux (10 Mo maximum au total).');
-        if (response.status === 422) throw new Error(result.message && !result.errors ? result.message : 'Vérifiez vos coordonnées, votre message et vos images.');
+        if (response.status === 422) {
+          const invalidNames = new Set(Array.isArray(result.errors) ? result.errors.map(error => error.field === 'phone' ? 'phoneNumber' : error.field) : []);
+          for (const field of validationFields) {
+            if (!invalidNames.has(field.name)) continue;
+            const text = field.name === 'email' ? 'Indiquez une adresse e-mail valide.' :
+              ['phoneCode', 'phoneNumber'].includes(field.name) ? 'Indiquez un numéro de téléphone complet.' : 'Vérifiez ce champ.';
+            serverErrors.set(field, text);
+            field.setCustomValidity(translate(text)); paintError(field, translate(text));
+          }
+          validationFields.find(field => invalidNames.has(field.name))?.focus();
+          throw new Error(result.message && !result.errors ? result.message : 'Vérifiez vos coordonnées, votre message et vos images.');
+        }
         throw new Error(result.message || 'Envoi impossible. Veuillez réessayer.');
       }
       if (version === sendingVersion && dialog.open) dialog.close();
+      globalThis.AlinaAnalytics?.track('form_submit', { id: requestId });
       successDialog.showModal(); lock(true);
     } catch (error) {
-      message(error.name === 'TimeoutError' ? 'La réponse tarde à arriver. Réessayez sans modifier votre message pour éviter un doublon.' : error.message || 'Connexion interrompue. Veuillez réessayer.', true);
+      if (error.code === 'E_CONTACT_STORAGE') storageMessage();
+      else message(error.name === 'TimeoutError' ? 'La réponse tarde à arriver. Réessayez sans modifier votre message pour éviter un doublon.' : error.message || 'Connexion interrompue. Veuillez réessayer.', true);
     } finally {
+      restoreSendingFields();
       if (dialog.open && version === sendingVersion) security?.refresh();
       busy = false;
       updateSubmit(); submit.removeAttribute('aria-busy');
-      if (fileInput) fileInput.disabled = false; renderFiles();
+      renderFiles();
     }
   });
+  // Keep native validation as a fallback if this script fails to initialize.
+  form.noValidate = true;
 })();

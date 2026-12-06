@@ -1,0 +1,13 @@
+import type { HttpContext } from '@adonisjs/core/http'
+import type { NextFn } from '@adonisjs/core/types/http'
+import SessionMiddleware from '@adonisjs/session/session_middleware'
+
+/** Keep public requests from replacing the cookie scoped to /api/admin. */
+export default class AdminSessionMiddleware {
+  async handle(ctx: HttpContext, next: NextFn) {
+    if (!ctx.request.url().startsWith('/api/admin/')) return next()
+
+    const session = await ctx.containerResolver.make(SessionMiddleware)
+    return session.handle(ctx, next)
+  }
+}

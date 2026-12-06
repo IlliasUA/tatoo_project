@@ -34,6 +34,13 @@ test('default is France, its flag and +33; an empty number is not accepted', () 
   assert.equal(f.full.value, '');
   assert(f.country.children.length > 200);
 });
+test('silent international autofill synchronizes country, prefix and canonical number without an input event', () => {
+  const f = fixture();
+  f.number.value = '+447400123456'; f.control.sync();
+  assert.equal(f.code.value, '+44'); assert.equal(f.country.value, 'GB');
+  assert.equal(f.number.value, '7400123456'); assert.equal(f.full.value, '+447400123456');
+  assert.equal(f.number.validity, '');
+});
 test('selecting a flag updates the code and normalizes national trunk prefixes', () => {
   const f = fixture(); f.country.value = 'GB'; f.country.fire('change');
   assert.equal(f.code.value, '+44'); assert.equal(f.icon.textContent, '🇬🇧');

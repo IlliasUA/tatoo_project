@@ -7,6 +7,8 @@ import { contactValidator } from '#validators/contact'
 import ContactNotification, { contactEnabled } from '#services/contact_notification'
 import ContactAttachments from '#services/contact_attachments'
 import { turnstileSettings } from '#services/contact_turnstile'
+import ContactStorage from '#services/contact_storage'
+import { attachmentDirectory } from '#services/contact_attachments'
 
 export default class ContactController {
   config({ response }: HttpContext) {
@@ -88,7 +90,7 @@ export default class ContactController {
               .where('key', dailyKey)
               .update({ attempts: dailyUsed })
         }
-        if (dailyUsed >= 40) {
+        if (dailyUsed >= 50) {
           dailyLimitReached = true
           return false
         }
@@ -107,6 +109,11 @@ export default class ContactController {
           .from('contact_rate_limits')
           .where('key', dailyKey)
           .update({ attempts: dailyUsed + 1 })
+        await ContactStorage.check(
+          trx,
+          attachmentDirectory(),
+          images.reduce((total, image) => total + image.content.length, 0)
+        )
         await trx.table('contact_requests').insert({
           id,
           payload_hash: payloadHash,

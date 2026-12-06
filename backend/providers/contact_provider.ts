@@ -1,4 +1,5 @@
 import type { ApplicationService } from '@adonisjs/core/types'
+import logger from '@adonisjs/core/services/logger'
 export default class ContactProvider {
   private timer?: NodeJS.Timeout
   private busy = false
@@ -12,7 +13,7 @@ export default class ContactProvider {
       try {
         await new ContactNotification().retryPending()
       } catch {
-        /* Retry after an unavailable database without logging personal data. */
+        logger.error({ event: 'contact_notification_worker_failed', code: 'worker_unavailable' })
       } finally {
         this.busy = false
       }

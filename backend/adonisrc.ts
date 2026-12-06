@@ -54,6 +54,10 @@ export default defineConfig({
     () => import('@adonisjs/auth/auth_provider'),
     () => import('#providers/api_provider'),
     () => import('#providers/contact_provider'),
+    () => import('#providers/contact_cleanup_provider'),
+    () => import('#providers/gallery_provider'),
+    () => import('#providers/admin_password_provider'),
+    () => import('#providers/analytics_provider'),
   ],
 
   /*

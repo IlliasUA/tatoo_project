@@ -1,0 +1,20 @@
+/* Native page scrolling, with a visible track and draggable thumb. */
+.phone {
+  scrollbar-width: thin;
+  scrollbar-color: #727272 #252525;
+  scrollbar-gutter: stable;
+}
+.phone::-webkit-scrollbar {
+  display: block;
+  width: 10px;
+}
+.phone::-webkit-scrollbar-track { background: #252525; }
+.phone::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  border: 2px solid #252525;
+  border-radius: 999px;
+  background: #727272;
+}
+.phone::-webkit-scrollbar-thumb:hover { background: #929292; }
+.phone::-webkit-scrollbar-thumb:active { background: #ababab; }
+.phone::-webkit-scrollbar-button { display: none; }
