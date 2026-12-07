@@ -430,3 +430,62 @@ test('annual data cannot return after logout',async()=>{
   f.workspace.setAuthenticated(false);finish(annualReport(year));await flush();
   assert.equal(f.$('statistics-month-grid').children.length,0);assert.equal(f.$('stat-visits').textContent,'—');
 });
+
+test('settings fetches live disk capacity, displays update time and clears values on logout', async () => {
+  const f = fixture();
+  f.setTransport(async url => url === 'system/disk' ? { disk: {
+    totalBytes: 100 * 1024 ** 3, freeBytes: 68.8 * 1024 ** 3,
+    usedPercent: 31.2, checkedAt: '2026-12-07T20:50:00Z',
+  } } : { requests: 0 });
+  f.workspace.setAuthenticated(true); await flush();
+  assert.equal(f.requests.filter(r => r.url === 'system/disk').length, 0);
+  f.tabs[3].click(); await flush();
+  assert.equal(f.$('disk-used').textContent, '31,2 %');
+  assert.equal(f.$('disk-free').textContent, '68,8');
+  assert.equal(f.$('disk-progress').value, 31.2);
+  assert.equal(f.$('disk-updated').dateTime, '2026-12-07T20:50:00Z');
+  f.workspace.setAuthenticated(false);
+  assert.equal(f.$('disk-used').textContent, '—');
+  assert.equal(f.$('disk-progress').value, 0);
+});
+test('a disk request that completes after logout cannot restore the card', async () => {
+  const f = fixture(); let finish;
+  f.setTransport(url => url === 'system/disk' ? new Promise(resolve => { finish = resolve; }) : Promise.resolve({requests:0}));
+  f.workspace.setAuthenticated(true); f.tabs[3].click(); await flush();
+  f.workspace.setAuthenticated(false);
+  finish({disk:{totalBytes:1000,freeBytes:100,usedPercent:90,checkedAt:'2026-12-07T20:50:00Z'}}); await flush();
+  assert.equal(f.$('disk-used').textContent, '—');
+});
+
+const runtimeMetrics = () => ({ ready: true, observedSeconds: 300, updatedAt: '2026-12-07T21:50:00Z',
+  cpu: { averagePercent: 12.5, peakPercent: 45 },
+  traffic: { requests: 600, requestsPerSecond: 2, serverErrors: 3, clientErrors: 6, serverErrorPercent: .5, clientErrorPercent: 1 } });
+test('settings shows mean and peak CPU, actual RPS and error counts with percentages', async () => {
+  const f = fixture();
+  f.setTransport(async url => url === 'system/load' ? { metrics: runtimeMetrics() } : { requests: 0 });
+  f.workspace.setAuthenticated(true); await flush();
+  assert.equal(f.requests.filter(r => r.url === 'system/load').length, 0);
+  f.tabs[3].click(); await flush();
+  assert.equal(f.$('load-cpu-average').textContent, '12,5 %');
+  assert.equal(f.$('load-cpu-peak').textContent, '45 %');
+  assert.equal(f.$('load-rps').textContent, '2');
+  assert.equal(f.$('load-errors-5xx').textContent, '3 (0,5 %)');
+  assert.equal(fs.readFileSync(path.join(__dirname, '../public/admin/index.html'), 'utf8').includes('load-errors-4xx'), false);
+  assert.equal(f.$('load-updated').dateTime, '2026-12-07T21:50:00Z');
+  f.workspace.setAuthenticated(false);
+  assert.equal(f.$('load-cpu-average').textContent, '—');
+});
+test('warmup is visible and stale or late metrics cannot appear as current measurements', async () => {
+  const f = fixture();
+  f.setTransport(async url => url === 'system/load' ? { metrics: { ...runtimeMetrics(), ready: false } } : {requests:0});
+  f.workspace.setAuthenticated(true); f.tabs[3].click(); await flush();
+  assert.equal(f.$('load-status').textContent, 'Collecte initiale des cinq minutes…');
+  f.setTransport(async () => { throw Object.assign(new Error('Mesures du serveur indisponibles. Réessayez.'), {status:503}); });
+  f.$('load-refresh').click(); await flush();
+  assert.equal(f.$('load-cpu-average').textContent, '—');
+  let finish;
+  f.setTransport(() => new Promise(resolve => {finish = resolve;}));
+  f.$('load-refresh').click(); await flush(); f.workspace.setAuthenticated(false);
+  finish({metrics:runtimeMetrics()}); await flush();
+  assert.equal(f.$('load-rps').textContent, '—');
+});

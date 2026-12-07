@@ -7,3 +7,6 @@ node_modules/
 .env.*
 !.env.example
 *.log
+
+# Host runtime measurements; only aggregate snapshots, never source code.
+runtime-metrics/

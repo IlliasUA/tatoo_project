@@ -10,13 +10,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Alina Admin">
   <title>Administration — Alina Storonina</title>
-  <script src="/js/admin-locales.js?v=11" defer></script>
+  <script src="/js/admin-locales.js?v=14" defer></script>
   <script src="/js/admin-i18n.js?v=1" defer></script>
-  <link rel="stylesheet" href="/css/admin-workspace.css?v=38">
-  <script src="/js/admin-workspace.js?v=28" defer></script>
+  <link rel="stylesheet" href="/css/admin-workspace.css?v=42">
+  <script src="/js/admin-workspace.js?v=31" defer></script>
   <script src="/js/contact-turnstile.js?v=2" defer></script>
   <script src="/admin/push.js?v=1" defer></script>
-  <script src="/js/admin.js?v=10" defer></script>
+  <script src="/js/admin.js?v=11" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -43,6 +43,7 @@
         <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required>
         <label for="password">Mot de passe</label>
         <div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required><button id="password-toggle" class="password-toggle" type="button" aria-label="Afficher le mot de passe" aria-controls="password" aria-pressed="false"><svg aria-hidden="true"><use id="password-visibility-icon" href="#eye"/></svg></button></div>
+        <label class="session-choice" for="session-only"><input id="session-only" name="sessionOnly" type="checkbox"><span>Ne pas mémoriser ma connexion sur cet appareil</span></label>
         <button id="login-submit" type="submit" disabled>Se connecter</button>
       </form>
       <form id="forgot-form" method="post" action="/api/admin/forgot-password" hidden>
@@ -121,6 +122,25 @@
       </section>
       <section id="settings" data-panel aria-labelledby="settings-title" hidden>
         <div class="section-heading"><h2 id="settings-title">Paramètres</h2></div>
+        <section class="server-load server-disk" aria-labelledby="load-title">
+          <div class="disk-heading"><h2 id="load-title">Charge du serveur</h2><button id="load-refresh" type="button" class="text-button">Actualiser</button></div>
+          <dl class="load-grid">
+            <div><dt>CPU moyen</dt><dd id="load-cpu-average" data-no-i18n>—</dd></div>
+            <div><dt>Pic CPU</dt><dd id="load-cpu-peak" data-no-i18n>—</dd></div>
+            <div><dt>Requêtes par seconde</dt><dd id="load-rps" data-no-i18n>—</dd></div>
+            <div><dt>Requêtes traitées</dt><dd id="load-requests" data-no-i18n>—</dd></div>
+            <div><dt>Erreurs serveur (5xx)</dt><dd id="load-errors-5xx" data-no-i18n>—</dd></div>
+          </dl>
+          <p class="muted disk-updated"><span>Dernière mise à jour</span> <time id="load-updated" data-no-i18n>—</time></p>
+          <p id="load-status" role="status" aria-live="polite"></p>
+        </section>
+        <section class="server-disk" aria-labelledby="disk-title">
+          <div class="disk-heading"><h2 id="disk-title">Disque du serveur</h2><button id="disk-refresh" type="button" class="text-button">Actualiser</button></div>
+          <p class="disk-values"><span>Utilisé</span> <strong id="disk-used" data-no-i18n>—</strong><span>Libre</span> <strong><span id="disk-free" data-no-i18n>—</span> <span>Gio</span></strong></p>
+          <progress id="disk-progress" max="100" value="0" aria-label="Utilisation du disque"></progress>
+          <p class="muted disk-updated"><span>Dernière mise à jour</span> <time id="disk-updated" data-no-i18n>—</time></p>
+          <p id="disk-status" role="status" aria-live="polite"></p>
+        </section>
         <section id="push-settings" class="push-settings" aria-labelledby="push-title" hidden>
           <div><h2 id="push-title">Notifications sur cet appareil</h2><p id="push-status" role="status" aria-live="polite"></p></div>
           <div class="push-actions"><button id="push-enable" type="button" class="primary" disabled>Activer les notifications</button><button id="push-test" type="button" class="text-button" hidden>Tester</button><button id="push-disable" type="button" class="text-button" hidden>Désactiver</button></div>

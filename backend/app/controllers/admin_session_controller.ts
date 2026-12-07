@@ -114,7 +114,9 @@ export default class AdminSessionController {
   async login(ctx: HttpContext) {
     const email = ctx.request.input('email')
     const password = ctx.request.input('password')
+    const sessionOnly = ctx.request.input('sessionOnly', false)
     if (
+      typeof sessionOnly !== 'boolean' ||
       typeof email !== 'string' ||
       typeof password !== 'string' ||
       email.length > 254 ||
@@ -160,6 +162,8 @@ export default class AdminSessionController {
     ctx.session.regenerate()
     await ctx.auth.use('web').login(user)
     ctx.session.put('admin_login_at', Date.now())
+    ctx.session.put('admin_last_seen_at', Date.now())
+    ctx.session.put('admin_persistent', !sessionOnly)
     ctx.session.put('admin_auth_version', Number(role.admin_auth_version))
     excludeAdminAnalytics(ctx)
     return { user: identity(user), csrfToken: csrfToken(ctx) }

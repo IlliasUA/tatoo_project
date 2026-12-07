@@ -13,6 +13,81 @@
     let upload = null;
     const messageLabels = new Map();
     let unreadTimer, unreadLoad = 0;
+    let diskTimer, diskLoad = 0, diskData = null;
+    let loadTimer, loadVersion = 0, loadData = null;
+    const loadValueIds = ['load-cpu-average', 'load-cpu-peak', 'load-rps', 'load-requests', 'load-errors-5xx'];
+    function renderLoad() {
+      if (!loadData) return;
+      const locale = globalThis.AlinaAdminI18n?.language || 'fr';
+      const number = (value, digits = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
+      $('load-cpu-average').textContent = loadData.cpu ? `${number(loadData.cpu.averagePercent)} %` : '—';
+      $('load-cpu-peak').textContent = loadData.cpu ? `${number(loadData.cpu.peakPercent)} %` : '—';
+      const traffic = loadData.traffic;
+      $('load-rps').textContent = traffic ? number(traffic.requestsPerSecond, 3) : '—';
+      $('load-requests').textContent = traffic ? number(traffic.requests, 0) : '—';
+      for (const [id, count, percent] of [['load-errors-5xx', 'serverErrors', 'serverErrorPercent']]) {
+        $(id).textContent = traffic ? `${number(traffic[count], 0)} (${number(traffic[percent], 2)} %)` : '—';
+        $(id).dataset.error = String(Boolean(traffic?.[count]));
+      }
+      $('load-updated').dateTime = loadData.updatedAt;
+      $('load-updated').textContent = `${date(loadData.updatedAt)} · ${time(loadData.updatedAt)}`;
+      $('load-status').textContent = !loadData.cpu || !traffic ? 'Mesure incomplète. Vérifiez le collecteur.' : loadData.ready ? '' : 'Collecte initiale des cinq minutes…';
+    }
+    async function refreshLoad() {
+      clearTimeout(loadTimer);
+      if (!active || selectedTab !== 'settings') return;
+      const version = epoch, load = ++loadVersion;
+      $('load-refresh').disabled = true;
+      $('load-status').textContent = 'Chargement…'; $('load-status').removeAttribute('data-error');
+      try {
+        const result = await request('system/load');
+        if (!active || version !== epoch || load !== loadVersion) return;
+        loadData = result.metrics; renderLoad();
+      } catch (error) {
+        if (active && version === epoch && load === loadVersion) {
+          loadData = null; for (const id of loadValueIds) $(id).textContent = '—';
+          fail(error, 'load-status');
+        }
+      } finally {
+        if (active && version === epoch && load === loadVersion) {
+          $('load-refresh').disabled = false;
+          if (selectedTab === 'settings') loadTimer = setTimeout(refreshLoad, 60000);
+        }
+      }
+    }
+    $('load-refresh').addEventListener('click', refreshLoad);
+
+    function renderDisk() {
+      if (!diskData) return;
+      const locale = globalThis.AlinaAdminI18n?.language || 'fr';
+      const number = value => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
+      $('disk-used').textContent = `${number(diskData.usedPercent)} %`;
+      $('disk-free').textContent = number(diskData.freeBytes / 1024 ** 3);
+      $('disk-progress').value = diskData.usedPercent;
+      $('disk-progress').dataset.level = diskData.usedPercent >= 90 ? 'critical' : diskData.usedPercent >= 80 ? 'warning' : 'ok';
+      $('disk-updated').dateTime = diskData.checkedAt;
+      $('disk-updated').textContent = `${date(diskData.checkedAt)} · ${time(diskData.checkedAt)}`;
+    }
+    async function refreshDisk() {
+      clearTimeout(diskTimer);
+      if (!active || selectedTab !== 'settings') return;
+      const version = epoch, load = ++diskLoad;
+      $('disk-refresh').disabled = true;
+      $('disk-status').textContent = 'Chargement…';
+      try {
+        const result = await request('system/disk');
+        if (!active || version !== epoch || load !== diskLoad) return;
+        diskData = result.disk; renderDisk(); $('disk-status').textContent = '';
+      } catch (error) {
+        if (active && version === epoch && load === diskLoad) fail(error, 'disk-status');
+      } finally {
+        if (active && version === epoch && load === diskLoad) {
+          $('disk-refresh').disabled = false;
+          if (selectedTab === 'settings') diskTimer = setTimeout(refreshDisk, 60000);
+        }
+      }
+    }
+    $('disk-refresh').addEventListener('click', refreshDisk);
     function unreadBadge(count) {
       if (!Number.isSafeInteger(count) || count < 0) return;
       $('nav-unread').textContent = String(count);
@@ -40,6 +115,12 @@
       toast(text, 'deleted');
     }
     function clear() {
+      clearTimeout(loadTimer); loadVersion++; loadData = null;
+      for (const id of [...loadValueIds, 'load-updated']) $(id).textContent = '—';
+      $('load-updated').removeAttribute('datetime'); $('load-status').textContent = '';
+      clearTimeout(diskTimer); diskLoad++; diskData = null;
+      for (const id of ['disk-used', 'disk-free', 'disk-updated']) $(id).textContent = '—';
+      $('disk-progress').value = 0; $('disk-progress').removeAttribute('data-level'); $('disk-updated').removeAttribute('datetime'); $('disk-status').textContent = '';
       clearTimeout(unreadTimer); unreadLoad++; $('nav-unread').hidden = true; $('nav-unread').textContent = '';
       epoch++; active = false; photos = []; currentMessage = null; photoId = null; upload = null; messageLabels.clear();
       for (const id of ['message-list', 'message-contacts', 'message-attachments', 'gallery-grid']) $(id).replaceChildren();
@@ -70,7 +151,7 @@
     for (const mode of modes) $(`chart-mode-${mode}`).addEventListener('click', () => {
       chartMode = mode; if (statisticsModel === 'annual') renderAnnual(); else renderChart();
     });
-    document.addEventListener('alina:adminlanguagechange', () => { if (active) { if (statisticsModel === 'annual') renderAnnual(); else renderChart(); } });
+    document.addEventListener('alina:adminlanguagechange', () => { if (active) { renderDisk(); renderLoad(); if (statisticsModel === 'annual') renderAnnual(); else renderChart(); } });
     const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
     const percentage = change => change === null || change === undefined ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`;
     function yearOptions(years) {
@@ -301,7 +382,8 @@
       } catch (error) { if (active && version === epoch && load === statsLoad) fail(error); }
     }
     function tab(name) {
-      if (!active) return; selectedTab = name;
+      if (!active) return; selectedTab = name; clearTimeout(diskTimer); clearTimeout(loadTimer);
+      if (name === 'settings') { refreshDisk(); refreshLoad(); }
       document.querySelectorAll('[data-tab]').forEach(button => { if (button.dataset.tab === name) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
       document.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.id !== name; });
       if (name === 'statistics') stats();

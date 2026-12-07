@@ -223,14 +223,98 @@ test.group('Admin session', (group) => {
 
   test('an active session still expires eight hours after login', async ({ assert }) => {
     await call('session')
-    await call('login', { email: 'admin@example.com', password })
+    await call('login', { email: 'admin@example.com', password, sessionOnly: true })
     const now = Date.now
     try {
-      Date.now = () => now() + 8 * 3600000 + 1
+      const started = now()
+      for (let hour = 1; hour <= 7; hour++) {
+        Date.now = () => started + hour * 3600000
+        assert.equal(await status('dashboard'), 200)
+      }
+      Date.now = () => started + 8 * 3600000 + 1
       assert.equal(await status('dashboard'), 401)
     } finally {
       Date.now = now
     }
+  })
+
+  test('saved login persists the next day, renews activity and expires after thirty idle days', async ({
+    assert,
+  }) => {
+    await call('session')
+    const login = await call('login', { email: 'admin@example.com', password })
+    const persistentCookie = login.response.headers
+      .getSetCookie()
+      .find((value) => value.startsWith('adonis-session='))!
+    assert.match(persistentCookie, /Max-Age=2592000/i)
+    const originalNow = Date.now
+    const started = originalNow()
+    try {
+      Date.now = () => started + 86400000
+      assert.equal(await status('dashboard'), 200)
+      Date.now = () => started + 30 * 86400000
+      assert.equal(await status('dashboard'), 200)
+      Date.now = () => started + 61 * 86400000
+      assert.equal(await status('dashboard'), 401)
+    } finally {
+      Date.now = originalNow
+    }
+  })
+
+  test('session-only login uses a browser-session cookie and expires after two idle hours', async ({
+    assert,
+  }) => {
+    await call('session')
+    const login = await call('login', { email: 'admin@example.com', password, sessionOnly: true })
+    const sessionCookie = login.response.headers
+      .getSetCookie()
+      .find((value) => value.startsWith('adonis-session='))!
+    assert.notMatch(sessionCookie, /Max-Age=|Expires=/i)
+    const now = Date.now
+    try {
+      Date.now = () => now() + 2 * 3600000 + 1
+      assert.equal(await status('dashboard'), 401)
+    } finally {
+      Date.now = now
+    }
+    cookie = ''
+    await call('session')
+    const persistent = await call('login', { email: 'admin@example.com', password })
+    assert.match(
+      persistent.response.headers
+        .getSetCookie()
+        .find((value) => value.startsWith('adonis-session='))!,
+      /Max-Age=2592000/i
+    )
+  })
+
+  test('login rejects an ambiguous persistence choice', async ({ assert }) => {
+    await call('session')
+    assert.equal(
+      await status('login', { email: 'admin@example.com', password, sessionOnly: 'true' }),
+      400
+    )
+  })
+
+  test('disk status is admin-only and contains real capacity and a timestamp', async ({
+    assert,
+  }) => {
+    assert.equal(await status('system/disk'), 401)
+    await call('session')
+    await call('login', { email: 'admin@example.com', password })
+    const response = await fetch(`${origin}/api/admin/system/disk`, { headers: { Cookie: cookie } })
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    const { disk } = (await response.json()) as {
+      disk: { totalBytes: number; freeBytes: number; usedPercent: number; checkedAt: string }
+    }
+    assert.isAbove(disk.totalBytes, 0)
+    assert.isAtLeast(disk.freeBytes, 0)
+    assert.isAtMost(disk.freeBytes, disk.totalBytes)
+    assert.approximately(disk.usedPercent, (1 - disk.freeBytes / disk.totalBytes) * 100, 0.1)
+    assert.isTrue(Number.isFinite(Date.parse(disk.checkedAt)))
+    assert.equal(await status('logout', {}), 200)
+    assert.equal(await status('system/disk'), 401)
   })
 
   test('session bootstrap is rate limited before another session is persisted', async ({

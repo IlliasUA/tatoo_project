@@ -8,6 +8,15 @@ export default class AdminSessionMiddleware {
     if (!ctx.request.url().startsWith('/api/admin/')) return next()
 
     const session = await ctx.containerResolver.make(SessionMiddleware)
-    return session.handle(ctx, next)
+    return session.handle(ctx, async () => {
+      // Session config comes from a shared provider: never mutate its cookie object.
+      ctx.session.config = { ...ctx.session.config, cookie: { ...ctx.session.config.cookie } }
+      const result = await next()
+      if (ctx.session.get('admin_persistent') !== true) {
+        ctx.session.config.cookie.maxAge = undefined
+        ctx.session.config.cookie.expires = undefined
+      }
+      return result
+    })
   }
 }

@@ -46,8 +46,20 @@ export async function takeAttempt(scope: string, value: string, maximum: number)
 }
 
 export async function administrator(ctx: HttpContext) {
+  const now = Date.now()
   const loggedAt = ctx.session.get('admin_login_at')
-  if (typeof loggedAt !== 'number' || Date.now() - loggedAt > 8 * 3600000) {
+  const lastSeen = ctx.session.get('admin_last_seen_at', loggedAt)
+  const persistent = ctx.session.get('admin_persistent') === true
+  if (
+    typeof loggedAt !== 'number' ||
+    typeof lastSeen !== 'number' ||
+    !Number.isFinite(loggedAt) ||
+    !Number.isFinite(lastSeen) ||
+    loggedAt > now ||
+    lastSeen > now ||
+    now - lastSeen > (persistent ? 30 * 86400000 : 2 * 3600000) ||
+    (!persistent && now - loggedAt > 8 * 3600000)
+  ) {
     ctx.session.clear()
     return null
   }
@@ -59,5 +71,6 @@ export async function administrator(ctx: HttpContext) {
     Number(role.admin_auth_version) !== Number(ctx.session.get('admin_auth_version') || 0)
   )
     return null
+  ctx.session.put('admin_last_seen_at', now)
   return guard.user
 }

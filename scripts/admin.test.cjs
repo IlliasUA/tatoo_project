@@ -180,3 +180,13 @@ test('logout keeps login disabled if the new guest session cannot be obtained', 
   assert.equal(f.element('retry').hidden, false);
   const count = f.requests.length; await f.form.fire('submit'); assert.equal(f.requests.length, count);
 });
+
+test('login is persistent by default and the session-only checkbox opts out', async () => {
+  const normal = fixture(); await flush();
+  await normal.form.fire('submit');
+  assert.equal(JSON.parse(normal.requests.find(r => r.url.endsWith('/login')).body).sessionOnly, false);
+  const temporary = fixture(); await flush();
+  temporary.element('session-only').checked = true;
+  await temporary.form.fire('submit');
+  assert.equal(JSON.parse(temporary.requests.find(r => r.url.endsWith('/login')).body).sessionOnly, true);
+});

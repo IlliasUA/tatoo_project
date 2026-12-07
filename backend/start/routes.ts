@@ -8,6 +8,10 @@ router.post('/api/analytics/events', [AnalyticsController, 'store'])
 router.get('/api/contact/config', [ContactController, 'config'])
 router.post('/api/contact', [ContactController, 'store'])
 
+const AdminSystemController = () => import('#controllers/admin_system_controller')
+router.get('/api/admin/system/load', [AdminSystemController, 'load'])
+router.get('/api/admin/system/disk', [AdminSystemController, 'disk'])
+
 const AdminSessionController = () => import('#controllers/admin_session_controller')
 router.get('/api/admin/session', [AdminSessionController, 'show'])
 router.post('/api/admin/login', [AdminSessionController, 'login'])

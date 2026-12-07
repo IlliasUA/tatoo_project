@@ -1,0 +1,37 @@
+{
+  "main_module": "worker.mjs",
+  "compatibility_date": "2026-12-07",
+  "bindings": [
+    {
+      "type": "durable_object_namespace",
+      "name": "MONITOR",
+      "class_name": "SiteMonitor"
+    },
+    {
+      "type": "plain_text",
+      "name": "SITE_ORIGIN",
+      "text": "https://preprod.alina-storonina.fr"
+    }
+  ],
+  "keep_bindings": [
+    "secret_text"
+  ],
+  "migrations": {
+    "new_tag": "v1",
+    "new_sqlite_classes": [
+      "SiteMonitor"
+    ]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0
+    },
+    "redact_query_string": true
+  }
+}

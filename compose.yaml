@@ -19,6 +19,7 @@ services:
     env_file: ./backend/.env
     volumes:
       - alina_contact_images:/app/storage
+      - ./runtime-metrics:/app/runtime-metrics:ro
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0

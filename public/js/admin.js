@@ -84,10 +84,11 @@
     event.preventDefault(); if (busy || !csrf || !captchaReady() || !form.reportValidity()) return;
     busy = true; submit.disabled = true; form.setAttribute('aria-busy', 'true');
     const email = form.elements.email.value; const password = form.elements.password.value;
+    const sessionOnly = Boolean(document.getElementById('session-only')?.checked);
     for (const field of form.elements) field.disabled = true;
     message('Connexion en cours…');
     try {
-      const session = await request('login', { email, password, turnstileToken: captcha?.token() }); csrf = session.csrfToken;
+      const session = await request('login', { email, password, sessionOnly, turnstileToken: captcha?.token() }); csrf = session.csrfToken;
       form.reset(); setPasswordVisible(false); showUser(session.user, true); message('');
     } catch (error) {
       if (error.status === 403) { await initialize(); }

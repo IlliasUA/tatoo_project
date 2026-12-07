@@ -1,0 +1,23 @@
+[Unit]
+Description=Alina anonymous runtime metrics (10 second sampling)
+After=nginx.service
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+ExecStart=/usr/bin/python3 /usr/local/lib/alina-runtime-metrics/collector.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/alina-preprod/runtime-metrics
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=96M
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target
