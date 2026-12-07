@@ -1,3 +1,5 @@
+> Исторический отчёт на дату исходной проверки. Не описывает текущее состояние сайта; актуальная документация — [README](README.md).
+
 # File cleanup completed
 
 Archive: `backups/cleanup-20261128-214152/unused-files.tar.gz`.

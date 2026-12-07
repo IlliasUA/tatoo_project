@@ -1,4 +1,4 @@
-> Historical snapshot BEFORE cleanup. See CLEANUP_REPORT.md for the current result.
+> Исторический отчёт на дату исходной проверки. Не описывает текущее состояние сайта; актуальная документация — [README](README.md).
 
 # Project file audit
 
