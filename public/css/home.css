@@ -599,7 +599,7 @@
     letter-spacing: .13em;
     cursor: default;
   }
-  .cta-whatsapp-icon {
+  .cta-mail-icon {
     width: 31px;
     height: 31px;
     flex: 0 0 31px;
@@ -610,6 +610,12 @@
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .drawer-reserve .cta-mail-icon {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+    color: #111;
   }
   .cta-icon {
     font-style: normal;
