@@ -10,6 +10,21 @@ spec.loader.exec_module(collector)
 
 
 class MetricsTests(unittest.TestCase):
+    def test_memory_uses_available_and_rejects_missing_or_invalid_values(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'meminfo'
+            path.write_text('MemTotal: 4194304 kB\nMemFree: 102400 kB\nMemAvailable: 3145728 kB\n')
+            value = collector.memory_sample(path)
+            self.assertEqual(value['totalBytes'], 4 * 1024 ** 3)
+            self.assertEqual(value['availableBytes'], 3 * 1024 ** 3)
+            self.assertEqual(value['usedBytes'], 1024 ** 3)
+            self.assertEqual(value['usedPercent'], 25)
+            for text in ['MemTotal: 4 kB\n', 'MemTotal: 4 kB\nMemAvailable: 5 kB\n',
+                         'MemTotal: 0 kB\nMemAvailable: 0 kB\n', 'MemTotal: abc kB\nMemAvailable: 1 kB\n']:
+                path.write_text(text)
+                self.assertIsNone(collector.memory_sample(path))
+            self.assertIsNone(collector.memory_sample(Path(directory) / 'absent'))
+
     def test_cpu_uses_all_cores_and_rejects_counter_reset(self):
         self.assertAlmostEqual(collector.cpu_percent((1000, 600), (1400, 900)), 25)
         self.assertIsNone(collector.cpu_percent((1000, 600), (900, 500)))

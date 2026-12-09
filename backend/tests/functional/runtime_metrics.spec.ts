@@ -17,6 +17,12 @@ const fixture = () => ({
   observedSeconds: 300,
   ready: true,
   updatedAt: new Date().toISOString(),
+  memory: {
+    totalBytes: 4 * 1024 ** 3,
+    availableBytes: 3 * 1024 ** 3,
+    usedBytes: 1024 ** 3,
+    usedPercent: 25,
+  },
   cpu: { averagePercent: 12.5, peakPercent: 35.2 },
   traffic: {
     requests: 600,
@@ -89,6 +95,8 @@ test.group('Runtime metrics', (group) => {
     assert.equal(metrics.cpu.peakPercent, 35.2)
     assert.equal(metrics.traffic.requestsPerSecond, 2)
     assert.equal(metrics.traffic.serverErrors, 3)
+    assert.equal(metrics.memory.usedPercent, 25)
+    assert.equal(metrics.memory.availableBytes, 3 * 1024 ** 3)
     await db.from('users').where('email', 'metrics@example.com').update({ is_admin: false })
     assert.equal((await read()).status, 401)
   })
@@ -104,6 +112,9 @@ test.group('Runtime metrics', (group) => {
       { ...valid, cpu: { averagePercent: 101, peakPercent: 200 } },
       { ...valid, traffic: { ...valid.traffic, serverErrors: 1000 } },
       { ...valid, observedSeconds: -1 },
+      { ...valid, memory: { ...valid.memory, availableBytes: -1 } },
+      { ...valid, memory: { ...valid.memory, usedBytes: 0 } },
+      { ...valid, memory: { ...valid.memory, usedPercent: 100 } },
       { ...valid, private: 'secret-marker'.repeat(1000) },
       null,
     ]) {
@@ -114,6 +125,22 @@ test.group('Runtime metrics', (group) => {
         message: 'Mesures du serveur indisponibles. Réessayez.',
       })
     }
+  })
+
+  test('older collector snapshots expose missing RAM explicitly without hiding CPU', async ({
+    assert,
+  }) => {
+    await login()
+    const legacy: Record<string, unknown> = fixture()
+    delete legacy.memory
+    await writeFile(runtimeMetricsFile(), JSON.stringify(legacy))
+    const response = await read()
+    assert.equal(response.status, 200)
+    const body = (await response.json()) as {
+      metrics: { memory: unknown; cpu: { averagePercent: number } }
+    }
+    assert.isNull(body.metrics.memory)
+    assert.equal(body.metrics.cpu.averagePercent, 12.5)
   })
 
   test('warmup and missing traffic stay explicit; missing files and symlinks are refused', async ({

@@ -50,6 +50,21 @@ export async function readRuntimeMetrics() {
         !bounded(traffic.clientErrorPercent, 100))
     )
       throw new Error('metrics')
+    // Missing RAM in an older collector snapshot must not hide CPU/error metrics.
+    const memory = raw.memory ?? null
+    if (
+      memory !== null &&
+      (!memory ||
+        !['totalBytes', 'availableBytes', 'usedBytes'].every(
+          (key) => Number.isSafeInteger(memory[key]) && memory[key] >= 0
+        ) ||
+        memory.totalBytes <= 0 ||
+        memory.availableBytes > memory.totalBytes ||
+        memory.usedBytes !== memory.totalBytes - memory.availableBytes ||
+        !bounded(memory.usedPercent, 100) ||
+        Math.abs(memory.usedPercent - (100 * memory.usedBytes) / memory.totalBytes) > 0.02)
+    )
+      throw new Error('metrics')
     // Return only aggregate allowlisted fields, never arbitrary host JSON.
     return {
       sampleSeconds: 10,
@@ -57,6 +72,15 @@ export async function readRuntimeMetrics() {
       observedSeconds: raw.observedSeconds,
       ready: raw.ready,
       updatedAt: new Date(at).toISOString(),
+      memory:
+        memory === null
+          ? null
+          : {
+              totalBytes: memory.totalBytes,
+              availableBytes: memory.availableBytes,
+              usedBytes: memory.usedBytes,
+              usedPercent: memory.usedPercent,
+            },
       cpu:
         cpu === null ? null : { averagePercent: cpu.averagePercent, peakPercent: cpu.peakPercent },
       traffic:

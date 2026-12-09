@@ -63,6 +63,8 @@
 посетителей. Для оценки production нужен отдельный замер после публикации.
 Сжатие и кеширование nginx описаны в [развёртывании](deployment.md).
 
+Повторный лабораторный замер LCP, CLS и INP от 9 декабря: [методика и результаты](performance-audit-2026-12-09.md).
+
 ## SEO и превью ссылок
 
 Canonical, sitemap и Open Graph подготовлены для `https://alina-storonina.fr`.

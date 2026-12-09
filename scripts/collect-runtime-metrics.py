@@ -31,6 +31,27 @@ def cpu_percent(previous, current):
     return 100 * (1 - idle / total)
 
 
+def memory_sample(path=Path('/proc/meminfo')):
+    """Use MemAvailable (including reclaimable cache), not just MemFree."""
+    try:
+        fields = {}
+        for line in path.read_text().splitlines():
+            name, _, value = line.partition(':')
+            if name in ('MemTotal', 'MemAvailable'):
+                parts = value.split()
+                if len(parts) != 2 or parts[1] != 'kB':
+                    return None
+                fields[name] = int(parts[0]) * 1024
+        total, available = fields['MemTotal'], fields['MemAvailable']
+        if total <= 0 or not 0 <= available <= total:
+            return None
+        used = total - available
+        return {'totalBytes': total, 'availableBytes': available, 'usedBytes': used,
+                'usedPercent': round(100 * used / total, 2)}
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 class LogTail:
     """Follow rename/reopen and truncation without rereading historical lines."""
     def __init__(self, path):
@@ -187,7 +208,9 @@ def main():
                 window.add_cpu(previous_time, now, cpu_percent(previous_cpu, current_cpu))
             entries = tail.read(now)
             window.add_requests(entries)
-            atomic_snapshot(OUTPUT, window.snapshot(now, tail.started, not tail.incomplete))
+            snapshot = window.snapshot(now, tail.started, not tail.incomplete)
+            snapshot['memory'] = memory_sample()
+            atomic_snapshot(OUTPUT, snapshot)
             previous_cpu, previous_time, previous_mono = current_cpu, now, mono
             stopped.wait(max(0, INTERVAL - (time.monotonic() - mono)))
     finally:

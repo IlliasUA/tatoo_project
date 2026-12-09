@@ -1,0 +1,1417 @@
+{
+  "measuredAt": "2026-12-09T19:57:32.305Z",
+  "url": "http://127.0.0.1:8899/",
+  "method": "Chrome lab; web-vitals; scripted trusted interactions; not field p75",
+  "reports": [
+    {
+      "device": "mobile",
+      "run": 1,
+      "width": 390,
+      "height": 844,
+      "cpuSlowdown": 4,
+      "network": {
+        "latencyMs": 80,
+        "downloadBytesPerSec": 200000
+      },
+      "coldCache": true,
+      "loaded": true,
+      "beforeInteractions": {
+        "LCP": {
+          "value": 2104,
+          "rating": "good"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        }
+      },
+      "vitals": {
+        "LCP": {
+          "value": 2104,
+          "rating": "good"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        },
+        "INP": {
+          "value": 64,
+          "rating": "good"
+        }
+      },
+      "lcpElement": "http://127.0.0.1:8899/images/hero-photo-artist.webp",
+      "longTasks": [],
+      "events": [
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 389,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "interactionId": 389,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "interactionId": 389,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 24,
+          "interactionId": 396,
+          "target": "I"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 396,
+          "target": "I"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 396,
+          "target": "I"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 24,
+          "interactionId": 403,
+          "target": "close"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 403,
+          "target": "close"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 403,
+          "target": "close"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 32,
+          "interactionId": 410,
+          "target": "languageTrigger"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 410,
+          "target": "languageTrigger"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 410,
+          "target": "languageTrigger"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 56,
+          "interactionId": 417,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 56,
+          "interactionId": 417,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 56,
+          "interactionId": 417,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 32,
+          "interactionId": 424,
+          "target": "currentLanguage"
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "interactionId": 424,
+          "target": "currentLanguage"
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "interactionId": 424,
+          "target": "currentLanguage"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 64,
+          "interactionId": 431,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 56,
+          "interactionId": 431,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 56,
+          "interactionId": 431,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 438,
+          "target": "IMG"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 438,
+          "target": "IMG"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 438,
+          "target": "IMG"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 445,
+          "target": "BUTTON"
+        },
+        {
+          "name": "keyup",
+          "duration": 16,
+          "interactionId": 445,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 40,
+          "interactionId": 452,
+          "target": "path"
+        },
+        {
+          "name": "pointerup",
+          "duration": 40,
+          "interactionId": 452,
+          "target": "path"
+        },
+        {
+          "name": "click",
+          "duration": 40,
+          "interactionId": 452,
+          "target": "path"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 473,
+          "target": "INPUT"
+        },
+        {
+          "name": "keyup",
+          "duration": 16,
+          "interactionId": 473,
+          "target": "A"
+        }
+      ],
+      "visibility": "hidden",
+      "interactionCount": 13,
+      "title": "Tatoueuse à Montpellier — Alina Storonina",
+      "overflow": false,
+      "actions": [
+        {
+          "label": "decline analytics",
+          "clicked": true
+        },
+        {
+          "label": "open menu",
+          "clicked": true
+        },
+        {
+          "label": "close menu",
+          "clicked": true
+        },
+        {
+          "label": "open language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to English",
+          "clicked": true
+        },
+        {
+          "label": "reopen language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to French",
+          "clicked": true
+        },
+        {
+          "label": "open gallery",
+          "clicked": true
+        },
+        {
+          "label": "open contact form",
+          "clicked": true
+        },
+        {
+          "label": "focus name field",
+          "clicked": true
+        }
+      ],
+      "viewerOpen": true,
+      "formOpen": true,
+      "errors": [],
+      "httpErrors": [
+        {
+          "url": "http://127.0.0.1:8899/favicon.ico",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "run": 2,
+      "width": 390,
+      "height": 844,
+      "cpuSlowdown": 4,
+      "network": {
+        "latencyMs": 80,
+        "downloadBytesPerSec": 200000
+      },
+      "coldCache": true,
+      "loaded": true,
+      "beforeInteractions": {
+        "LCP": {
+          "value": 2260,
+          "rating": "good"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        }
+      },
+      "vitals": {
+        "LCP": {
+          "value": 2260,
+          "rating": "good"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        },
+        "INP": {
+          "value": 56,
+          "rating": "good"
+        }
+      },
+      "lcpElement": "http://127.0.0.1:8899/images/hero-photo-artist.webp",
+      "longTasks": [],
+      "events": [
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 2648,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 2655,
+          "target": "I"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 2655,
+          "target": "I"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 2662,
+          "target": "close"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 2662,
+          "target": "close"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 56,
+          "interactionId": 2676,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 56,
+          "interactionId": 2676,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 56,
+          "interactionId": 2676,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 40,
+          "interactionId": 2690,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 40,
+          "interactionId": 2690,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 40,
+          "interactionId": 2690,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 2697,
+          "target": "IMG"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 2697,
+          "target": "IMG"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 2697,
+          "target": "IMG"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 2704,
+          "target": "BUTTON"
+        },
+        {
+          "name": "keyup",
+          "duration": 24,
+          "interactionId": 2704,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 40,
+          "interactionId": 2711,
+          "target": "path"
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "interactionId": 2711,
+          "target": "path"
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "interactionId": 2711,
+          "target": "path"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 2725,
+          "target": "INPUT"
+        },
+        {
+          "name": "keypress",
+          "duration": 16,
+          "interactionId": 2725,
+          "target": "INPUT"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 2732,
+          "target": "INPUT"
+        },
+        {
+          "name": "keyup",
+          "duration": 16,
+          "interactionId": 2732,
+          "target": "A"
+        }
+      ],
+      "visibility": "hidden",
+      "interactionCount": 13,
+      "title": "Tatoueuse à Montpellier — Alina Storonina",
+      "overflow": false,
+      "actions": [
+        {
+          "label": "decline analytics",
+          "clicked": true
+        },
+        {
+          "label": "open menu",
+          "clicked": true
+        },
+        {
+          "label": "close menu",
+          "clicked": true
+        },
+        {
+          "label": "open language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to English",
+          "clicked": true
+        },
+        {
+          "label": "reopen language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to French",
+          "clicked": true
+        },
+        {
+          "label": "open gallery",
+          "clicked": true
+        },
+        {
+          "label": "open contact form",
+          "clicked": true
+        },
+        {
+          "label": "focus name field",
+          "clicked": true
+        }
+      ],
+      "viewerOpen": true,
+      "formOpen": true,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "device": "mobile",
+      "run": 3,
+      "width": 390,
+      "height": 844,
+      "cpuSlowdown": 4,
+      "network": {
+        "latencyMs": 80,
+        "downloadBytesPerSec": 200000
+      },
+      "coldCache": true,
+      "loaded": true,
+      "beforeInteractions": {
+        "LCP": {
+          "value": 2416,
+          "rating": "good"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        }
+      },
+      "vitals": {
+        "LCP": {
+          "value": 2416,
+          "rating": "good"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        },
+        "INP": {
+          "value": 56,
+          "rating": "good"
+        }
+      },
+      "lcpElement": "http://127.0.0.1:8899/images/hero-photo-artist.webp",
+      "longTasks": [],
+      "events": [
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 9327,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 9334,
+          "target": "I"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 9334,
+          "target": "I"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 24,
+          "interactionId": 9341,
+          "target": "close"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 9341,
+          "target": "close"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 9341,
+          "target": "close"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 56,
+          "interactionId": 9355,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 56,
+          "interactionId": 9355,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 56,
+          "interactionId": 9355,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 48,
+          "interactionId": 9369,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 48,
+          "interactionId": 9369,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 48,
+          "interactionId": 9369,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 9376,
+          "target": "IMG"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 9376,
+          "target": "IMG"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 9376,
+          "target": "IMG"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 9383,
+          "target": "BUTTON"
+        },
+        {
+          "name": "keyup",
+          "duration": 24,
+          "interactionId": 9383,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 40,
+          "interactionId": 9390,
+          "target": "path"
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "interactionId": 9390,
+          "target": "path"
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "interactionId": 9390,
+          "target": "path"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 9397,
+          "target": "INPUT"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 9397,
+          "target": "INPUT"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 9397,
+          "target": "INPUT"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 9411,
+          "target": "INPUT"
+        }
+      ],
+      "visibility": "hidden",
+      "interactionCount": 13,
+      "title": "Tatoueuse à Montpellier — Alina Storonina",
+      "overflow": false,
+      "actions": [
+        {
+          "label": "decline analytics",
+          "clicked": true
+        },
+        {
+          "label": "open menu",
+          "clicked": true
+        },
+        {
+          "label": "close menu",
+          "clicked": true
+        },
+        {
+          "label": "open language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to English",
+          "clicked": true
+        },
+        {
+          "label": "reopen language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to French",
+          "clicked": true
+        },
+        {
+          "label": "open gallery",
+          "clicked": true
+        },
+        {
+          "label": "open contact form",
+          "clicked": true
+        },
+        {
+          "label": "focus name field",
+          "clicked": true
+        }
+      ],
+      "viewerOpen": true,
+      "formOpen": true,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "device": "desktop",
+      "run": 1,
+      "width": 1440,
+      "height": 1000,
+      "cpuSlowdown": 1,
+      "network": {
+        "latencyMs": 80,
+        "downloadBytesPerSec": 200000
+      },
+      "coldCache": true,
+      "loaded": true,
+      "beforeInteractions": {
+        "LCP": {
+          "value": 1500,
+          "rating": "good"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        }
+      },
+      "vitals": {
+        "LCP": {
+          "value": 1500,
+          "rating": "good"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        },
+        "INP": {
+          "value": 136,
+          "rating": "good"
+        }
+      },
+      "lcpElement": "H1",
+      "longTasks": [
+        {
+          "start": 13934.199999928474,
+          "duration": 63
+        }
+      ],
+      "events": [
+        {
+          "name": "pointerdown",
+          "duration": 24,
+          "interactionId": 9732,
+          "target": "languageTrigger"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 9732,
+          "target": "languageTrigger"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 9732,
+          "target": "languageTrigger"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 40,
+          "interactionId": 9739,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 40,
+          "interactionId": 9739,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 40,
+          "interactionId": 9739,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 9746,
+          "target": "currentLanguage"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 9746,
+          "target": "currentLanguage"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 9746,
+          "target": "currentLanguage"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 136,
+          "interactionId": 9753,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 128,
+          "interactionId": 9753,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 128,
+          "interactionId": 9753,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 9760,
+          "target": "IMG"
+        },
+        {
+          "name": "keydown",
+          "duration": 24,
+          "interactionId": 9767,
+          "target": "BUTTON"
+        },
+        {
+          "name": "keyup",
+          "duration": 24,
+          "interactionId": 9767,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 40,
+          "interactionId": 9774,
+          "target": "path"
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "interactionId": 9774,
+          "target": "path"
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "interactionId": 9774,
+          "target": "path"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 9781,
+          "target": "INPUT"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 9781,
+          "target": "INPUT"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 9781,
+          "target": "INPUT"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 9795,
+          "target": "INPUT"
+        },
+        {
+          "name": "keyup",
+          "duration": 16,
+          "interactionId": 9795,
+          "target": "A"
+        }
+      ],
+      "visibility": "hidden",
+      "interactionCount": 11,
+      "title": "Tatoueuse à Montpellier — Alina Storonina",
+      "overflow": false,
+      "actions": [
+        {
+          "label": "decline analytics",
+          "clicked": true
+        },
+        {
+          "label": "open language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to English",
+          "clicked": true
+        },
+        {
+          "label": "reopen language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to French",
+          "clicked": true
+        },
+        {
+          "label": "open gallery",
+          "clicked": true
+        },
+        {
+          "label": "open contact form",
+          "clicked": true
+        },
+        {
+          "label": "focus name field",
+          "clicked": true
+        }
+      ],
+      "viewerOpen": true,
+      "formOpen": true,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "device": "desktop",
+      "run": 2,
+      "width": 1440,
+      "height": 1000,
+      "cpuSlowdown": 1,
+      "network": {
+        "latencyMs": 80,
+        "downloadBytesPerSec": 200000
+      },
+      "coldCache": true,
+      "loaded": true,
+      "beforeInteractions": {
+        "LCP": {
+          "value": 2528,
+          "rating": "needs-improvement"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        }
+      },
+      "vitals": {
+        "LCP": {
+          "value": 2528,
+          "rating": "needs-improvement"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        },
+        "INP": {
+          "value": 40,
+          "rating": "good"
+        }
+      },
+      "lcpElement": "http://127.0.0.1:8899/images/hero-photo-artist.webp",
+      "longTasks": [
+        {
+          "start": 13372.5,
+          "duration": 53
+        }
+      ],
+      "events": [
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 901,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 901,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 901,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 32,
+          "interactionId": 915,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "interactionId": 915,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "interactionId": 915,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 922,
+          "target": "currentLanguage"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 40,
+          "interactionId": 929,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 40,
+          "interactionId": 929,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 40,
+          "interactionId": 929,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 24,
+          "interactionId": 936,
+          "target": "IMG"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 936,
+          "target": "IMG"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 936,
+          "target": "IMG"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 943,
+          "target": "BUTTON"
+        },
+        {
+          "name": "keyup",
+          "duration": 16,
+          "interactionId": 943,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 32,
+          "interactionId": 950,
+          "target": "path"
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "interactionId": 950,
+          "target": "path"
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "interactionId": 950,
+          "target": "path"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 964,
+          "target": "INPUT"
+        },
+        {
+          "name": "keypress",
+          "duration": 16,
+          "interactionId": 964,
+          "target": "INPUT"
+        },
+        {
+          "name": "keyup",
+          "duration": 16,
+          "interactionId": 964,
+          "target": "INPUT"
+        },
+        {
+          "name": "keydown",
+          "duration": 16,
+          "interactionId": 971,
+          "target": "INPUT"
+        },
+        {
+          "name": "keyup",
+          "duration": 16,
+          "interactionId": 971,
+          "target": "A"
+        }
+      ],
+      "visibility": "hidden",
+      "interactionCount": 11,
+      "title": "Tatoueuse à Montpellier — Alina Storonina",
+      "overflow": false,
+      "actions": [
+        {
+          "label": "decline analytics",
+          "clicked": true
+        },
+        {
+          "label": "open language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to English",
+          "clicked": true
+        },
+        {
+          "label": "reopen language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to French",
+          "clicked": true
+        },
+        {
+          "label": "open gallery",
+          "clicked": true
+        },
+        {
+          "label": "open contact form",
+          "clicked": true
+        },
+        {
+          "label": "focus name field",
+          "clicked": true
+        }
+      ],
+      "viewerOpen": true,
+      "formOpen": true,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "device": "desktop",
+      "run": 3,
+      "width": 1440,
+      "height": 1000,
+      "cpuSlowdown": 1,
+      "network": {
+        "latencyMs": 80,
+        "downloadBytesPerSec": 200000
+      },
+      "coldCache": true,
+      "loaded": true,
+      "beforeInteractions": {
+        "LCP": {
+          "value": 2536,
+          "rating": "needs-improvement"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        }
+      },
+      "vitals": {
+        "LCP": {
+          "value": 2536,
+          "rating": "needs-improvement"
+        },
+        "CLS": {
+          "value": 0,
+          "rating": "good"
+        },
+        "INP": {
+          "value": 40,
+          "rating": "good"
+        }
+      },
+      "lcpElement": "http://127.0.0.1:8899/images/hero-photo-artist.webp",
+      "longTasks": [
+        {
+          "start": 13694.600000023842,
+          "duration": 54
+        }
+      ],
+      "events": [
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 2691,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 2691,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 2691,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "interactionId": 2698,
+          "target": "languageTrigger"
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "interactionId": 2698,
+          "target": "languageTrigger"
+        },
+        {
+          "name": "click",
+          "duration": 16,
+          "interactionId": 2698,
+          "target": "languageTrigger"
+        },
+        {
+          "name": "pointerup",
+          "duration": 40,
+          "interactionId": 2705,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 40,
+          "interactionId": 2705,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 32,
+          "interactionId": 2719,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 2719,
+          "target": "BUTTON"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 2719,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 32,
+          "interactionId": 2726,
+          "target": "IMG"
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "interactionId": 2726,
+          "target": "IMG"
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "interactionId": 2726,
+          "target": "IMG"
+        },
+        {
+          "name": "keyup",
+          "duration": 16,
+          "interactionId": 2733,
+          "target": "BUTTON"
+        },
+        {
+          "name": "pointerdown",
+          "duration": 24,
+          "interactionId": 2740,
+          "target": "path"
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "interactionId": 2740,
+          "target": "path"
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "interactionId": 2740,
+          "target": "path"
+        },
+        {
+          "name": "keydown",
+          "duration": 24,
+          "interactionId": 2761,
+          "target": "INPUT"
+        },
+        {
+          "name": "keyup",
+          "duration": 16,
+          "interactionId": 2761,
+          "target": "A"
+        }
+      ],
+      "visibility": "hidden",
+      "interactionCount": 11,
+      "title": "Tatoueuse à Montpellier — Alina Storonina",
+      "overflow": false,
+      "actions": [
+        {
+          "label": "decline analytics",
+          "clicked": true
+        },
+        {
+          "label": "open language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to English",
+          "clicked": true
+        },
+        {
+          "label": "reopen language selector",
+          "clicked": true
+        },
+        {
+          "label": "switch to French",
+          "clicked": true
+        },
+        {
+          "label": "open gallery",
+          "clicked": true
+        },
+        {
+          "label": "open contact form",
+          "clicked": true
+        },
+        {
+          "label": "focus name field",
+          "clicked": true
+        }
+      ],
+      "viewerOpen": true,
+      "formOpen": true,
+      "errors": [],
+      "httpErrors": []
+    }
+  ],
+  "browser": "Chrome/155.0.8059.39",
+  "webVitalsVersion": "5.1.0",
+  "librarySha256": "8890ec954757ea8e4801f49958afb76e2b8837c47fec5b16598fc20cbd49c220",
+  "transport": "SSH local tunnel to preprod nginx; excludes public HTTPS and Basic Auth"
+}

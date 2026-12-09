@@ -1,12 +1,12 @@
 // Interface text only. Customer messages and the French greeting are excluded.
 window.AlinaAdminLocales = Object.freeze({
+"RAM utilisée": {"en": "RAM used", "ru": "Занято RAM"},
+"Mesure RAM indisponible.": {"en": "RAM measurement unavailable.", "ru": "Данные RAM недоступны."},
 "CPU du serveur et requêtes du site public": {"en": "Server CPU and public site requests", "ru": "CPU сервера и запросы публичного сайта"},
 "Charge du serveur": {"en": "Server load", "ru": "Нагрузка сервера"},
 "Sur les cinq dernières minutes": {"en": "Over the last five minutes", "ru": "За последние пять минут"},
 "CPU moyen": {"en": "Average CPU", "ru": "Средняя загрузка CPU"},
 "Pic CPU": {"en": "Peak CPU", "ru": "Пиковая загрузка CPU"},
-"Requêtes par seconde": {"en": "Requests per second", "ru": "Запросов в секунду"},
-"Requêtes traitées": {"en": "Requests handled", "ru": "Обработано запросов"},
 "Erreurs serveur (5xx)": {"en": "Server errors (5xx)", "ru": "Ошибки сервера (5xx)"},
 "Mesures du serveur indisponibles. Réessayez.": {"en": "Server metrics unavailable. Try again.", "ru": "Показатели сервера недоступны. Повторите попытку."},
 "Collecte initiale des cinq minutes…": {"en": "Collecting the first five minutes…", "ru": "Собираются первые пять минут…"},

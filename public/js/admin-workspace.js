@@ -15,23 +15,25 @@
     let unreadTimer, unreadLoad = 0;
     let diskTimer, diskLoad = 0, diskData = null;
     let loadTimer, loadVersion = 0, loadData = null;
-    const loadValueIds = ['load-cpu-average', 'load-cpu-peak', 'load-rps', 'load-requests', 'load-errors-5xx'];
+    const loadValueIds = ['load-cpu-average', 'load-cpu-peak', 'load-ram-used', 'load-ram-capacity', 'load-errors-5xx'];
     function renderLoad() {
       if (!loadData) return;
       const locale = globalThis.AlinaAdminI18n?.language || 'fr';
       const number = (value, digits = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
       $('load-cpu-average').textContent = loadData.cpu ? `${number(loadData.cpu.averagePercent)} %` : '—';
       $('load-cpu-peak').textContent = loadData.cpu ? `${number(loadData.cpu.peakPercent)} %` : '—';
+      const memory = loadData.memory;
+      const unit = globalThis.AlinaAdminI18n?.translate?.('Gio') || 'Gio';
+      $('load-ram-used').textContent = memory ? `${number(memory.usedPercent)} %` : '—';
+      $('load-ram-capacity').textContent = memory ? `${number(memory.usedBytes / 1024 ** 3)} / ${number(memory.totalBytes / 1024 ** 3)} ${unit}` : '—';
       const traffic = loadData.traffic;
-      $('load-rps').textContent = traffic ? number(traffic.requestsPerSecond, 3) : '—';
-      $('load-requests').textContent = traffic ? number(traffic.requests, 0) : '—';
       for (const [id, count, percent] of [['load-errors-5xx', 'serverErrors', 'serverErrorPercent']]) {
         $(id).textContent = traffic ? `${number(traffic[count], 0)} (${number(traffic[percent], 2)} %)` : '—';
         $(id).dataset.error = String(Boolean(traffic?.[count]));
       }
       $('load-updated').dateTime = loadData.updatedAt;
       $('load-updated').textContent = `${date(loadData.updatedAt)} · ${time(loadData.updatedAt)}`;
-      $('load-status').textContent = !loadData.cpu || !traffic ? 'Mesure incomplète. Vérifiez le collecteur.' : loadData.ready ? '' : 'Collecte initiale des cinq minutes…';
+      $('load-status').textContent = !loadData.cpu || !traffic ? 'Mesure incomplète. Vérifiez le collecteur.' : !memory ? 'Mesure RAM indisponible.' : loadData.ready ? '' : 'Collecte initiale des cinq minutes…';
     }
     async function refreshLoad() {
       clearTimeout(loadTimer);
