@@ -168,7 +168,14 @@ def apply(config, root, state, release, code, manifest, log):
         if backend_changed:
             command([*new_compose, 'up', '-d', '--no-build', '--no-deps', 'backend'], root, log)
             wait_healthy(new_compose, root, log)
-        verify(config, root)
+        # Docker DNS can briefly retain the address of the replaced container.
+        for attempt in range(15):
+            try:
+                verify(config, root)
+                break
+            except OSError:
+                if not backend_changed or attempt == 14: raise
+                time.sleep(2)
     except Exception:
         print('Deployment failed; restoring previous files and backend image', flush=True)
         for name in changed:
