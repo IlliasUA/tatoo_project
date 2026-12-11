@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       mysql:
@@ -66,7 +66,7 @@ jobs:
       - name: HEIC decoder used by the production Docker image
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libheif-examples
+          sudo apt-get install -y --no-install-recommends libheif-examples libheif-plugin-libde265
       - run: node --test scripts/*.test.cjs
       - run: python3 -m unittest discover -s scripts/deploy -p 'test_*.py'
       - run: npm --prefix backend run typecheck
@@ -81,7 +81,7 @@ jobs:
       github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_dispatch' || inputs.target != 'production' || vars.PRODUCTION_DEPLOY_ENABLED == 'true')
     environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'preprod' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     concurrency:
       group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.target || 'preprod' }}
