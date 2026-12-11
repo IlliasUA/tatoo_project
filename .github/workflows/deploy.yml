@@ -63,6 +63,10 @@ jobs:
           Path('backend/.env').write_text(p.read_text().replace('APP_KEY=\n', 'APP_KEY=' + secrets.token_hex(16) + '\n'))
           PY
       - run: npm ci --prefix backend
+      - name: HEIC decoder used by the production Docker image
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libheif-examples
       - run: node --test scripts/*.test.cjs
       - run: python3 -m unittest discover -s scripts/deploy -p 'test_*.py'
       - run: npm --prefix backend run typecheck
