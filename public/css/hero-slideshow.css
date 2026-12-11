@@ -1,0 +1,5 @@
+/* Saved positions are shared with the admin preview; geometry/masks stay unchanged. */
+.hero-slideshow img { object-position: var(--hero-mobile-position, 50% 50%); }
+@media (min-width:768px) and (min-height:601px), (min-width:1101px) {
+  .hero-slideshow img { object-position: var(--hero-desktop-position, 50% 43%); }
+}

@@ -460,7 +460,7 @@ test('a disk request that completes after logout cannot restore the card', async
 const runtimeMetrics = () => ({ memory: {totalBytes:4 * 1024 ** 3, availableBytes:2.6 * 1024 ** 3, usedBytes:1.4 * 1024 ** 3, usedPercent:35}, ready: true, observedSeconds: 300, updatedAt: '2026-12-07T21:50:00Z',
   cpu: { averagePercent: 12.5, peakPercent: 45 },
   traffic: { requests: 600, requestsPerSecond: 2, serverErrors: 3, clientErrors: 6, serverErrorPercent: .5, clientErrorPercent: 1 } });
-test('settings shows CPU and errors without displaying request throughput counters', async () => {
+test('settings shows CPU and RAM without error or request throughput counters', async () => {
   const f = fixture();
   f.setTransport(async url => url === 'system/load' ? { metrics: runtimeMetrics() } : { requests: 0 });
   f.workspace.setAuthenticated(true); await flush();
@@ -474,7 +474,7 @@ test('settings shows CPU and errors without displaying request throughput counte
   assert.equal(html.includes('load-rps'), false);
   assert.equal(html.includes('load-requests'), false);
   assert.equal(html.includes('load-ram-available'), false);
-  assert.equal(f.$('load-errors-5xx').textContent, '3 (0,5 %)');
+  assert.equal(html.includes('load-errors-5xx'), false);
   assert.equal(fs.readFileSync(path.join(__dirname, '../public/admin/index.html'), 'utf8').includes('load-errors-4xx'), false);
   assert.equal(f.$('load-updated').dateTime, '2026-12-07T21:50:00Z');
   f.workspace.setAuthenticated(false);

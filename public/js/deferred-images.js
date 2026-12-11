@@ -14,6 +14,15 @@
       image.removeAttribute('data-defer-src');
     }
     if (href) {
+      if (image.getAttribute('data-defer-reveal') === 'fade') {
+        image.addEventListener('load', () => {
+          // Commit the transparent state even when the SVG image comes from cache.
+          image.getBoundingClientRect?.();
+          requestAnimationFrame(() => {
+            if (image.isConnected) image.classList.add('is-revealed');
+          });
+        }, { once: true });
+      }
       image.setAttribute('href', href);
       image.removeAttribute('data-defer-href');
     }
@@ -52,7 +61,8 @@
     }
   }
   function loadWithin(root) {
-    for (const image of root.querySelectorAll(selector)) load(image);
+    const images = [...(root.matches?.(selector) ? [root] : []), ...root.querySelectorAll(selector)];
+    for (const image of images) load(image);
   }
   function start() {
     if (ready) return;

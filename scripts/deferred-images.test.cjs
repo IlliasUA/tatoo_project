@@ -7,6 +7,7 @@ const path = require('node:path');
 function fixture({ supported = true } = {}) {
   const image = (attributes = {}) => ({
     attributes: { ...attributes }, isConnected: true, events: {},
+    classList: { values: new Set(), add(name) { this.values.add(name); } },
     style: { setProperty(name, value) { this[name] = value; } },
     getAttribute(name) { return this.attributes[name] || null; },
     setAttribute(name, value) { this.attributes[name] = value; },
@@ -82,4 +83,25 @@ test('without IntersectionObserver, window load releases content while the menu 
   assert.equal(f.near.getAttribute('src'), 'about.webp');
   assert.equal(f.far.getAttribute('src'), 'work.webp');
   assert.equal(f.menu.getAttribute('src'), null);
+});
+
+test('opt-in SVG artwork stays transparent until its load event, including cached resources', () => {
+  const f = fixture();
+  const art = f.image({ 'data-defer-href': 'bust.webp', 'data-defer-reveal': 'fade' });
+  f.api.loadWithin(art);
+  assert.equal(art.getAttribute('href'), 'bust.webp');
+  assert.equal(art.classList.values.has('is-revealed'), false);
+  assert.equal(typeof art.events.load, 'function');
+  art.events.load();
+  f.start();
+  assert.equal(art.classList.values.has('is-revealed'), true);
+});
+test('ordinary SVG artwork keeps its existing behaviour and removed artwork is not revealed', () => {
+  const f = fixture();
+  const regular = f.image({ 'data-defer-href': 'other.webp' });
+  f.api.loadWithin(regular);
+  assert.equal(regular.events.load, undefined);
+  const removed = f.image({ 'data-defer-href': 'bust.webp', 'data-defer-reveal': 'fade' });
+  f.api.loadWithin(removed); removed.isConnected = false; removed.events.load(); f.start();
+  assert.equal(removed.classList.values.has('is-revealed'), false);
 });

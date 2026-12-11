@@ -1,6 +1,6 @@
 import { test } from '@japa/runner'
 import { randomUUID } from 'node:crypto'
-import { readdir, rm } from 'node:fs/promises'
+import { readFile, readdir, rm } from 'node:fs/promises'
 import sharp from 'sharp'
 import env from '#start/env'
 import app from '@adonisjs/core/services/app'
@@ -111,6 +111,46 @@ test.group('Admin gallery', (group) => {
     const rows = (await catalogue.json()) as Item[]
     assert.lengthOf(rows, 1)
     assert.isFalse(rows[0].pinned)
+  })
+  test('HEIC and HEIF uploads are decoded into ordinary WebP images', async ({ assert }) => {
+    const source = await readFile(new URL('../fixtures/gallery-test.heic', import.meta.url))
+    for (const [name, type] of [
+      ['iPhone.HEIC', 'image/heic'],
+      ['iPhone.heif', 'application/octet-stream'],
+    ]) {
+      const data = new FormData()
+      data.set('uploadId', randomUUID())
+      data.set('photo', new Blob([new Uint8Array(source)], { type }), name)
+      const response = await call('/api/admin/gallery', 'POST', data)
+      assert.equal(response.status, 201)
+      const photo = await item(response)
+      assert.equal(photo.width, 40)
+      assert.equal(photo.height, 24)
+      const served = await call('/' + photo.src)
+      assert.include(served.headers.get('content-type') || '', 'image/webp')
+      const output = sharp(Buffer.from(await served.arrayBuffer()))
+      const metadata = await output.metadata()
+      assert.equal(metadata.format, 'webp')
+      const pixel = await output.resize(1, 1).raw().toBuffer()
+      assert.closeTo(pixel[0], 120, 12)
+      assert.closeTo(pixel[1], 50, 12)
+      assert.closeTo(pixel[2], 174, 12)
+    }
+  })
+  test('broken HEIC data is rejected without creating a gallery image', async ({ assert }) => {
+    const source = await readFile(new URL('../fixtures/gallery-test.heic', import.meta.url))
+    const data = new FormData()
+    data.set('uploadId', randomUUID())
+    data.set(
+      'photo',
+      new Blob([new Uint8Array(source.subarray(0, 64))], { type: 'image/heic' }),
+      'broken.heic'
+    )
+    const response = await call('/api/admin/gallery', 'POST', data)
+    assert.equal(response.status, 422)
+    assert.lengthOf(await readdir(galleryDirectory()).catch(() => []), 0)
+    const count = await db.from('gallery_images').count('* as total').first()
+    assert.equal(Number(count?.total), 0)
   })
   test('network retries with the same upload id do not create duplicate photos or files', async ({
     assert,

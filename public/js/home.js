@@ -228,29 +228,29 @@
       }));
     } catch { /* The link also works without session storage. */ }
   }));
-  window.addEventListener('pageshow', event => {
+  function restoreServicePosition(event) {
     try {
-      const backNavigation = event.persisted ||
+      const backNavigation = event?.persisted ||
         performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
       if (!backNavigation && sessionStorage.getItem(serviceRestoreKey) !== '1') return;
       const saved = JSON.parse(sessionStorage.getItem(serviceReturnKey));
       if (!saved || saved.url !== location.href || !Number.isFinite(saved.scrollTop)) return;
       sessionStorage.removeItem(serviceReturnKey);
       sessionStorage.removeItem(serviceRestoreKey);
-      requestAnimationFrame(() => {
-        const previousBehavior = phone.style.scrollBehavior;
-        const previousSnap = phone.style.scrollSnapType;
-        phone.style.scrollBehavior = 'auto';
-        phone.style.scrollSnapType = 'none';
-        phone.scrollTop = saved.scrollTop;
-        alignBotanicalComposition();
-        updateSmartHeader();
-        requestAnimationFrame(() => {
-          phone.style.scrollBehavior = previousBehavior;
-          phone.style.scrollSnapType = previousSnap;
-        });
-      });
+      phone.scrollTop = saved.scrollTop;
+      alignBotanicalComposition();
+      updateSmartHeader();
     } catch { /* Native history restoration remains available. */ }
+  }
+  // Restore during initialisation, without waiting for load/pageshow and another
+  // animation frame: that delay exposed the top before the saved position.
+  restoreServicePosition();
+  window.addEventListener('pageshow', restoreServicePosition);
+
+  document.addEventListener('alina:section-layout', () => {
+    measureHeroCopy();
+    alignBotanicalComposition();
+    updateSmartHeader();
   });
 
   document.addEventListener('alina:menu-change', updateSmartHeader);

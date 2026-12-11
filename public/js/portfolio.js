@@ -6,7 +6,7 @@
   const allPage = panel.dataset.portfolioMode === 'all';
   const fallbackCards = [...grid.querySelectorAll('.gallery-card')];
   let cards = fallbackCards;
-  let catalogue = [];
+  let catalogue = null;
   const wide = matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)');
   const viewport = panel.querySelector('.portfolio-strip-viewport');
   let stripDrag = null, suppressOpenUntil = 0;
@@ -120,7 +120,7 @@
   }
   wide.addEventListener('change', renderGallery);
   renderGallery();
-  fetch(panel.dataset.portfolioSource || '/api/gallery', {cache: 'no-store'})
+  window.AlinaPortfolioReady = fetch(panel.dataset.portfolioSource || '/api/gallery', {cache: 'no-store'})
     .then(response => { if (!response.ok) throw new Error('Portfolio unavailable'); return response.json(); })
     .then(items => {
       if (!Array.isArray(items)) throw new Error('Invalid portfolio catalogue');

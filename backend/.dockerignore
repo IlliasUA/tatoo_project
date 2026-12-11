@@ -3,4 +3,5 @@ build
 .env*
 tmp
 storage
+site-state
 .git

@@ -87,9 +87,51 @@ test('reduced motion loads one photo and cancels pending slide changes', async (
 
 test('HTML starts only the first hero image request and retains a no-JavaScript image', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
-  const block = html.split('<div class="hero-slideshow"')[1].split('</div>')[0];
+  const block = html.split('<div class="hero-slideshow"')[1].split('</div>')[0].split('<noscript>')[0];
   assert.equal((block.match(/<img src=/g) || []).length, 1);
   assert.equal((block.match(/<img data-src=/g) || []).length, 8);
   assert(block.includes('fetchpriority="high"'));
-  assert(html.includes('js/hero-slideshow.js?v=2'));
+  assert(html.includes('js/hero-slideshow.js?v=4'));
+});
+
+test('saved slideshow supplies positions and lazy successors while retaining priority first request', async () => {
+  const images = [];
+  function photo(src = '') {
+    const values = new Map();
+    const image = { src, dataset: {}, style: { setProperty: (key, value) => values.set(key, value) }, values,
+      classList: { add() {}, toggle() {} }, decodeCalls: 0,
+      removeAttribute() {}, addEventListener() {}, decode() { this.decodeCalls++; return Promise.resolve(); } };
+    images.push(image); return image;
+  }
+  const first = photo('/api/hero/first');
+  const old = photo('');
+  const slideshow = { querySelectorAll: () => [first, old], replaceChildren(...children) { this.children = children; }, classList: { add() {} } };
+  const items = [1, 2, 3].map(id => ({ id, src: `/images/hero-photo-0${id}.webp`, width: 1350, height: 1800, mobileX: 20 + id, mobileY: 40, desktopX: 65, desktopY: 70 }));
+  vm.runInNewContext(source, {
+    document: { querySelector: () => slideshow, createElement: () => photo() }, window: { matchMedia: () => ({ matches: false, addEventListener() {} }) },
+    fetch: async () => ({ ok: true, json: async () => ({ items }) }), AbortSignal,
+    setTimeout: () => 1, clearTimeout() {},
+  });
+  await flush();
+  assert.equal(slideshow.children.length, 3);
+  assert.equal(first.src, '/api/hero/first');
+  assert.equal(first.values.get('--hero-mobile-position'), '21% 40%');
+  assert.equal(first.values.get('--hero-desktop-position'), '65% 70%');
+  assert.equal(slideshow.children[1].src, '/images/hero-photo-02.webp');
+  assert.equal(slideshow.children[2].src, '');
+  assert.equal(old.decodeCalls, 0);
+});
+
+test('failed or unsafe slideshow response keeps the original fallback images', async () => {
+  for (const payload of [null, { items: [{ src: 'https://other.invalid/photo.webp' }] }]) {
+    let decoded = 0, replaced = false;
+    const first = { dataset: {}, src: 'fallback.webp', classList: { toggle() {} }, decode() { decoded++; return Promise.resolve(); } };
+    const slideshow = { querySelectorAll: () => [first], classList: { add() {} }, replaceChildren() { replaced = true; } };
+    vm.runInNewContext(source, {
+      document: { querySelector: () => slideshow }, window: { matchMedia: () => ({ matches: true, addEventListener() {} }) },
+      fetch: async () => { if (!payload) throw Error('offline'); return { ok: true, json: async () => payload }; }, AbortSignal,
+      setTimeout: () => 1, clearTimeout() {},
+    });
+    await flush(); assert.equal(replaced, false); assert.equal(decoded, 1);
+  }
 });

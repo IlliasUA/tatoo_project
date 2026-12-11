@@ -1,0 +1,1 @@
+gallery-test.heic: synthetic 40×24 solid purple (#7832ae) image, generated for these tests with libheif heif-enc. Contains no personal data. Tests decode real HEVC data and check WebP dimensions and pixel colour.

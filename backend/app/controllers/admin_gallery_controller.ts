@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import sharp from 'sharp'
+import { galleryPhoto, HeicDecoderBusy } from '#services/gallery_photo'
 import { Exception } from '@adonisjs/core/exceptions'
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
@@ -50,7 +50,7 @@ export default class AdminGalleryController {
     if (!(await administrator(ctx))) return denied(ctx)
     const file = ctx.request.file('photo', {
       size: '20mb',
-      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+      extnames: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'],
     })
     const files = Object.values(ctx.request.allFiles()).flat()
     const uploadId = ctx.request.input('uploadId')
@@ -64,7 +64,7 @@ export default class AdminGalleryController {
         !/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(uploadId)
       ) {
         return ctx.response.unprocessableEntity({
-          message: 'Choisissez une photo JPG, PNG ou WebP de 20 Mo maximum.',
+          message: 'Choisissez une photo JPG, PNG, WebP ou HEIC de 20 Mo maximum.',
         })
       }
       const input = await readFile(temp)
@@ -76,19 +76,17 @@ export default class AdminGalleryController {
           : ctx.response.conflict({ message: 'Sélectionnez à nouveau la photographie.' })
       let output: { data: Buffer; info: { width: number; height: number } }
       try {
-        const image = sharp(input, { limitInputPixels: 72000000, failOn: 'error' })
-        const meta = await image.metadata()
-        if (!['jpeg', 'png', 'webp'].includes(meta.format || '') || (meta.pages || 1) !== 1)
-          throw new Error('Unsupported')
-        output = await image
-          .rotate()
-          .resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true })
-          .webp({ quality: 92 })
-          .toBuffer({ resolveWithObject: true })
-      } catch {
+        output = await galleryPhoto(input, temp)
+      } catch (error) {
+        if (error instanceof HeicDecoderBusy) {
+          ctx.response.header('Retry-After', '5')
+          return ctx.response.tooManyRequests({
+            message: 'Une photo HEIC est en cours de traitement. Réessayez dans quelques secondes.',
+          })
+        }
         return ctx.response.unprocessableEntity({
           message:
-            'Photo illisible ou trop grande. Utilisez JPG, PNG ou WebP (72 mégapixels maximum).',
+            'Photo illisible ou trop grande. Utilisez JPG, PNG, WebP ou HEIC (72 mégapixels maximum).',
         })
       }
       const key = `${randomUUID()}.webp`
@@ -158,6 +156,7 @@ export default class AdminGalleryController {
     const removed = await db.transaction(async (trx) => {
       const row = await trx.from('gallery_images').where('id', id).forUpdate().first()
       if (!row) return null
+      if (await trx.from('hero_slides').where('gallery_image_id', id).first()) return 'in-slideshow'
       if (row.storage_key)
         await trx
           .table('gallery_file_deletions')
@@ -167,6 +166,10 @@ export default class AdminGalleryController {
       await trx.from('gallery_images').where('id', id).delete()
       return row
     })
+    if (removed === 'in-slideshow')
+      return ctx.response.conflict({
+        message: 'Retirez cette photo du diaporama avant de la supprimer.',
+      })
     if (!removed) return missing(ctx)
     try {
       await drainGalleryFiles()

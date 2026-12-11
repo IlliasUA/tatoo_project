@@ -1,5 +1,39 @@
 // Interface text only. Customer messages and the French greeting are excluded.
 window.AlinaAdminLocales = Object.freeze({
+"Les nouvelles photos sont aussi ajoutées à la galerie complète.": {"en":"New photos are also added to the full gallery.","ru":"Новые фотографии также добавляются в общую галерею."},
+"Votre idée prend corps": {"en":"Your idea takes shape", "ru":"Ваша идея обретает форму"},
+"Photographies": {"en": "Photographs", "ru": "Фотографии"},
+"Écran d’accueil": {"en": "Main screen", "ru": "Главный экран"},
+"Diaporama de l’écran d’accueil": {"en": "Main screen slideshow", "ru": "Слайд-шоу главного экрана"},
+"Déplacez les photos pour choisir leur ordre. Retirer une photo du diaporama la conserve dans la galerie.": {"en": "Drag photos to set their order. Removing a photo from the slideshow keeps it in the gallery.", "ru": "Перетаскивайте фотографии для изменения порядка. Убранные из слайд-шоу фотографии остаются в галерее."},
+"Ajouter une photo": {"en": "Add a photo", "ru": "Добавить фото"},
+"Recharger": {"en": "Reload", "ru": "Перезагрузить"},
+"Ordre des photos": {"en": "Photo order", "ru": "Порядок фотографий"},
+"Aperçu du cadrage": {"en": "Crop preview", "ru": "Предпросмотр кадра"},
+"Écran": {"en": "Screen", "ru": "Экран"},
+"Ordinateur et tablette": {"en": "Computer and tablet", "ru": "Компьютер и планшет"},
+"Aperçu de la photographie": {"en": "Photo preview", "ru": "Предпросмотр фотографии"},
+"Position horizontale": {"en": "Horizontal position", "ru": "Положение по горизонтали"},
+"Position verticale": {"en": "Vertical position", "ru": "Положение по вертикали"},
+"Centrer la photo": {"en": "Centre photo", "ru": "Центрировать фото"},
+"Le cadrage dépend du format de l’écran. Aucun filtre ne modifie les couleurs de la photo.": {"en": "Framing depends on the screen shape. No filter changes the photo colours.", "ru": "Кадрирование зависит от формата экрана. Фильтры не изменяют цвета фотографии."},
+"Choisir dans la galerie": {"en": "Choose from gallery", "ru": "Выбрать из галереи"},
+"Sections de la galerie": {"en": "Gallery sections", "ru": "Разделы галереи"},
+"Déplacer la photo": {"en": "Move photo", "ru": "Переместить фото"},
+"Monter": {"en": "Move up", "ru": "Выше"},
+"Descendre": {"en": "Move down", "ru": "Ниже"},
+"Retirer": {"en": "Remove", "ru": "Убрать"},
+"Gardez au moins une photo.": {"en": "Keep at least one photo.", "ru": "Оставьте хотя бы одну фотографию."},
+"Le diaporama contient déjà 24 photos.": {"en": "The slideshow already contains 24 photos.", "ru": "В слайд-шоу уже 24 фотографии."},
+"Cette photo est déjà dans le diaporama.": {"en": "This photo is already in the slideshow.", "ru": "Эта фотография уже добавлена в слайд-шоу."},
+"Ajouter au diaporama": {"en": "Add to slideshow", "ru": "Добавить в слайд-шоу"},
+"Modifications non enregistrées.": {"en": "Unsaved changes.", "ru": "Есть несохранённые изменения."},
+"Abandonner les modifications non enregistrées ?": {"en": "Discard unsaved changes?", "ru": "Отменить несохранённые изменения?"},
+"Enregistrement…": {"en": "Saving…", "ru": "Сохранение…"},
+"Diaporama enregistré.": {"en": "Slideshow saved.", "ru": "Слайд-шоу сохранено."},
+"Le diaporama a changé. Rechargez avant de sauvegarder.": {"en": "The slideshow has changed. Reload before saving.", "ru": "Слайд-шоу изменено с другого устройства. Перезагрузите перед сохранением."},
+"Gardez de 1 à 24 photos et vérifiez le cadrage.": {"en": "Keep 1 to 24 photos and check their framing.", "ru": "Оставьте от 1 до 24 фотографий и проверьте кадрирование."},
+"Retirez cette photo du diaporama avant de la supprimer.": {"en": "Remove this photo from the slideshow before deleting it.", "ru": "Сначала уберите фотографию из слайд-шоу и сохраните изменения, затем удалите её."},
 "RAM utilisée": {"en": "RAM used", "ru": "Занято RAM"},
 "Mesure RAM indisponible.": {"en": "RAM measurement unavailable.", "ru": "Данные RAM недоступны."},
 "CPU du serveur et requêtes du site public": {"en": "Server CPU and public site requests", "ru": "CPU сервера и запросы публичного сайта"},
@@ -548,9 +582,9 @@ window.AlinaAdminLocales = Object.freeze({
     "en": "Photo added to the gallery.",
     "ru": "Фотография добавлена в галерею."
   },
-  "Utilisez une photo JPG, PNG ou WebP de 20 Mo maximum.": {
-    "en": "Use a JPG, PNG or WebP photo up to 20 MB.",
-    "ru": "Выберите JPG, PNG или WebP размером до 20 МБ."
+  "Utilisez une photo JPG, PNG, WebP ou HEIC de 20 Mo maximum.": {
+    "en": "Use a JPG, PNG, WebP or HEIC photo up to 20 MB.",
+    "ru": "Выберите JPG, PNG, WebP или HEIC размером до 20 МБ."
   },
   "Vérification de sécurité…": {
     "en": "Security check…",
@@ -720,13 +754,13 @@ window.AlinaAdminLocales = Object.freeze({
     "en": "Choose where to display the photo.",
     "ru": "Выберите, где показывать фотографию."
   },
-  "Choisissez une photo JPG, PNG ou WebP de 20 Mo maximum.": {
-    "en": "Choose a JPG, PNG or WebP photo up to 20 MB.",
-    "ru": "Выберите JPG, PNG или WebP размером до 20 МБ."
+  "Choisissez une photo JPG, PNG, WebP ou HEIC de 20 Mo maximum.": {
+    "en": "Choose a JPG, PNG, WebP or HEIC photo up to 20 MB.",
+    "ru": "Выберите JPG, PNG, WebP или HEIC размером до 20 МБ."
   },
-  "Photo illisible ou trop grande. Utilisez JPG, PNG ou WebP (72 mégapixels maximum).": {
-    "en": "Unreadable or oversized photo. Use JPG, PNG or WebP (up to 72 megapixels).",
-    "ru": "Фотография повреждена или слишком велика. Используйте JPG, PNG или WebP до 72 мегапикселей."
+  "Photo illisible ou trop grande. Utilisez JPG, PNG, WebP ou HEIC (72 mégapixels maximum).": {
+    "en": "Unreadable or oversized photo. Use JPG, PNG, WebP or HEIC (up to 72 megapixels).",
+    "ru": "Фотография повреждена или слишком велика. Используйте JPG, PNG, WebP или HEIC до 72 мегапикселей."
   },
   "Stockage indisponible. Réessayez plus tard.": {
     "en": "Storage unavailable. Try again later.",
@@ -795,5 +829,103 @@ window.AlinaAdminLocales = Object.freeze({
   "Vérifiez vos coordonnées, votre message et vos images.": {
     "en": "Check your contact details, message and images.",
     "ru": "Проверьте контактные данные, сообщение и изображения."
+  },
+  "Une photo HEIC est en cours de traitement. Réessayez dans quelques secondes.": {
+    "en": "A HEIC photo is being processed. Try again in a few seconds.",
+    "ru": "Фотография HEIC ещё обрабатывается. Повторите через несколько секунд."
+  },
+
+  "Disponibilité du site": {
+    "en": "Site availability",
+    "ru": "Доступность сайта"
+  },
+  "Gérer": {
+    "en": "Manage",
+    "ru": "Управление"
+  },
+  "Site temporairement fermé — mode maintenance actif.": {
+    "en": "Site temporarily closed — maintenance mode is active.",
+    "ru": "Сайт временно закрыт — включены технические работы."
+  },
+  "Fermez le site temporairement pour modifier son contenu. L’administration reste accessible.": {
+    "en": "Temporarily close the site to edit its content. Administration stays accessible.",
+    "ru": "Временно закройте сайт для изменения содержимого. Админка останется доступной."
+  },
+  "Fermer le site temporairement": {
+    "en": "Temporarily close the site",
+    "ru": "Закрыть сайт на технические работы"
+  },
+  "Ouvrir le site": {
+    "en": "Open the site",
+    "ru": "Открыть сайт"
+  },
+  "Site temporairement fermé": {
+    "en": "Site temporarily closed",
+    "ru": "Сайт временно закрыт"
+  },
+  "Site ouvert aux visiteurs": {
+    "en": "Site open to visitors",
+    "ru": "Сайт открыт для посетителей"
+  },
+  "État du site indisponible": {
+    "en": "Site status unavailable",
+    "ru": "Статус сайта недоступен"
+  },
+  "État du site indisponible. Réessayez.": {
+    "en": "Site status unavailable. Try again.",
+    "ru": "Статус сайта недоступен. Повторите попытку."
+  },
+  "Confirmez le changement de disponibilité du site.": {
+    "en": "Confirm the site availability change.",
+    "ru": "Подтвердите изменение доступности сайта."
+  },
+  "Modification impossible. L’état du site doit être vérifié.": {
+    "en": "The change could not be confirmed. Check the site status.",
+    "ru": "Изменение не подтверждено. Необходимо проверить статус сайта."
+  },
+  "Fermer temporairement le site ?": {
+    "en": "Temporarily close the site?",
+    "ru": "Временно закрыть сайт?"
+  },
+  "Rouvrir le site aux visiteurs ?": {
+    "en": "Reopen the site to visitors?",
+    "ru": "Снова открыть сайт для посетителей?"
+  },
+  "Les visiteurs verront une page de maintenance et les nouvelles demandes seront suspendues. Vous pourrez continuer à modifier le site dans l’administration.": {
+    "en": "Visitors will see a maintenance page and new requests will be suspended. You can continue editing in the administration.",
+    "ru": "Посетители увидят страницу технических работ, приём новых заявок будет приостановлен. Вы сможете продолжать редактирование в админке."
+  },
+  "Le contenu du site sera de nouveau visible et les visiteurs pourront envoyer leurs demandes.": {
+    "en": "The site content will be visible again and visitors can submit requests.",
+    "ru": "Содержимое сайта снова станет доступно, посетители смогут отправлять заявки."
+  },
+  "Confirmer la fermeture": {
+    "en": "Confirm closure",
+    "ru": "Подтвердить закрытие"
+  },
+  "Confirmer l’ouverture": {
+    "en": "Confirm reopening",
+    "ru": "Подтвердить открытие"
+  },
+  "Confirmer le changement ?": {
+    "en": "Confirm the change?",
+    "ru": "Подтвердить изменение?"
+  },
+  "Confirmer": {
+    "en": "Confirm",
+    "ru": "Подтвердить"
+  },
+  "Modification en cours…": {
+    "en": "Applying change…",
+    "ru": "Применение изменений…"
+  },
+  "Le site est en maintenance. L’administration reste accessible.": {
+    "en": "The site is in maintenance mode. Administration stays accessible.",
+    "ru": "На сайте технические работы. Админка остаётся доступной."
+  },
+  "Le site est de nouveau ouvert.": {
+    "en": "The site is open again.",
+    "ru": "Сайт снова открыт."
   }
+
 });

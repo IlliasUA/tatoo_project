@@ -352,6 +352,14 @@
     overflow: visible;
     transform: scaleX(-1);
   }
+  .bust-composition image[data-defer-reveal="fade"] {
+    opacity: 0;
+    transition: opacity .6s ease-out;
+  }
+  .bust-composition image[data-defer-reveal="fade"].is-revealed { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .bust-composition image[data-defer-reveal="fade"] { transition: none; }
+  }
   .rose-composition {
     top: var(--roses-top, 0px);
     left: 50%;

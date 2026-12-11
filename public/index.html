@@ -2,10 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="css/section-loader.css?v=1">
+<script src="js/section-loader.js?v=2"></script>
   <script src="js/locales/ru.js?v=27" defer></script>
   <script src="js/locales/en.js?v=26" defer></script>
   <script src="js/i18n.js?v=2" defer></script>
-<link rel="preload" as="image" href="images/hero-photo-artist.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/api/hero/first" fetchpriority="high">
 <noscript><style>img[data-defer-src]{display:none!important}:root{--style-realism-background:url("images/style-realism-background.webp");--style-fine-line-background:url("images/style-fine-line-background.webp")}</style></noscript>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tatoueuse à Montpellier — Alina Storonina</title>
@@ -30,7 +32,8 @@
 <meta name="twitter:image" content="https://alina-storonina.fr/images/social-preview-v1.jpg">
 <meta name="twitter:image:alt" content="Alina Storonina, tatoueuse à Montpellier — tatouages sur mesure.">
 <!-- /Social preview -->
-<link rel="stylesheet" href="css/home.css?v=20">
+<link rel="stylesheet" href="css/home.css?v=21">
+<link rel="stylesheet" href="css/hero-slideshow.css?v=1">
   <link rel="stylesheet" href="css/reviews.css?v=7">
   <script src="js/reviews.js?v=5" defer></script>
   <link rel="stylesheet" href="css/faq.css?v=2">
@@ -38,11 +41,11 @@
   <link rel="stylesheet" href="css/landscape-home.css?v=12">
   <link rel="stylesheet" href="css/responsive-home.css?v=60">
   <link rel="stylesheet" href="css/portfolio.css?v=10">
-  <script src="js/portfolio.js?v=10" defer></script>
+  <script src="js/portfolio.js?v=11" defer></script>
   <link rel="stylesheet" href="css/language-glass.css?v=1">
   <link rel="stylesheet" href="css/drawer-glass.css?v=6">
   <link rel="stylesheet" href="css/interactive-hover.css?v=5">
-  <link rel="stylesheet" href="css/contact-form.css?v=14">
+  <link rel="stylesheet" href="css/contact-form.css?v=15">
   <script src="js/vendor/libphonenumber-min.js?v=1" defer></script>
   <script src="js/contact-phone.js?v=2" defer></script>
   <script src="js/contact-turnstile.js?v=1" defer></script>
@@ -55,8 +58,10 @@
   <link rel="stylesheet" href="css/responsive-middle.css?v=1">
   <link rel="stylesheet" href="css/brand.css?v=1">
   <link rel="stylesheet" href="css/scrollbar.css?v=1">
+<script src="js/site-maintenance.js?v=1" defer></script>
 </head>
 <body class="home-page">
+<div class="section-loader" role="status" aria-label="Chargement en cours"><span class="section-loader-ring" aria-hidden="true"></span></div>
 
 <main class="alina-stage" id="alina-mobile-concept">
   <div class="phone-shell">
@@ -107,7 +112,7 @@
   <section class="phone" id="phone" aria-label="Alina Tattoo Artist">
     <div class="home-scroll-space" id="home" aria-hidden="true"></div>
     <div class="hero-slideshow" aria-hidden="true">
-      <img src="images/hero-photo-artist.webp" width="1084" height="1451" alt="" decoding="async" fetchpriority="high" style="--photo-delay: 0s">
+      <img src="/api/hero/first" data-hero-fallback="images/hero-photo-artist.webp" width="1084" height="1451" alt="" decoding="async" fetchpriority="high" style="--photo-delay: 0s">
       <img data-src="images/hero-photo-01.webp" width="1350" height="1800" alt="" decoding="async" style="--photo-delay: 6s">
       <img data-src="images/hero-photo-02.webp" width="1350" height="1800" alt="" decoding="async" style="--photo-delay: 12s">
       <img data-src="images/hero-photo-03.webp" width="1350" height="1800" alt="" decoding="async" style="--photo-delay: 18s">
@@ -116,14 +121,9 @@
       <img data-src="images/hero-photo-06.webp" width="1350" height="1800" alt="" decoding="async" style="--photo-delay: 36s">
       <img data-src="images/hero-photo-07.webp?v=2" width="1350" height="1800" alt="" decoding="async" style="--photo-delay: 42s">
       <img data-src="images/hero-photo-08.webp?v=2" width="1350" height="1800" alt="" decoding="async" style="--photo-delay: 48s">
+      <noscript><img src="images/hero-photo-artist.webp" width="1084" height="1451" alt=""></noscript>
     </div>
     <div class="video-shade"></div>
-
-    <div class="hero-botanical-composition" aria-hidden="true">
-      <img class="hero-botanical-original" data-defer-src="images/hero-botanical.webp" alt="" width="1122" height="1402" data-defer-section="#about"><noscript><img class="hero-botanical-original" src="images/hero-botanical.webp" alt="" width="1122" height="1402" loading="lazy"></noscript>
-      <canvas class="hero-botanical-canvas" width="1122" height="1402"></canvas>
-
-    </div>
 
     <div class="hero-copy">
       <div class="hero-copy-text">
@@ -316,7 +316,7 @@
     <section class="steps-panel" id="tatouage-process" aria-labelledby="steps-title">
       <div class="bust-composition" aria-hidden="true">
         <svg viewBox="0 0 1086 1700">
-          <image data-defer-href="images/composition2-bust.webp" data-defer-section="#faq" width="1086" height="1448"/>
+          <image data-defer-href="images/composition2-bust.webp" data-defer-section=".bust-composition" data-defer-reveal="fade" width="1086" height="1448"/>
         </svg>
       </div>
       <h2 class="steps-title" id="steps-title">Votre prochain tatouage<br>en 4 étapes</h2>
@@ -447,11 +447,10 @@
   </div>
 </main>
 
-<script src="js/deferred-images.js?v=1"></script>
-<script src="js/hero-slideshow.js?v=2"></script>
-<script src="js/home.js?v=19"></script>
+<script src="js/deferred-images.js?v=3"></script>
+<script src="js/hero-slideshow.js?v=4"></script>
+<script src="js/home.js?v=21"></script>
 <script src="js/home-menu.js?v=3"></script>
-<script src="js/hero-botanical.js?v=3"></script>
 <dialog class="portfolio-viewer" id="portfolio-viewer" aria-label="Aperçu de la réalisation">
   <div class="portfolio-viewer-frame">
     <div class="portfolio-viewer-stage">
@@ -470,7 +469,7 @@
 </dialog>
 
 <dialog data-clarity-mask="True" class="contact-dialog" id="contact-dialog" aria-labelledby="contact-form-title" aria-describedby="contact-form-intro">
-  <button class="contact-form-close" type="button" data-contact-close aria-label="Fermer le formulaire">×</button>
+  <button class="contact-form-close" type="button" data-contact-close aria-label="Fermer le formulaire"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   <h2 id="contact-form-title">Parlons de votre projet</h2>
   <p class="contact-dialog-intro" id="contact-form-intro">Décrivez votre idée ou posez votre question. Les champs marqués * sont obligatoires.</p>
   <form class="contact-form">

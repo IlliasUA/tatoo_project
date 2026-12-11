@@ -6,6 +6,8 @@
 export const controllers = {
   AccessTokens: () => import('#controllers/access_tokens_controller'),
   AdminGallery: () => import('#controllers/admin_gallery_controller'),
+  AdminHero: () => import('#controllers/admin_hero_controller'),
+  AdminMaintenance: () => import('#controllers/admin_maintenance_controller'),
   AdminPassword: () => import('#controllers/admin_password_controller'),
   AdminPush: () => import('#controllers/admin_push_controller'),
   AdminRequests: () => import('#controllers/admin_requests_controller'),

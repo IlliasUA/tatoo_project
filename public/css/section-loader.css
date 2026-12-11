@@ -1,0 +1,15 @@
+.section-loader { display: none; }
+html.section-pending .alina-stage { visibility: hidden; pointer-events: none; }
+html.section-pending .section-loader {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 10000;
+  background: radial-gradient(ellipse at 50% 50%, #1b0c28 0%, #100b16 65%);
+}
+.section-loader-ring {
+  width: 64px; aspect-ratio: 1; border-radius: 50%; opacity: 0;
+  background: conic-gradient(from 90deg, #4c365d 0deg, #4c365d 80deg, #78508e 180deg, #c58de2 285deg, #eed9fa 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px));
+}
+html.section-loading .section-loader-ring { opacity: 1; animation: section-loader-spin .5s linear infinite; }
+@keyframes section-loader-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html.section-loading .section-loader-ring { animation: none; } }

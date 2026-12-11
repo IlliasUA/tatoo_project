@@ -12,10 +12,12 @@
     let photos = [], photoId = null, galleryBusy = false, messageBusy = false, messageLoad = 0, galleryLoad = 0, statsLoad = 0, toastTimer;
     let upload = null;
     const messageLabels = new Map();
+    const heroEditor = globalThis.AlinaAdminHero?.create({ request, onUnauthorized, onLibrary: () => loadGallery() });
+    const maintenance = globalThis.AlinaAdminMaintenance?.create({ request, onUnauthorized, onSettings: () => tab('settings') });
     let unreadTimer, unreadLoad = 0;
     let diskTimer, diskLoad = 0, diskData = null;
     let loadTimer, loadVersion = 0, loadData = null;
-    const loadValueIds = ['load-cpu-average', 'load-cpu-peak', 'load-ram-used', 'load-ram-capacity', 'load-errors-5xx'];
+    const loadValueIds = ['load-cpu-average', 'load-cpu-peak', 'load-ram-used', 'load-ram-capacity'];
     function renderLoad() {
       if (!loadData) return;
       const locale = globalThis.AlinaAdminI18n?.language || 'fr';
@@ -26,14 +28,9 @@
       const unit = globalThis.AlinaAdminI18n?.translate?.('Gio') || 'Gio';
       $('load-ram-used').textContent = memory ? `${number(memory.usedPercent)} %` : '—';
       $('load-ram-capacity').textContent = memory ? `${number(memory.usedBytes / 1024 ** 3)} / ${number(memory.totalBytes / 1024 ** 3)} ${unit}` : '—';
-      const traffic = loadData.traffic;
-      for (const [id, count, percent] of [['load-errors-5xx', 'serverErrors', 'serverErrorPercent']]) {
-        $(id).textContent = traffic ? `${number(traffic[count], 0)} (${number(traffic[percent], 2)} %)` : '—';
-        $(id).dataset.error = String(Boolean(traffic?.[count]));
-      }
       $('load-updated').dateTime = loadData.updatedAt;
       $('load-updated').textContent = `${date(loadData.updatedAt)} · ${time(loadData.updatedAt)}`;
-      $('load-status').textContent = !loadData.cpu || !traffic ? 'Mesure incomplète. Vérifiez le collecteur.' : !memory ? 'Mesure RAM indisponible.' : loadData.ready ? '' : 'Collecte initiale des cinq minutes…';
+      $('load-status').textContent = !loadData.cpu ? 'Mesure incomplète. Vérifiez le collecteur.' : !memory ? 'Mesure RAM indisponible.' : loadData.ready ? '' : 'Collecte initiale des cinq minutes…';
     }
     async function refreshLoad() {
       clearTimeout(loadTimer);
@@ -117,6 +114,7 @@
       toast(text, 'deleted');
     }
     function clear() {
+      maintenance?.setAuthenticated(false);
       clearTimeout(loadTimer); loadVersion++; loadData = null;
       for (const id of [...loadValueIds, 'load-updated']) $(id).textContent = '—';
       $('load-updated').removeAttribute('datetime'); $('load-status').textContent = '';
@@ -124,6 +122,7 @@
       for (const id of ['disk-used', 'disk-free', 'disk-updated']) $(id).textContent = '—';
       $('disk-progress').value = 0; $('disk-progress').removeAttribute('data-level'); $('disk-updated').removeAttribute('datetime'); $('disk-status').textContent = '';
       clearTimeout(unreadTimer); unreadLoad++; $('nav-unread').hidden = true; $('nav-unread').textContent = '';
+      heroEditor?.setAuthenticated(false);
       epoch++; active = false; photos = []; currentMessage = null; photoId = null; upload = null; messageLabels.clear();
       for (const id of ['message-list', 'message-contacts', 'message-attachments', 'gallery-grid']) $(id).replaceChildren();
       for (const id of ['detail-name', 'detail-topic', 'detail-text', 'detail-received', 'message-error', 'messages-status', 'gallery-status']) $(id).textContent = '';
@@ -595,12 +594,12 @@
     $('add-photo').addEventListener('click', () => { if (!galleryBusy) $('photo-upload').click(); });
     $('photo-upload').addEventListener('change', () => {
       const file = $('photo-upload').files?.[0]; $('photo-upload').value = ''; if (!file || galleryBusy) return;
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 20 * 1024 ** 2) { toast('Utilisez une photo JPG, PNG ou WebP de 20 Mo maximum.', 'deleted'); return; }
+      if (!(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(file.type) || ((!file.type || file.type === 'application/octet-stream') && /\.hei[cf]$/i.test(file.name))) || file.size > 20 * 1024 ** 2) { toast('Utilisez une photo JPG, PNG, WebP ou HEIC de 20 Mo maximum.', 'deleted'); return; }
       upload = { file, id: crypto.randomUUID() }; sendPhoto();
     });
     let pendingRequest = typeof location !== 'undefined' ? /^#request=([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.exec(location.hash || '')?.[1] : null;
     return { setAuthenticated(value) { if (!value) clear(); else {
-      active = true; refreshUnread();
+      active = true; heroEditor?.setAuthenticated(true); maintenance?.setAuthenticated(true); refreshUnread();
       if (pendingRequest) { const id = pendingRequest; pendingRequest = null; tab('messages'); showMessage(id); }
       else tab(selectedTab);
     } } };

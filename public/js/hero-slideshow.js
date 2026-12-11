@@ -1,8 +1,14 @@
 (() => {
   const slideshow = document.querySelector('.hero-slideshow');
   if (!slideshow) return;
-  const photos = [...slideshow.querySelectorAll('img')];
+  let photos = [...slideshow.querySelectorAll('img')];
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const first = photos[0];
+  const fallback = () => {
+    if (first?.dataset.heroFallback) { first.src = first.dataset.heroFallback; delete first.dataset.heroFallback; }
+  };
+  first?.addEventListener?.('error', fallback, { once: true });
+  if (first?.complete && !first.naturalWidth) fallback();
   const loaded = new Map();
   let current = null;
   let timer;
@@ -19,6 +25,11 @@
           await photo.decode();
           return true;
         } catch {
+          if (photo.dataset.heroFallback) {
+            photo.src = photo.dataset.heroFallback;
+            delete photo.dataset.heroFallback;
+            try { await photo.decode(); return true; } catch {}
+          }
           return false;
         }
       })());
@@ -68,7 +79,28 @@
     schedule();
   });
 
-  (async () => {
+  window.AlinaHeroReady = (async () => {
+    if (typeof fetch === 'function') {
+      try {
+        const response = await fetch('/api/hero', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+        if (!response.ok) throw new Error('Hero unavailable');
+        const data = await response.json();
+        if (!Array.isArray(data.items) || !data.items.length || data.items.length > 24) throw new Error('Hero unavailable');
+        for (const item of data.items) {
+          if (!/^\/(?:images\/[a-zA-Z0-9._/-]+|api\/gallery\/images\/[a-f0-9-]+\.webp)$/.test(item.src) ||
+              !['mobileX', 'mobileY', 'desktopX', 'desktopY'].every(key => typeof item[key] === 'number' && item[key] >= 0 && item[key] <= 100)) throw new Error('Invalid hero');
+        }
+        photos = data.items.map((item, index) => {
+          const photo = index ? document.createElement('img') : photos[0];
+          if (index) photo.dataset.src = item.src;
+          photo.width = item.width; photo.height = item.height; photo.alt = ''; photo.decoding = 'async';
+          photo.style.setProperty('--hero-mobile-position', `${item.mobileX}% ${item.mobileY}%`);
+          photo.style.setProperty('--hero-desktop-position', `${item.desktopX}% ${item.desktopY}%`);
+          return photo;
+        });
+        slideshow.replaceChildren(...photos);
+      } catch { /* The HTML photos remain the offline/service-error fallback. */ }
+    }
     for (const photo of photos) {
       if (!await load(photo)) continue;
       show(photo);

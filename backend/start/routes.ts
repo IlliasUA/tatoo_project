@@ -1,4 +1,14 @@
 import router from '@adonisjs/core/services/router'
+import { maintenanceState } from '#services/site_maintenance'
+router.get('/api/site/status', async ({ response }) => {
+  response.header('Cache-Control', 'no-store')
+  try {
+    const state = await maintenanceState()
+    return { maintenance: state.enabled }
+  } catch {
+    return response.serviceUnavailable({ message: 'État du site indisponible.' })
+  }
+})
 const ContactController = () => import('#controllers/contact_controller')
 router.get('/api/health', () => ({ status: 'ok' }))
 const AnalyticsController = () => import('#controllers/analytics_controller')
@@ -9,6 +19,9 @@ router.get('/api/contact/config', [ContactController, 'config'])
 router.post('/api/contact', [ContactController, 'store'])
 
 const AdminSystemController = () => import('#controllers/admin_system_controller')
+const AdminMaintenanceController = () => import('#controllers/admin_maintenance_controller')
+router.get('/api/admin/maintenance', [AdminMaintenanceController, 'show'])
+router.put('/api/admin/maintenance', [AdminMaintenanceController, 'update'])
 router.get('/api/admin/system/load', [AdminSystemController, 'load'])
 router.get('/api/admin/system/disk', [AdminSystemController, 'disk'])
 
@@ -48,3 +61,9 @@ router.get('/api/admin/push/config', [AdminPushController, 'config'])
 router.post('/api/admin/push/subscribe', [AdminPushController, 'subscribe'])
 router.post('/api/admin/push/unsubscribe', [AdminPushController, 'unsubscribe'])
 router.post('/api/admin/push/test', [AdminPushController, 'test'])
+
+const HeroController = () => import('#controllers/admin_hero_controller')
+router.get('/api/hero', [HeroController, 'catalogue'])
+router.get('/api/hero/first', [HeroController, 'first'])
+router.get('/api/admin/hero', [HeroController, 'index'])
+router.put('/api/admin/hero', [HeroController, 'update'])
