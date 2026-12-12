@@ -374,6 +374,14 @@
     width: 100%;
     height: auto;
   }
+  .rose-composition img[data-defer-reveal="fade"] {
+    opacity: 0;
+    transition: opacity .6s ease-out;
+  }
+  .rose-composition img[data-defer-reveal="fade"].is-revealed { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .rose-composition img[data-defer-reveal="fade"] { transition: none; }
+  }
   .paw-composition {
     top: var(--paw-top, 0px);
     left: auto;

@@ -7,6 +7,16 @@
   const button = document.getElementById('reset-submit');
   const status = document.getElementById('reset-status');
   const themeButton = document.getElementById('reset-theme');
+  for (const toggle of form.querySelectorAll('.password-toggle')) {
+    const input = document.getElementById(toggle.getAttribute('aria-controls'));
+    toggle.addEventListener('click', () => {
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      toggle.setAttribute('aria-pressed', String(visible));
+      toggle.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+      toggle.querySelector('use').setAttribute('href', visible ? '#eye' : '#eye-off');
+    });
+  }
   let csrf = '', busy = false, required = true, captchaConfig = null;
   function theme(value) {
     document.documentElement.dataset.theme = value;

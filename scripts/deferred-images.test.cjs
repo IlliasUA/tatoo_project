@@ -96,6 +96,15 @@ test('opt-in SVG artwork stays transparent until its load event, including cache
   f.start();
   assert.equal(art.classList.values.has('is-revealed'), true);
 });
+test('opt-in image artwork reveals only after loading', () => {
+  const f = fixture();
+  const art = f.image({ 'data-defer-src': 'composition3-roses.webp', 'data-defer-reveal': 'fade' });
+  f.api.loadWithin(art);
+  assert.equal(art.getAttribute('src'), 'composition3-roses.webp');
+  assert.equal(art.classList.values.has('is-revealed'), false);
+  art.events.load(); f.start();
+  assert.equal(art.classList.values.has('is-revealed'), true);
+});
 test('ordinary SVG artwork keeps its existing behaviour and removed artwork is not revealed', () => {
   const f = fixture();
   const regular = f.image({ 'data-defer-href': 'other.webp' });

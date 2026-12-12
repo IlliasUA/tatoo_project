@@ -11,6 +11,16 @@ function fixture(token, failure = false) {
     return nodes.get(id);
   };
   const form = element('reset-form');
+  const toggles = ['new-password', 'confirm-password'].map(id => ({
+    handlers: {}, attributes: { 'aria-controls': id, 'aria-pressed': 'false', 'aria-label': 'Afficher le mot de passe' },
+    icon: { href: '#eye-off', setAttribute(name, value) { this[name] = value; } },
+    addEventListener(event, callback) { this.handlers[event] = callback; },
+    getAttribute(name) { return this.attributes[name]; },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    querySelector() { return this.icon; },
+  }));
+  form.querySelectorAll = () => toggles;
+  element('new-password').type = element('confirm-password').type = 'password';
   form.elements = [element('new-password'), element('confirm-password'), element('reset-submit')];
   form.elements.password = form.elements[0]; form.elements.passwordConfirmation = form.elements[1];
   form.reportValidity = () => true; form.reset = () => { form.elements.password.value = ''; form.elements.passwordConfirmation.value = ''; };
@@ -29,9 +39,20 @@ function fixture(token, failure = false) {
         json: async () => url.endsWith('/session') ? { csrfToken: 'csrf', turnstile: { required: true, siteKey: 'key' } } : { message: failure ? 'Ce lien a expiré.' : 'Mot de passe modifié.' } };
     },
   });
-  return { element, form, calls, document, storage, removed: () => removed, config: () => config,
+  return { element, form, toggles, calls, document, storage, removed: () => removed, config: () => config,
     submit: () => form.handlers.submit({ preventDefault() {} }) };
 }
+test('each reset password can be shown and hidden independently', () => {
+  const f = fixture('a'.repeat(64));
+  f.toggles[0].handlers.click();
+  assert.equal(f.element('new-password').type, 'text');
+  assert.equal(f.element('confirm-password').type, 'password');
+  assert.equal(f.toggles[0].attributes['aria-pressed'], 'true');
+  assert.equal(f.toggles[0].icon.href, '#eye');
+  f.toggles[0].handlers.click();
+  assert.equal(f.element('new-password').type, 'password');
+  assert.equal(f.toggles[0].icon.href, '#eye-off');
+});
 test('invalid reset links never enable submission or load a session', async () => {
   const f = fixture('bad'); await flush(); assert(f.form.hidden); assert.equal(f.calls.length, 0);
   assert.equal(f.removed(), '/admin/reset-password.html');

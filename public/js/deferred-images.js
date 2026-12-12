@@ -8,21 +8,21 @@
     const src = image.getAttribute('data-defer-src');
     const href = image.getAttribute('data-defer-href');
     const background = image.getAttribute('data-defer-background');
+    if ((src || href) && image.getAttribute('data-defer-reveal') === 'fade') {
+      image.addEventListener('load', () => {
+        // Commit the transparent state even when the image comes from cache.
+        image.getBoundingClientRect?.();
+        requestAnimationFrame(() => {
+          if (image.isConnected) image.classList.add('is-revealed');
+        });
+      }, { once: true });
+    }
     if (src) {
       image.loading = 'eager';
       image.setAttribute('src', src);
       image.removeAttribute('data-defer-src');
     }
     if (href) {
-      if (image.getAttribute('data-defer-reveal') === 'fade') {
-        image.addEventListener('load', () => {
-          // Commit the transparent state even when the SVG image comes from cache.
-          image.getBoundingClientRect?.();
-          requestAnimationFrame(() => {
-            if (image.isConnected) image.classList.add('is-revealed');
-          });
-        }, { once: true });
-      }
       image.setAttribute('href', href);
       image.removeAttribute('data-defer-href');
     }
