@@ -6,9 +6,16 @@ import ContactAttachments from '#services/contact_attachments'
 const retryDelays = [1, 5, 15, 60].map((minutes) => minutes * 60000)
 const retryWindow = 23 * 3600000
 
+export function contactRecipients() {
+  return [...new Set(env.get('CONTACT_TO').split(',').map((address) => address.trim().toLowerCase()))]
+}
+
 export function contactEnabled() {
+  const recipients = contactRecipients()
   return Boolean(
-    env.get('CONTACT_FORM_ENABLED') && env.get('RESEND_API_KEY') && env.get('CONTACT_FROM')
+    env.get('CONTACT_FORM_ENABLED') && env.get('RESEND_API_KEY') && env.get('CONTACT_FROM') &&
+    recipients.length > 0 && recipients.length <= 10 &&
+    recipients.every((address) => /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(address))
   )
 }
 export const topicLabels: Record<string, string> = {
@@ -113,7 +120,7 @@ export default class ContactNotification {
         },
         body: JSON.stringify({
           from: env.get('CONTACT_FROM'),
-          to: [env.get('CONTACT_TO')],
+          to: contactRecipients(),
           reply_to: row.email,
           ...(attachments.length ? { attachments } : {}),
           subject: `[Site Alina] Nouvelle demande — ${topicLabels[row.topic]}`,

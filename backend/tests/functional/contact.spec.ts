@@ -46,6 +46,7 @@ test.group('Contact form', (group) => {
     env.set('CONTACT_STORAGE_MAX_BYTES', 1024 ** 3)
     env.set('CONTACT_STORAGE_MIN_FREE_BYTES', 512 * 1024 ** 2)
     env.set('CONTACT_FROM', 'Site Alina <contact@notify.example.com>')
+    env.set('CONTACT_TO', 'ilija.airdrop@gmail.com, alinastoronina@gmail.com')
     env.set('RESEND_API_KEY', 'test-local-no-real-delivery')
     deliveries = []
     providerFails = false
@@ -219,6 +220,7 @@ test.group('Contact form', (group) => {
     assert.equal(row.notification_status, 'sent')
     assert.equal(deliveries[0].body.reply_to, data.email)
     assert.equal(deliveries[0].body.from, env.get('CONTACT_FROM'))
+    assert.deepEqual(deliveries[0].body.to, ['ilija.airdrop@gmail.com', 'alinastoronina@gmail.com'])
     assert.include(deliveries[0].body.subject, '[Site Alina]')
     assert.isUndefined(deliveries[0].body.html)
   })
