@@ -15,6 +15,10 @@ export const galleryItem = (row: Record<string, any>) => ({
   width: row.width,
   height: row.height,
   pinned: Boolean(row.pinned),
+  homePosition:
+    row.home_position === null || row.home_position === undefined
+      ? null
+      : Number(row.home_position),
   published: true,
 })
 

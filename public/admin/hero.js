@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  globalThis.AlinaAdminHero = { create({ request, onUnauthorized, onLibrary }) {
+  globalThis.AlinaAdminHero = { create({ request, onUnauthorized, onLibrary, onStudio }) {
     const $ = id => document.getElementById(id);
     if (!$('hero-editor')) return { setAuthenticated() {} };
     const make = (tag, text, cls) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; };
@@ -80,13 +80,19 @@
       } catch (error) { if (active && version === epoch) fail(error); }
       finally { if (version === epoch) { busy = false; controls(); } }
     }
-    function show(editor) {
-      $('hero-editor').hidden = !editor; $('gallery-library').hidden = editor;
-      $('gallery-hero-tab').setAttribute('aria-pressed', String(editor)); $('gallery-library-tab').setAttribute('aria-pressed', String(!editor));
-      if (editor && !loaded) load(); else if (!editor && active) onLibrary();
+    function show(section) {
+      $('hero-editor').hidden = section !== 'hero';
+      $('gallery-library').hidden = section !== 'library';
+      $('studio-editor').hidden = section !== 'studio';
+      for (const name of ['library', 'hero', 'studio'])
+        $(`gallery-${name}-tab`).setAttribute('aria-pressed', String(section === name));
+      if (section === 'hero' && !loaded) load();
+      else if (section === 'library' && active) onLibrary();
+      else if (section === 'studio' && active) onStudio();
     }
-    $('gallery-hero-tab').addEventListener('click', () => show(true));
-    $('gallery-library-tab').addEventListener('click', () => show(false));
+    $('gallery-hero-tab').addEventListener('click', () => show('hero'));
+    $('gallery-library-tab').addEventListener('click', () => show('library'));
+    $('gallery-studio-tab').addEventListener('click', () => show('studio'));
     $('hero-reload').addEventListener('click', () => { if (!dirty || confirm(globalThis.AlinaAdminI18n?.translate('Abandonner les modifications non enregistrées ?') || 'Abandonner les modifications non enregistrées ?')) load(); });
     $('hero-device').addEventListener('change', preview);
     for (const [id, axis] of [['hero-crop-x', 'X'], ['hero-crop-y', 'Y']]) $(id).addEventListener('input', () => {
@@ -149,7 +155,7 @@
       active = value;
       if (!value) {
         epoch++; busy = false; loaded = false; dirty = false; revision = 0; items = []; library = []; pendingUpload = null; drag = null; selected = 0;
-        list.replaceChildren(); $('hero-library').replaceChildren(); $('hero-preview-image').removeAttribute('src'); $('hero-upload').value = ''; say(''); show(false); controls();
+        list.replaceChildren(); $('hero-library').replaceChildren(); $('hero-preview-image').removeAttribute('src'); $('hero-upload').value = ''; say(''); show('library'); controls();
       } else if (!$('hero-editor').hidden && !loaded) load();
     } };
   } };

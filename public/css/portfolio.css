@@ -23,35 +23,60 @@
 html.portfolio-viewer-open, body.portfolio-viewer-open { overflow: hidden; }
 .phone.portfolio-viewer-open { overflow-y: hidden; }
 
-@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
-  .gallery-panel {
-    --portfolio-thumbnail-height: clamp(90px, calc((100dvh - var(--header-h) - 200px) / 2), 280px);
-    --portfolio-strip-height: calc(var(--portfolio-thumbnail-height) * 1.5);
-    padding: 32px 0 48px; scroll-margin-top: var(--header-h);
-  }
-  .gallery-panel .gallery-title { margin: 0 0 28px; }
-  .has-moving-strip .portfolio-strip-viewport { overflow: hidden; width: 100%; }
-  .has-moving-strip .gallery-grid {
-    display: flex; gap: 0; width: max-content; margin: 0;
-    animation: portfolio-drift var(--portfolio-duration, 240s) linear infinite;
-  }
-  .portfolio-strip-group { display: flex; gap: 24px; padding-right: 24px; }
-  .has-moving-strip .gallery-card {
-    flex: 0 0 auto; width: calc(var(--portfolio-strip-height) * .755);
-    height: var(--portfolio-strip-height); aspect-ratio: auto; transform: none;
-  }
-  .has-moving-strip.is-viewing .gallery-grid { animation-play-state: paused; }
-  .gallery-actions { display: flex; justify-content: center; padding: 28px 24px 0; }
-  .gallery-actions .gallery-cta { width: 180px; min-height: 44px; height: 44px; font-size: 12px; }
+/* A quiet, editorial selection on the home page; the full portfolio keeps its own grid. */
+.home-page #portfolio .portfolio-strip-viewport {
+  width: min(calc(100% - var(--lower-inline-padding, 16px) - var(--lower-inline-padding, 16px)), var(--lower-content-width, 1200px));
+  margin-inline: auto;
 }
-@keyframes portfolio-drift {
-  from { transform: translate3d(0,0,0); }
-  to { transform: translate3d(-50%,0,0); }
+.home-page #portfolio .gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.home-page #portfolio .gallery-card {
+  height: auto;
+  aspect-ratio: 3 / 4;
+  transform: none;
+  border: 1px solid rgba(200,192,204,.16);
+  border-radius: 12px;
+  background: #17111d;
+}
+.home-page #portfolio .gallery-card:first-child {
+  grid-column: span 2;
+  height: clamp(300px, 105vw, 520px);
+  aspect-ratio: auto;
+}
+.home-page #portfolio.gallery-reveal-enabled .gallery-card {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+.home-page #portfolio.gallery-reveal-enabled .gallery-card.is-revealed {
+  opacity: 1;
+  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .has-moving-strip .gallery-grid { animation: none; }
-  .has-moving-strip .portfolio-strip-viewport { overflow-x: auto; }
-  .portfolio-strip-group[data-portfolio-clone] { display: none; }
+  .home-page #portfolio.gallery-reveal-enabled .gallery-card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+.home-page #portfolio .gallery-actions { justify-content: center; padding-top: 28px; }
+.home-page #portfolio .gallery-cta { min-height: 44px; height: 44px; font-size: 12px; }
+@media (min-width: 768px) {
+  .home-page #portfolio { scroll-margin-top: var(--header-h); }
+  .home-page #portfolio .gallery-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: clamp(170px, 25vw, 270px);
+    gap: 14px;
+  }
+  .home-page #portfolio .gallery-card { height: 100%; aspect-ratio: auto; }
+  .home-page #portfolio .gallery-card:first-child { grid-column: span 2; grid-row: span 2; height: 100%; }
+}
+@media (min-width: 1200px) {
+  .home-page #portfolio .gallery-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 /* Dedicated all-works page, sharing the same catalogue and zoom viewer. */
 .portfolio-page .alina-stage { padding: 0; min-height: 100dvh; place-items: stretch; }
@@ -71,7 +96,6 @@ html.portfolio-viewer-open, body.portfolio-viewer-open { overflow: hidden; }
 }
 @media (max-width: 420px) { .portfolio-viewer-frame { height: calc(100dvh - 24px); } }
 
-.portfolio-strip-controls { display: none; }
 .portfolio-viewer .portfolio-image-nav {
   display: block; position: absolute; z-index: 3; top: 50%; transform: translateY(-50%);
   width: 44px; height: 44px; padding: 0; border: 1px solid rgba(200,192,204,.4);
@@ -79,21 +103,8 @@ html.portfolio-viewer-open, body.portfolio-viewer-open { overflow: hidden; }
 }
 [data-image-prev] { left: 8px; }
 [data-image-next] { right: 8px; }
-@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
-  .has-moving-strip .portfolio-strip-viewport { touch-action: pan-y; cursor: grab; }
-  .has-moving-strip.is-strip-dragging .portfolio-strip-viewport { cursor: grabbing; }
-  .has-moving-strip .portfolio-strip-controls { display: contents; }
-  .portfolio-strip-controls button {
-    position: absolute; z-index: 3; top: 50%; transform: translateY(-50%);
-    width: 44px; height: 44px; padding: 0; border: 1px solid rgba(200,192,204,.4);
-    border-radius: 50%; background: rgba(15,10,20,.8); color: #e7dfeb; font: 32px/1 sans-serif; cursor: pointer;
-  }
-  .portfolio-strip-controls button:focus-visible { outline: 2px solid #d497e6; outline-offset: 3px; }
-  [data-strip-prev] { left: 12px; }
-  [data-strip-next] { right: 12px; }
-}
 
-/* Isolate the wide moving track from the page's intrinsic layout width. */
+/* Keep the gallery within the page's intrinsic layout width. */
 .alina-stage { grid-template-columns: minmax(0, 1fr); }
 .phone-shell, .phone, .gallery-panel { min-width: 0; max-width: 100%; }
 .portfolio-strip-viewport { width: 100%; min-width: 0; max-width: 100%; contain: inline-size; }

@@ -60,7 +60,7 @@
     let response;
     try { response = await fetch(`/api/admin/${path}`, {
       method: method || (data ? 'POST' : 'GET'), credentials: 'same-origin', cache: 'no-store',
-      signal: AbortSignal.timeout(multipart ? 60000 : 15000),
+      signal: AbortSignal.timeout(multipart ? 120000 : 15000),
       headers: data ? { ...(!multipart ? { 'Content-Type': 'application/json' } : {}), 'X-Admin-CSRF': csrf } : {},
       ...(data ? { body: multipart ? data : JSON.stringify(data) } : {}),
     });

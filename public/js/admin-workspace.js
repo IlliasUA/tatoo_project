@@ -10,9 +10,10 @@
     const time = value => globalThis.AlinaAdminI18n?.formatTime(value) || new Date(value).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
     let active = false, epoch = 0, selectedTab = 'statistics', period = '30', page = 1, pages = 1, filter = 'received', dateFrom = '', dateTo = '', currentMessage = null;
     let photos = [], photoId = null, galleryBusy = false, messageBusy = false, messageLoad = 0, galleryLoad = 0, statsLoad = 0, toastTimer;
-    let upload = null;
+    let upload = null, homeReplaceId = null;
     const messageLabels = new Map();
-    const heroEditor = globalThis.AlinaAdminHero?.create({ request, onUnauthorized, onLibrary: () => loadGallery() });
+    const heroEditor = globalThis.AlinaAdminHero?.create({ request, onUnauthorized, onLibrary: () => loadGallery(), onStudio: () => studioEditor?.load() });
+    const studioEditor = globalThis.AlinaAdminStudio?.create({ request, onUnauthorized });
     const maintenance = globalThis.AlinaAdminMaintenance?.create({ request, onUnauthorized, onSettings: () => tab('settings') });
     let unreadTimer, unreadLoad = 0;
     let diskTimer, diskLoad = 0, diskData = null;
@@ -123,10 +124,11 @@
       $('disk-progress').value = 0; $('disk-progress').removeAttribute('data-level'); $('disk-updated').removeAttribute('datetime'); $('disk-status').textContent = '';
       clearTimeout(unreadTimer); unreadLoad++; $('nav-unread').hidden = true; $('nav-unread').textContent = '';
       heroEditor?.setAuthenticated(false);
-      epoch++; active = false; photos = []; currentMessage = null; photoId = null; upload = null; messageLabels.clear();
-      for (const id of ['message-list', 'message-contacts', 'message-attachments', 'gallery-grid']) $(id).replaceChildren();
+      studioEditor?.setAuthenticated(false);
+      epoch++; active = false; photos = []; currentMessage = null; photoId = null; upload = null; homeReplaceId = null; messageLabels.clear();
+      for (const id of ['message-list', 'message-contacts', 'message-attachments', 'gallery-grid', 'gallery-home-list', 'home-replace-grid']) $(id).replaceChildren();
       for (const id of ['detail-name', 'detail-topic', 'detail-text', 'detail-received', 'message-error', 'messages-status', 'gallery-status']) $(id).textContent = '';
-      for (const id of ['photo-dialog', 'message-delete-dialog', 'message-archive-dialog']) if ($(id).open) $(id).close();
+      for (const id of ['photo-dialog', 'home-replace-dialog', 'message-delete-dialog', 'message-archive-dialog']) if ($(id).open) $(id).close();
       $('archive-retention-note').textContent = '';
       $('detail-received').removeAttribute('data-admin-datetime');
       $('selected-photo').removeAttribute('src'); $('photo-location').textContent = ''; $('photo-delete-description').textContent = '';
@@ -389,7 +391,7 @@
       document.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.id !== name; });
       if (name === 'statistics') stats();
       if (name === 'messages') { currentMessage = null; filter = 'received'; page = 1; selectMessageFilter(); $('message-date-filter').hidden = false; $('message-detail').hidden = true; $('message-list').hidden = false; $('message-pages').hidden = false; loadMessages(); }
-      if (name === 'gallery') loadGallery();
+      if (name === 'gallery') { loadGallery(); studioEditor?.load(); }
     }
     document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => tab(button.dataset.tab)));
     document.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', () => {
@@ -537,25 +539,111 @@
       } catch (error) { if (version === epoch) { $('message-delete-dialog').close(); fail(error); } }
       finally { messageBusy = false; $('confirm-message-delete').disabled = false; }
     });
+    const homePhotos = () => photos.filter(photo => photo.pinned).sort((a, b) => (a.homePosition ?? 999) - (b.homePosition ?? 999));
     function renderGallery() {
+      const selected = homePhotos();
+      $('gallery-home-count').textContent = `${selected.length}/9`;
+      $('gallery-home-list').replaceChildren(...selected.map((photo, index) => {
+        const row = make('div', undefined, 'media-order-row'); row.dataset.mediaId = String(photo.id);
+        const handle = make('button', '↕', 'media-drag-handle'); handle.type = 'button'; handle.disabled = galleryBusy;
+        handle.setAttribute('aria-label', `Maintenir et déplacer la photo nº ${index + 1}`);
+        handle.addEventListener('keydown', event => { if (!galleryBusy && ['ArrowUp', 'ArrowDown'].includes(event.key)) { event.preventDefault(); moveHome(index, index + (event.key === 'ArrowUp' ? -1 : 1)); } });
+        const preview = make('div', undefined, 'media-order-preview');
+        const image = make('img'); image.src = `/${photo.src}`; image.alt = ''; image.loading = 'lazy';
+        const number = make('span', String(index + 1), 'media-order-number'); number.setAttribute('data-no-i18n', ''); preview.append(image, number);
+        const title = make('strong', index === 0 ? 'Grande photo' : `Photo nº ${index + 1}`, 'media-order-title');
+        const actions = make('div', undefined, 'media-controls');
+        const replace = make('button', 'Remplacer', 'text-button'); replace.type = 'button'; replace.disabled = galleryBusy;
+        replace.addEventListener('click', () => openHomeReplacement(photo.id));
+        const remove = make('button', 'Retirer', 'text-button'); remove.type = 'button'; remove.disabled = galleryBusy;
+        remove.addEventListener('click', () => removeHome(photo.id));
+        actions.append(replace, remove); row.append(handle, preview, title, actions); return row;
+      }));
       $('gallery-grid').replaceChildren(...photos.map(photo => {
         const card = make('button', undefined, 'photo-card'); card.type = 'button';
         const image = make('img'); image.src = `/${photo.src}`; image.alt = photo.alt; image.loading = 'lazy';
         card.setAttribute('aria-label', photo.pinned ? 'Photographie visible sur l’accueil' : 'Photographie uniquement dans la galerie');
-        const label = make('small', photo.pinned ? 'Sur l’accueil' : 'Galerie uniquement', `photo-badge${photo.pinned ? ' on-home' : ''}`);
+        const label = make('small', photo.pinned ? `Nº ${photo.homePosition} sur l’accueil` : 'Galerie uniquement', `photo-badge${photo.pinned ? ' on-home' : ''}`);
         const dots = make('span', '···'); dots.setAttribute('aria-hidden', 'true'); card.append(image, label, dots);
         card.addEventListener('click', () => { photoId = photo.id; placement(); $('photo-dialog').showModal(); }); return card;
       }));
     }
+    function renderHomeReplacementOptions() {
+      $('home-replace-grid').replaceChildren(...photos.filter(photo => !photo.pinned).map(photo => {
+        const button = make('button', undefined, 'home-replace-choice'); button.type = 'button'; button.disabled = galleryBusy;
+        button.setAttribute('aria-label', `Choisir cette photo pour l’accueil`);
+        const image = make('img'); image.src = `/${photo.src}`; image.alt = photo.alt; image.loading = 'lazy';
+        button.append(image); button.addEventListener('click', () => replaceHome(photo, homeReplaceId)); return button;
+      }));
+    }
+    function openHomeReplacement(id) {
+      if (galleryBusy) return;
+      homeReplaceId = id; $('home-replace-status').textContent = '';
+      renderHomeReplacementOptions(); $('home-replace-dialog').showModal();
+    }
+    async function saveHome(ids, message = 'Ordre enregistré.') {
+      const version = epoch;
+      const result = await request('gallery/home', { ids }, 'PUT');
+      if (!active || version !== epoch) return null;
+      photos = result.items; $('gallery-home-status').textContent = message;
+      renderGallery(); return result;
+    }
+    async function replaceHome(photo, sourceId) {
+      if (galleryBusy || !sourceId) return;
+      const version = epoch; lockGallery(true); $('home-replace-status').textContent = 'Enregistrement…';
+      try {
+        const selected = homePhotos(); const index = selected.findIndex(item => item.id === sourceId);
+        if (index < 0) throw new Error('Cette photographie n’est plus sur l’accueil.');
+        selected[index] = photo; const saved = await saveHome(selected.map(item => item.id), 'Photo remplacée sur l’accueil.');
+        if (!saved) return;
+        if (!active || version !== epoch) return;
+        $('home-replace-dialog').close(); homeReplaceId = null; toast('Photo remplacée sur l’accueil.');
+      } catch (error) { if (version === epoch) fail(error, 'home-replace-status'); }
+      finally { lockGallery(false); }
+    }
+    async function removeHome(id) {
+      if (galleryBusy) return;
+      const version = epoch; lockGallery(true); $('gallery-home-status').textContent = 'Enregistrement…';
+      try { await saveHome(homePhotos().filter(photo => photo.id !== id).map(photo => photo.id), 'Photo retirée de l’accueil et conservée dans la galerie.');
+        if (active && version === epoch) toast('Photo conservée dans la galerie.');
+      } catch (error) { if (version === epoch) fail(error, 'gallery-home-status'); }
+      finally { lockGallery(false); }
+    }
+    async function moveHome(from, to) {
+      if (galleryBusy || to < 0 || to >= homePhotos().length) return;
+      const selected = homePhotos();
+      const [moved] = selected.splice(from, 1); selected.splice(to, 0, moved);
+      return saveHomeOrder(selected.map(photo => photo.id));
+    }
+    async function saveHomeOrder(ids) {
+      if (galleryBusy) return;
+      const version = epoch; lockGallery(true); $('gallery-home-status').textContent = 'Enregistrement…';
+      try {
+        await saveHome(ids);
+        if (!active || version !== epoch) return;
+      } catch (error) { if (version === epoch) fail(error, 'gallery-home-status'); }
+      finally { lockGallery(false); }
+    }
+    globalThis.AlinaAdminMediaOrder?.attach($('gallery-home-list'), {
+      busy: () => galleryBusy,
+      onDrop: ids => saveHomeOrder(ids.map(Number)),
+      onCancel: renderGallery,
+      relabel: rows => rows.forEach((row, index) => {
+        row.querySelector('.media-order-number').textContent = String(index + 1);
+        row.querySelector('.media-order-title').textContent = index === 0 ? 'Grande photo' : `Photo nº ${index + 1}`;
+        row.querySelector('.media-drag-handle').setAttribute('aria-label', `Maintenir et déplacer la photo nº ${index + 1}`);
+      }),
+    });
     function placement() {
       const photo = currentPhoto(); if (!photo) return;
       $('selected-photo').src = `/${photo.src}`; $('selected-photo').hidden = false;
-      $('photo-location').textContent = photo.pinned ? 'Visible sur la page d’accueil' : 'Visible uniquement dans la galerie';
+      $('photo-location').textContent = photo.pinned ? `Nº ${photo.homePosition} sur la page d’accueil` : photos.filter(item => item.pinned).length >= 9 ? 'Neuf photos sont déjà sur l’accueil. Retirez-en une avant d’ajouter celle-ci.' : 'Visible uniquement dans la galerie';
       $('photo-location').className = `location-label${photo.pinned ? ' on-home' : ''}`;
       $('toggle-home-photo').textContent = photo.pinned ? 'Retirer de l’accueil' : 'Afficher sur l’accueil';
+      $('toggle-home-photo').disabled = galleryBusy || (!photo.pinned && photos.filter(item => item.pinned).length >= 9);
       $('photo-actions').hidden = false; $('photo-placement').hidden = false; $('photo-delete-confirm').hidden = true;
     }
-    function lockGallery(value) { galleryBusy = value; for (const id of ['add-photo', 'toggle-home-photo', 'delete-photo', 'confirm-photo-delete', 'cancel-photo-delete']) $(id).disabled = value; }
+    function lockGallery(value) { galleryBusy = value; for (const id of ['add-photo', 'toggle-home-photo', 'delete-photo', 'confirm-photo-delete', 'cancel-photo-delete', 'home-replace-upload', 'home-replace-cancel']) $(id).disabled = value; if (!value && currentPhoto() && $('photo-dialog').open) placement(); renderGallery(); if ($('home-replace-dialog').open) renderHomeReplacementOptions(); }
     async function loadGallery() {
       const version = epoch, load = ++galleryLoad; $('gallery-status').textContent = 'Chargement…';
       try {
@@ -565,10 +653,14 @@
     }
     $('close-photo').addEventListener('click', () => { if (!galleryBusy) $('photo-dialog').close(); });
     $('photo-dialog').addEventListener('cancel', event => { if (galleryBusy) event.preventDefault(); });
+    $('home-replace-cancel').addEventListener('click', () => { if (!galleryBusy) $('home-replace-dialog').close(); });
+    $('home-replace-dialog').addEventListener('cancel', event => { if (galleryBusy) event.preventDefault(); });
+    $('home-replace-dialog').addEventListener('close', () => { homeReplaceId = null; $('home-replace-status').textContent = ''; });
+    $('home-replace-upload').addEventListener('click', () => { if (!galleryBusy) $('photo-upload').click(); });
     $('toggle-home-photo').addEventListener('click', async () => {
       const photo = currentPhoto(); if (!photo || galleryBusy) return; const version = epoch; lockGallery(true);
       try { const result = await request(`gallery/${photo.id}`, { pinned: !photo.pinned }, 'PATCH'); if (!active || version !== epoch) return;
-        photos = photos.map(item => item.id === photo.id ? result.item : item); placement(); renderGallery(); toast(result.item.pinned ? 'Photo ajoutée à l’accueil.' : 'Photo conservée uniquement dans la galerie.');
+        await loadGallery(); placement(); toast(result.item.pinned ? 'Photo ajoutée à l’accueil.' : 'Photo conservée uniquement dans la galerie.');
       } catch (error) { if (version === epoch) fail(error); } finally { lockGallery(false); }
     });
     $('delete-photo').addEventListener('click', () => { const photo = currentPhoto(); if (!photo || galleryBusy) return;
@@ -579,7 +671,7 @@
     $('confirm-photo-delete').addEventListener('click', async () => {
       const photo = currentPhoto(); if (!photo || galleryBusy) return; const version = epoch; lockGallery(true);
       try { await request(`gallery/${photo.id}`, { confirmation: String(photo.id) }, 'DELETE'); if (!active || version !== epoch) return;
-        photos = photos.filter(item => item.id !== photo.id); renderGallery(); $('photo-dialog').close(); $('selected-photo').removeAttribute('src'); photoId = null;
+        photos = photos.filter(item => item.id !== photo.id); renderGallery(); $('photo-dialog').close(); $('selected-photo').removeAttribute('src'); photoId = null; await loadGallery();
         toast('Photo supprimée de la galerie.', 'deleted'); $('add-photo').focus();
       } catch (error) { if (version === epoch) fail(error); } finally { lockGallery(false); }
     });
@@ -587,19 +679,27 @@
       if (!upload || galleryBusy) return; const version = epoch; lockGallery(true); $('gallery-status').textContent = 'Ajout en cours…';
       const data = new FormData(); data.set('photo', upload.file); data.set('uploadId', upload.id);
       try { const result = await request('gallery', data); if (!active || version !== epoch) return;
-        photos = [result.item, ...photos.filter(item => item.id !== result.item.id)]; renderGallery(); upload = null; $('gallery-status').textContent = ''; toast('Photo ajoutée à la galerie.', 'success');
-      } catch (error) { if (version === epoch) { fail(error, 'gallery-status'); if (upload) { const retry = make('button', 'Réessayer', 'text-button'); retry.type = 'button'; retry.addEventListener('click', sendPhoto); $('gallery-status').append(' ', retry); } } }
+        photos = [result.item, ...photos.filter(item => item.id !== result.item.id)]; renderGallery();
+        if (upload.replaceHomeId) {
+          const selected = homePhotos(); const index = selected.findIndex(photo => photo.id === upload.replaceHomeId);
+          if (index < 0) throw new Error('Cette photographie n’est plus sur l’accueil.');
+          selected[index] = result.item;
+          if (!await saveHome(selected.map(photo => photo.id), 'Photo remplacée sur l’accueil.')) return;
+          $('home-replace-dialog').close(); toast('Photo remplacée sur l’accueil.', 'success');
+        } else toast('Photo ajoutée à la galerie.', 'success');
+        upload = null; $('gallery-status').textContent = '';
+      } catch (error) { if (version === epoch) { const status = upload?.replaceHomeId ? 'home-replace-status' : 'gallery-status'; fail(error, status); if (upload) { const retry = make('button', 'Réessayer', 'text-button'); retry.type = 'button'; retry.addEventListener('click', sendPhoto); $(status).append(' ', retry); } } }
       finally { lockGallery(false); }
     }
-    $('add-photo').addEventListener('click', () => { if (!galleryBusy) $('photo-upload').click(); });
+    $('add-photo').addEventListener('click', () => { if (!galleryBusy) { homeReplaceId = null; $('photo-upload').click(); } });
     $('photo-upload').addEventListener('change', () => {
       const file = $('photo-upload').files?.[0]; $('photo-upload').value = ''; if (!file || galleryBusy) return;
       if (!(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(file.type) || ((!file.type || file.type === 'application/octet-stream') && /\.hei[cf]$/i.test(file.name))) || file.size > 20 * 1024 ** 2) { toast('Utilisez une photo JPG, PNG, WebP ou HEIC de 20 Mo maximum.', 'deleted'); return; }
-      upload = { file, id: crypto.randomUUID() }; sendPhoto();
+      upload = { file, id: crypto.randomUUID(), replaceHomeId: $('home-replace-dialog').open ? homeReplaceId : null }; sendPhoto();
     });
     let pendingRequest = typeof location !== 'undefined' ? /^#request=([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.exec(location.hash || '')?.[1] : null;
     return { setAuthenticated(value) { if (!value) clear(); else {
-      active = true; heroEditor?.setAuthenticated(true); maintenance?.setAuthenticated(true); refreshUnread();
+      active = true; heroEditor?.setAuthenticated(true); studioEditor?.setAuthenticated(true); maintenance?.setAuthenticated(true); refreshUnread();
       if (pendingRequest) { const id = pendingRequest; pendingRequest = null; tab('messages'); showMessage(id); }
       else tab(selectedTab);
     } } };

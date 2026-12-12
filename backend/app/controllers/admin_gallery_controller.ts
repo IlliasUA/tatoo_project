@@ -143,9 +143,79 @@ export default class AdminGalleryController {
     if (!validId(id)) return missing(ctx)
     if (typeof pinned !== 'boolean')
       return ctx.response.badRequest({ message: 'Choisissez où afficher la photo.' })
-    const changed = await db.from('gallery_images').where('id', id).update({ pinned })
-    if (!changed && !(await db.from('gallery_images').where('id', id).first())) return missing(ctx)
-    return { item: galleryItem(await db.from('gallery_images').where('id', id).firstOrFail()) }
+    const row = await db.transaction(async (trx) => {
+      await trx.from('gallery_images').orderBy('id').forUpdate()
+      const current = await trx.from('gallery_images').where('id', id).first()
+      if (!current) return null
+      if (Boolean(current.pinned) === pinned) return current
+      if (pinned) {
+        const selected = await trx
+          .from('gallery_images')
+          .where('pinned', true)
+          .orderBy('home_position')
+        if (selected.length >= 9) return 'full'
+        await trx
+          .from('gallery_images')
+          .where('id', id)
+          .update({ pinned: true, home_position: selected.length + 1 })
+      } else {
+        await trx
+          .from('gallery_images')
+          .where('id', id)
+          .update({ pinned: false, home_position: null })
+        const selected = await trx
+          .from('gallery_images')
+          .where('pinned', true)
+          .orderBy('home_position')
+        for (const [index, item] of selected.entries())
+          await trx
+            .from('gallery_images')
+            .where('id', item.id)
+            .update({ home_position: index + 1 })
+      }
+      return trx.from('gallery_images').where('id', id).first()
+    })
+    if (row === 'full')
+      return ctx.response.unprocessableEntity({
+        message: 'Neuf photos maximum sur l’accueil. Retirez-en une avant d’en ajouter une autre.',
+      })
+    if (!row) return missing(ctx)
+    return { item: galleryItem(row) }
+  }
+  async home(ctx: HttpContext) {
+    if (!(await administrator(ctx))) return denied(ctx)
+    const ids = ctx.request.input('ids')
+    if (
+      !Array.isArray(ids) ||
+      ids.length > 9 ||
+      new Set(ids.map(String)).size !== ids.length ||
+      !ids.every((id) => validId(String(id)))
+    )
+      return ctx.response.badRequest({ message: 'Choisissez au maximum neuf photos distinctes.' })
+    const result = await db.transaction(async (trx) => {
+      await trx.from('gallery_images').orderBy('id').forUpdate()
+      const rows = ids.length ? await trx.from('gallery_images').whereIn('id', ids.map(String)) : []
+      if (rows.length !== ids.length) return null
+      await trx
+        .from('gallery_images')
+        .where('pinned', true)
+        .update({ pinned: false, home_position: null })
+      for (const [index, id] of ids.entries())
+        await trx
+          .from('gallery_images')
+          .where('id', String(id))
+          .update({ pinned: true, home_position: index + 1 })
+      return trx
+        .from('gallery_images')
+        .orderBy('created_at', 'desc')
+        .orderBy('id', 'desc')
+        .limit(500)
+    })
+    if (!result)
+      return ctx.response.notFound({
+        message: 'Une photographie sélectionnée n’est plus disponible.',
+      })
+    return { items: result.map(galleryItem) }
   }
   async destroy(ctx: HttpContext) {
     if (!(await administrator(ctx))) return denied(ctx)
@@ -164,6 +234,17 @@ export default class AdminGalleryController {
           .onConflict('storage_key')
           .ignore()
       await trx.from('gallery_images').where('id', id).delete()
+      if (row.pinned) {
+        const selected = await trx
+          .from('gallery_images')
+          .where('pinned', true)
+          .orderBy('home_position')
+        for (const [index, item] of selected.entries())
+          await trx
+            .from('gallery_images')
+            .where('id', item.id)
+            .update({ home_position: index + 1 })
+      }
       return row
     })
     if (removed === 'in-slideshow')

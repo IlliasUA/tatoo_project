@@ -35,16 +35,18 @@
 <meta name="twitter:image" content="https://alina-storonina.fr/images/social-preview-v1.jpg">
 <meta name="twitter:image:alt" content="Alina Storonina, tatoueuse à Montpellier — tatouages sur mesure.">
 <!-- /Social preview -->
-<link rel="stylesheet" href="css/home.css?v=22">
+<link rel="stylesheet" href="css/home.css?v=27">
 <link rel="stylesheet" href="css/hero-slideshow.css?v=1">
   <link rel="stylesheet" href="css/reviews.css?v=7">
   <script src="js/reviews.js?v=5" defer></script>
+  <link rel="stylesheet" href="css/video-strip.css?v=2">
+  <script src="js/video-strip.js?v=3" defer></script>
   <link rel="stylesheet" href="css/faq.css?v=2">
   <script src="js/faq.js?v=4" defer></script>
   <link rel="stylesheet" href="css/landscape-home.css?v=12">
   <link rel="stylesheet" href="css/responsive-home.css?v=60">
-  <link rel="stylesheet" href="css/portfolio.css?v=10">
-  <script src="js/portfolio.js?v=11" defer></script>
+  <link rel="stylesheet" href="css/portfolio.css?v=14">
+  <script src="js/portfolio.js?v=15" defer></script>
   <link rel="stylesheet" href="css/language-glass.css?v=1">
   <link rel="stylesheet" href="css/drawer-glass.css?v=6">
   <link rel="stylesheet" href="css/interactive-hover.css?v=5">
@@ -247,9 +249,6 @@
 
     <section class="gallery-panel" id="portfolio" data-portfolio-source="/api/gallery" aria-labelledby="gallery-title">
       <h2 class="gallery-title" id="gallery-title">MES RÉALISATIONS</h2>
-      <div class="rose-composition" aria-hidden="true">
-        <img data-defer-src="images/composition3-roses.webp" data-defer-reveal="fade" width="2103" height="748" alt="" decoding="async" data-defer-section="#portfolio"><noscript><img src="images/composition3-roses.webp" width="2103" height="748" alt="" decoding="async" loading="lazy"></noscript>
-      </div>
       <div class="portfolio-strip-viewport">
       <div class="gallery-grid">
         <button class="gallery-card" type="button">
@@ -279,24 +278,6 @@
         <button class="gallery-card" type="button">
           <img data-defer-src="images/reel-preview-09.webp" width="676" height="1194" alt="Tatouage réalisé par Alina — réalisation 9" loading="lazy" decoding="async" data-defer-section="#portfolio"><noscript><img src="images/reel-preview-09.webp" width="676" height="1194" alt="Tatouage réalisé par Alina — réalisation 9" loading="lazy" decoding="async"></noscript>
         </button>
-        <button class="gallery-card" type="button">
-          <img data-defer-src="images/reel-preview-10.jpg" width="816" height="1448" alt="Tatouage réalisé par Alina — réalisation 10" loading="lazy" decoding="async" data-defer-section="#portfolio"><noscript><img src="images/reel-preview-10.jpg" width="816" height="1448" alt="Tatouage réalisé par Alina — réalisation 10" loading="lazy" decoding="async"></noscript>
-        </button>
-        <button class="gallery-card" type="button">
-          <img data-defer-src="images/reel-preview-11.jpg" width="816" height="1448" alt="Tatouage réalisé par Alina — réalisation 11" loading="lazy" decoding="async" data-defer-section="#portfolio"><noscript><img src="images/reel-preview-11.jpg" width="816" height="1448" alt="Tatouage réalisé par Alina — réalisation 11" loading="lazy" decoding="async"></noscript>
-        </button>
-        <button class="gallery-card" type="button">
-          <img data-defer-src="images/reel-preview-12.webp" width="676" height="1194" alt="Tatouage réalisé par Alina — réalisation 12" loading="lazy" decoding="async" data-defer-section="#portfolio"><noscript><img src="images/reel-preview-12.webp" width="676" height="1194" alt="Tatouage réalisé par Alina — réalisation 12" loading="lazy" decoding="async"></noscript>
-        </button>
-        <button class="gallery-card" type="button">
-          <img data-defer-src="images/reel-preview-13.jpg" width="867" height="1538" alt="Tatouage réalisé par Alina — réalisation 13" loading="lazy" decoding="async" data-defer-section="#portfolio"><noscript><img src="images/reel-preview-13.jpg" width="867" height="1538" alt="Tatouage réalisé par Alina — réalisation 13" loading="lazy" decoding="async"></noscript>
-        </button>
-        <button class="gallery-card" type="button">
-          <img data-defer-src="images/reel-preview-14.jpg" width="816" height="1448" alt="Tatouage réalisé par Alina — réalisation 14" loading="lazy" decoding="async" data-defer-section="#portfolio"><noscript><img src="images/reel-preview-14.jpg" width="816" height="1448" alt="Tatouage réalisé par Alina — réalisation 14" loading="lazy" decoding="async"></noscript>
-        </button>
-        <button class="gallery-card" type="button">
-          <img data-defer-src="images/reel-preview-15.jpg" width="848" height="1506" alt="Tatouage réalisé par Alina — réalisation 15" loading="lazy" decoding="async" data-defer-section="#portfolio"><noscript><img src="images/reel-preview-15.jpg" width="848" height="1506" alt="Tatouage réalisé par Alina — réalisation 15" loading="lazy" decoding="async"></noscript>
-        </button>
       </div>
       </div>
       <div class="gallery-actions">
@@ -314,6 +295,17 @@
         </div>
       </div>
       <p class="reviews-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <section class="film-strip" id="tatouages-en-mouvement" aria-label="Courtes vidéos de tatouages" hidden>
+      <div class="film-strip-inner">
+        <div class="film-strip-viewport">
+          <div class="film-strip-track" aria-hidden="true">
+            <div class="film-strip-group">
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="steps-panel" id="tatouage-process" aria-labelledby="steps-title">
@@ -406,9 +398,6 @@
       </article>
     </section>
 
-    <div class="paw-composition" aria-hidden="true">
-      <img data-defer-src="images/composition4-paw-gradients-v2.webp" alt="" decoding="async" width="1377" height="1142" data-defer-section="#contact"><noscript><img src="images/composition4-paw-gradients-v2.webp" alt="" decoding="async" width="1377" height="1142" loading="lazy"></noscript>
-    </div>
     <section class="contact-panel" id="contact" aria-labelledby="contact-title">
       <h2 class="contact-title" id="contact-title">Contact</h2>
       <p class="contact-intro">Une question, un projet&nbsp;? Écrivez-moi sur Instagram ou WhatsApp.</p>
@@ -434,6 +423,10 @@
       </div>
     </section>
 
+    <div class="footer-roses" aria-hidden="true">
+      <img data-defer-src="images/composition3-roses.webp" data-defer-reveal="fade" width="2103" height="748" alt="" decoding="async" data-defer-section="#contact"><noscript><img src="images/composition3-roses.webp" width="2103" height="748" alt="" decoding="async" loading="lazy"></noscript>
+    </div>
+
     <footer class="legal-footer" aria-label="Informations légales">
       <div class="legal-footer-items">
         <p><a href="mentions-legales.html">Mentions légales</a></p>
@@ -452,7 +445,7 @@
 
 <script src="js/deferred-images.js?v=4"></script>
 <script src="js/hero-slideshow.js?v=4"></script>
-<script src="js/home.js?v=21"></script>
+<script src="js/home.js?v=22"></script>
 <script src="js/home-menu.js?v=3"></script>
 <dialog class="portfolio-viewer" id="portfolio-viewer" aria-label="Aperçu de la réalisation">
   <div class="portfolio-viewer-frame">

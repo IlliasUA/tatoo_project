@@ -13,7 +13,9 @@
     if (language === 'fr') return value;
     const source = normalize(value), en = language === 'en';
     if (dictionary[source]?.[language]) return dictionary[source][language];
-    let match = source.match(/^Tatouage réalisé par Alina — réalisation (\d+)$/);
+    let match = source.match(/^(Photo|Vidéo) nº (\d+)$/);
+    if (match) return en ? `${match[1] === 'Photo' ? 'Photo' : 'Video'} no. ${match[2]}` : `${match[1] === 'Photo' ? 'Фото' : 'Ролик'} № ${match[2]}`;
+    match = source.match(/^Tatouage réalisé par Alina — réalisation (\d+)$/);
     if (match) return en ? `Tattoo by Alina — work ${match[1]}` : `Татуировка Алины — работа ${match[1]}`;
     match = source.match(/^Référence (\d+)$/);
     if (match) return en ? `Reference ${match[1]}` : `Пример ${match[1]}`;

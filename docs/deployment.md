@@ -80,6 +80,10 @@ Service Worker разрешён только на `/admin/`; вне админк
 Не копируйте целиком локальный nginx поверх серверного без сверки: на сервере
 могут отличаться forwarded-заголовки и настройки HTTPS. Проверка нового файла:
 
+Для загрузки мини-видео через админку хостовый nginx также должен пропускать
+`POST /api/admin/studio/videos` до backend с `client_max_body_size 21m` и
+`proxy_read_timeout 120s`. Контейнерный nginx уже настроен на эти значения.
+
 ```sh
 sudo docker compose run --rm --no-deps -T preview nginx -t
 ```

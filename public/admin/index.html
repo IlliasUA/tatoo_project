@@ -12,15 +12,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Alina Admin">
   <title>Administration — Alina Storonina</title>
-  <script src="/js/admin-locales.js?v=20" defer></script>
-  <script src="/js/admin-i18n.js?v=1" defer></script>
-  <link rel="stylesheet" href="/css/admin-workspace.css?v=50">
-  <script src="/admin/hero.js?v=4" defer></script>
+  <script src="/js/admin-locales.js?v=23" defer></script>
+  <script src="/js/admin-i18n.js?v=2" defer></script>
+  <link rel="stylesheet" href="/css/admin-workspace.css?v=53">
+  <script src="/admin/hero.js?v=5" defer></script>
+  <script src="/admin/media-order.js?v=1" defer></script>
+  <script src="/admin/studio.js?v=3" defer></script>
   <script src="/admin/maintenance.js?v=1" defer></script>
-  <script src="/js/admin-workspace.js?v=38" defer></script>
+  <script src="/js/admin-workspace.js?v=41" defer></script>
   <script src="/js/contact-turnstile.js?v=2" defer></script>
   <script src="/admin/push.js?v=1" defer></script>
-  <script src="/js/admin.js?v=11" defer></script>
+  <script src="/js/admin.js?v=12" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -124,8 +126,15 @@
         <div class="gallery-sections" role="group" aria-label="Sections de la galerie">
           <button type="button" id="gallery-library-tab" aria-pressed="true">Photographies</button>
           <button type="button" id="gallery-hero-tab" aria-pressed="false">Écran d’accueil</button>
+          <button type="button" id="gallery-studio-tab" aria-pressed="false">Mini-vidéos</button>
         </div>
         <div id="gallery-library">
+          <section class="gallery-home-editor" aria-labelledby="gallery-home-title">
+            <h3 id="gallery-home-title">Photos sur l’accueil <span id="gallery-home-count" data-no-i18n></span></h3>
+            <p class="muted">La photo nº 1 est la grande image. Les huit suivantes apparaissent à droite. Maintenez ↕ pour déplacer une photo, ou remplacez-la et retirez-la sans la supprimer de la galerie.</p>
+            <div id="gallery-home-list" class="gallery-home-list"></div>
+            <p id="gallery-home-status" role="status"></p>
+          </section>
           <button type="button" id="add-photo" class="primary"><span aria-hidden="true">＋</span> Ajouter</button>
           <p id="gallery-status" role="status"></p><div class="gallery-grid" id="gallery-grid"></div>
           <input id="photo-upload" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden>
@@ -150,6 +159,14 @@
           </div>
           <p class="muted">Les nouvelles photos sont aussi ajoutées à la galerie complète.</p>
           <details class="hero-library-picker"><summary>Choisir dans la galerie</summary><div id="hero-library" class="gallery-grid"></div></details>
+        </section>
+        <section id="studio-editor" class="studio-editor" hidden aria-labelledby="studio-title">
+          <h3 id="studio-title">Mini-vidéos</h3>
+          <p class="muted">Ces vidéos défilent sur l’accueil et ne s’ouvrent pas dans la galerie. Maintenez ↕ pour les déplacer, ou remplacez-les et supprimez-les. MP4 ou MOV, 20 Mo maximum. Les 12 premières secondes sont utilisées.</p>
+          <button type="button" id="studio-add" class="primary">Ajouter une vidéo</button>
+          <input id="studio-upload" type="file" accept="video/mp4,video/quicktime,.mp4,.mov" hidden>
+          <p id="studio-status" role="status"></p>
+          <div id="studio-list" class="studio-list"></div>
         </section>
       </section>
       <section id="settings" data-panel aria-labelledby="settings-title" hidden>
@@ -198,6 +215,13 @@
         <div id="photo-delete-confirm" hidden><p id="photo-delete-description"></p><div class="photo-actions"><button type="button" id="confirm-photo-delete" class="delete-button">Supprimer définitivement</button><button type="button" id="cancel-photo-delete">Annuler</button></div></div>
       </div>
     </div>
+  </dialog>
+  <dialog id="home-replace-dialog" aria-labelledby="home-replace-title">
+    <div class="home-replace-heading"><h2 id="home-replace-title">Remplacer la photo sur l’accueil</h2><button type="button" id="home-replace-cancel" class="text-button">Fermer</button></div>
+    <p class="muted">Choisissez une photo de la galerie ou ajoutez-en une nouvelle. La photo actuelle restera dans la galerie.</p>
+    <button type="button" id="home-replace-upload" class="primary">Ajouter une nouvelle photo</button>
+    <p id="home-replace-status" role="status"></p>
+    <div id="home-replace-grid" class="home-replace-grid"></div>
   </dialog>
 </body>
 </html>

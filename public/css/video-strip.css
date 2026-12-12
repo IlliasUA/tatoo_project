@@ -1,0 +1,43 @@
+.film-strip {
+  position: relative;
+  z-index: 1;
+  padding: 30px 0 42px;
+  color: var(--paper);
+  scroll-margin-top: var(--header-h);
+}
+.film-strip-inner {
+  width: min(calc(100% - var(--lower-inline-padding, 20px) - var(--lower-inline-padding, 20px)), var(--lower-content-width, 1200px));
+  margin-inline: auto;
+}
+.film-strip-viewport { overflow: hidden; }
+.film-strip-track {
+  --film-gap: 14px;
+  display: flex;
+  width: max-content;
+  gap: var(--film-gap);
+  animation: film-strip-scroll 82s linear infinite paused;
+}
+.film-strip.is-active .film-strip-track { animation-play-state: running; }
+.film-strip-group { display: flex; flex: none; gap: var(--film-gap); }
+.film-strip-card {
+  flex: 0 0 clamp(150px, 18vw, 218px);
+  width: clamp(150px, 18vw, 218px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid rgba(200,192,204,.16);
+  border-radius: 14px;
+  background: #17111d;
+}
+.film-strip-card video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+@keyframes film-strip-scroll {
+  to { transform: translateX(calc(-50% - 7px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-strip-track { animation: none; }
+}

@@ -26,14 +26,14 @@ function fixture(hash = '') {
   const nodes = new Map(), $ = id => { if (!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id); };
   const tabs = ['statistics', 'messages', 'gallery', 'settings'].map(name => { const n = new Element(); n.dataset.tab = name; return n; });
   const filters = ['all', 'received', 'archive', 'not_sent'].map(name => { const n = new Element(); n.dataset.filter = name; return n; });
-  const requests = [], photo = { id: 1, src: 'images/work.webp', alt: 'Work', pinned: true };
+  const requests = [], photo = { id: 1, src: 'images/work.webp', alt: 'Work', pinned: true, homePosition: 1 };
   const message = { id: 'request-id', name: '<img onerror=alert(1)>', email: 'client@example.com', phone: '+33612345678', topic: 'tattoo', preview: 'A project', message: '<script>private-message</script>', created_at: '2026-12-05T10:00:00Z', notified_at: '2026-12-05T10:01:00Z', notification_status: 'sent', attachments: [] };
   let transport = async (url, data, method) => {
     if (url.startsWith('statistics')) return { requests: 2 };
     if (url.startsWith('requests?')) return { items: [message], page: 1, pages: 1, total: 1 };
     if (url.startsWith('requests/') && !method) return message;
     if (url === 'gallery' && !data) return { items: [photo] };
-    if (url.startsWith('gallery/') && method === 'PATCH') return { item: { ...photo, pinned: data.pinned } };
+    if (url.startsWith('gallery/') && method === 'PATCH') { photo.pinned = data.pinned; photo.homePosition = data.pinned ? 1 : null; return { item: { ...photo } }; }
     if (url === 'gallery' && data) return { item: { ...photo, id: 2, pinned: false } };
     return { deleted: true };
   };
@@ -117,6 +117,56 @@ test('homepage membership waits for server confirmation and keeps the photo in g
   const update = f.requests.find(r => r.method === 'PATCH'); assert.equal(update.data.pinned, false);
   assert.equal(f.$('gallery-grid').children.length, 1);
   assert.equal(f.$('photo-location').textContent, 'Visible uniquement dans la galerie');
+});
+test('homepage photo can be replaced from the gallery and removed without deleting either photo', async () => {
+  const f = fixture();
+  const other = { id: 2, src: 'images/other.webp', alt: 'Other', pinned: false, homePosition: null };
+  let items = [f.photo, other];
+  f.setTransport(async (url, data, method) => {
+    if (url === 'gallery' && !data) return { items };
+    if (url === 'gallery/home' && method === 'PUT') {
+      assert.equal(new Set(data.ids).size, data.ids.length);
+      items = items.map(photo => ({ ...photo, pinned: data.ids.includes(photo.id), homePosition: data.ids.indexOf(photo.id) + 1 || null }));
+      return { items };
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  });
+  f.tabs[2].click(); await flush();
+  f.$('gallery-home-list').children[0].children[3].children[0].click();
+  assert.equal(f.$('home-replace-dialog').open, true);
+  assert.equal(f.$('home-replace-grid').children.length, 1);
+  await f.$('home-replace-grid').children[0].click();
+  assert.deepEqual(Array.from(f.requests.filter(r => r.url === 'gallery/home').at(-1).data.ids), [2]);
+  assert.equal(f.$('home-replace-dialog').open, false);
+  assert.equal(f.$('gallery-grid').children.length, 2);
+  assert.equal(f.$('gallery-home-list').children[0].children[1].children[0].src, '/images/other.webp');
+  await f.$('gallery-home-list').children[0].children[3].children[1].click();
+  assert.deepEqual(Array.from(f.requests.filter(r => r.url === 'gallery/home').at(-1).data.ids), []);
+  assert.equal(f.$('gallery-home-list').children.length, 0);
+  assert.equal(f.$('gallery-grid').children.length, 2);
+  assert.equal(f.requests.filter(r => r.method === 'DELETE').length, 0);
+});
+test('uploading a replacement keeps the same homepage slot and retains the old gallery photo', async () => {
+  const f = fixture();
+  let items = [f.photo];
+  f.setTransport(async (url, data, method) => {
+    if (url === 'gallery' && !data) return { items };
+    if (url === 'gallery' && data) return { item: { id: 3, src: 'api/gallery/images/new.webp', alt: 'New', pinned: false, homePosition: null } };
+    if (url === 'gallery/home' && method === 'PUT') {
+      assert.deepEqual(Array.from(data.ids), [3]);
+      items = [{ ...f.photo, pinned: false, homePosition: null }, { id: 3, src: 'api/gallery/images/new.webp', alt: 'New', pinned: true, homePosition: 1 }];
+      return { items };
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  });
+  f.tabs[2].click(); await flush();
+  f.$('gallery-home-list').children[0].children[3].children[0].click();
+  f.$('photo-upload').files = [{ type: 'image/jpeg', size: 1024 }];
+  f.$('photo-upload').fire('change'); await flush();
+  assert.equal(f.$('home-replace-dialog').open, false);
+  assert.equal(f.$('gallery-home-list').children[0].children[1].children[1].textContent, '1');
+  assert.equal(f.$('gallery-grid').children.length, 2);
+  assert.equal(f.requests.filter(r => r.method === 'DELETE').length, 0);
 });
 test('new photo upload uses a stable id for retry and never opens placement dialog', async () => {
   const f = fixture(); f.tabs[2].click(); await flush();

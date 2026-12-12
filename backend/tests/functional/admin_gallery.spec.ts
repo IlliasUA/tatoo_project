@@ -179,6 +179,47 @@ test.group('Admin gallery', (group) => {
     assert.exists(await db.from('gallery_images').where('id', photo.id).first())
     assert.lengthOf(await readdir(galleryDirectory()), 1)
   })
+  test('limits the homepage to nine photos and saves their explicit order', async ({ assert }) => {
+    await db.table('gallery_images').insert(
+      Array.from({ length: 10 }, (_, index) => ({
+        original_src: `images/reel-preview-${String(index + 1).padStart(2, '0')}.webp`,
+        alt: `Tatouage ${index + 1}`,
+        width: 676,
+        height: 1194,
+        position: index,
+        pinned: false,
+      }))
+    )
+    const rows = await db.from('gallery_images').orderBy('position')
+    for (const row of rows.slice(0, 9)) {
+      const response = await call(`/api/admin/gallery/${row.id}`, 'PATCH', { pinned: true })
+      assert.equal(response.status, 200)
+    }
+    const tenth = await call(`/api/admin/gallery/${rows[9].id}`, 'PATCH', { pinned: true })
+    assert.equal(tenth.status, 422)
+    const order = rows
+      .slice(0, 9)
+      .map((row) => row.id)
+      .reverse()
+    const saved = await call('/api/admin/gallery/home', 'PUT', { ids: order })
+    assert.equal(saved.status, 200)
+    const catalogueResponse = await call('/api/gallery')
+    const catalogue = (await catalogueResponse.json()) as Array<
+      Item & { homePosition: number | null }
+    >
+    assert.deepEqual(
+      catalogue
+        .filter((photo) => photo.pinned)
+        .sort((a, b) => a.homePosition! - b.homePosition!)
+        .map((photo) => photo.id),
+      order
+    )
+    const removed = await call(`/api/admin/gallery/${order[0]}`, 'PATCH', { pinned: false })
+    assert.equal(removed.status, 200)
+    const added = await call(`/api/admin/gallery/${rows[9].id}`, 'PATCH', { pinned: true })
+    assert.equal(added.status, 200)
+    assert.equal(((await item(added)) as Item & { homePosition: number }).homePosition, 9)
+  })
   test('confirmed deletion removes uploaded files and stops serving the photo', async ({
     assert,
   }) => {

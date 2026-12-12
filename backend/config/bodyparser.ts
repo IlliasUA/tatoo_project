@@ -51,7 +51,7 @@ const bodyParserConfig = defineConfig({
     /**
      * Automatically process uploaded files into the system tmp directory.
      */
-    autoProcess: ['/api/contact', '/api/admin/gallery'],
+    autoProcess: ['/api/contact', '/api/admin/gallery', '/api/admin/studio/videos'],
 
     /**
      * Normalize empty string values to null.

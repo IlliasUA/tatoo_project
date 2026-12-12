@@ -100,25 +100,20 @@ function fixture({ all = false, wide = true } = {}) {
   };
 }
 
-test('focus pauses cards and leaving resumes without a pause button', async () => {
-  const f = fixture(); assert.equal(f.toggle, null); await f.loadCatalogue();
-  f.card().focus(); assert.equal(f.grid.style.animationPlayState, 'paused');
-  f.document.body.focus(); await Promise.resolve();
-  assert.equal(f.grid.style.animationPlayState, 'running');
+test('homepage uses a static numbered selection without carousel controls', async () => {
+  const f = fixture(); await f.loadCatalogue([
+    {id: 1, src: 'images/one.webp', pinned: true, homePosition: 2},
+    {id: 2, src: 'images/two.webp', pinned: true, homePosition: 1},
+  ]);
+  assert.equal(f.viewport.querySelector('.portfolio-strip-controls'), null);
+  assert.equal(f.grid.querySelectorAll('.gallery-card').length, 2);
+  assert.equal(f.grid.children[0].dataset.galleryId, '2');
+  assert.equal(f.grid.style.animationPlayState, undefined);
 });
-test('image viewing pauses the strip and returning focus keeps it paused', async () => {
+test('photo viewer still opens from the new grid and closes cleanly', async () => {
   const f = fixture(); await f.loadCatalogue(); f.card().click();
-  assert.equal(f.viewer.open, true); assert.equal(f.grid.style.animationPlayState, 'paused');
-  f.viewer.close(); assert.equal(f.grid.style.animationPlayState, 'paused');
-  f.document.body.focus(); await Promise.resolve();
-  assert.equal(f.grid.style.animationPlayState, 'running');
-});
-test('dragging pauses the strip and releasing resumes it', () => {
-  const f = fixture();
-  f.viewport.fire('pointerdown', {pointerId: 1, clientX: 100, clientY: 100, pointerType: 'mouse', button: 0});
-  assert.equal(f.grid.style.animationPlayState, 'paused');
-  f.viewport.fire('pointerup', {pointerId: 1});
-  assert.equal(f.grid.style.animationPlayState, 'running');
+  assert.equal(f.viewer.open, true);
+  f.viewer.close(); assert.equal(f.viewer.open, false);
 });
 test('static all-works catalogue has no scrolling controls', () => {
   const f = fixture({all: true});

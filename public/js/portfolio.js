@@ -8,71 +8,16 @@
   let cards = fallbackCards;
   let catalogue = null;
   const wide = matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)');
-  const viewport = panel.querySelector('.portfolio-strip-viewport');
-  let stripDrag = null, suppressOpenUntil = 0;
-  function updateStripMotion() {
-    const paused = stripDrag || panel.classList.contains('is-viewing') || grid.contains(document.activeElement);
-    grid.style.animationPlayState = paused ? 'paused' : 'running';
-  }
-  function moveStripBy(distance) {
-    const animation = grid.getAnimations?.()[0];
-    if (animation) {
-      const duration = Number(animation.effect.getComputedTiming().duration);
-      if (!Number.isFinite(duration) || duration <= 0) return;
-      const time = Number(animation.currentTime || 0) + distance / 24 * 1000;
-      animation.currentTime = ((time % duration) + duration) % duration;
-    } else if (viewport) {
-      viewport.scrollLeft += distance;
-    }
-  }
-  if (viewport && !allPage) {
-    const controls = document.createElement('div');
-    controls.className = 'portfolio-strip-controls';
-    for (const [direction, label, glyph] of [[-1, 'Images précédentes', '‹'], [1, 'Images suivantes', '›']]) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.setAttribute(direction < 0 ? 'data-strip-prev' : 'data-strip-next', '');
-      button.setAttribute('aria-label', label);
-      button.textContent = glyph;
-      button.addEventListener('click', () => moveStripBy(direction * ((cards[0]?.getBoundingClientRect().width || 240) + 24)));
-      controls.append(button);
-    }
-    viewport.append(controls);
-    grid.addEventListener('focusin', updateStripMotion);
-    grid.addEventListener('focusout', () => queueMicrotask(updateStripMotion));
-    viewport.addEventListener('pointerdown', event => {
-      if (!wide.matches || event.target.closest('.portfolio-strip-controls') || (event.pointerType === 'mouse' && event.button !== 0)) return;
-      stripDrag = {id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, moved: false};
-      updateStripMotion();
-    });
-    viewport.addEventListener('pointermove', event => {
-      if (!stripDrag || stripDrag.id !== event.pointerId) return;
-      const dx = event.clientX - stripDrag.x, dy = event.clientY - stripDrag.y;
-      if (!stripDrag.moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) { stripDrag = null; updateStripMotion(); return; }
-      if (!stripDrag.moved && Math.abs(dx) < 8) return;
-      stripDrag.moved = true;
-      viewport.setPointerCapture(event.pointerId);
-      panel.classList.add('is-strip-dragging');
-      moveStripBy(stripDrag.lastX - event.clientX);
-      stripDrag.lastX = event.clientX;
-    });
-    function finishStripDrag(event) {
-      if (!stripDrag || stripDrag.id !== event.pointerId) return;
-      if (stripDrag.moved) suppressOpenUntil = performance.now() + 350;
-      stripDrag = null;
-      panel.classList.remove('is-strip-dragging');
-      updateStripMotion();
-    }
-    viewport.addEventListener('pointerup', finishStripDrag);
-    viewport.addEventListener('pointercancel', finishStripDrag);
-    viewport.addEventListener('lostpointercapture', finishStripDrag);
-    viewport.addEventListener('wheel', event => {
-      if (!wide.matches || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-      event.preventDefault();
-      moveStripBy(event.deltaX);
-    }, {passive: false});
-    grid.addEventListener('dragstart', event => event.preventDefault());
-  }
+  const revealObserver = !allPage && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-revealed');
+          revealObserver.unobserve(entry.target);
+        });
+      }, { root: document.getElementById('phone'), threshold: 0.08 })
+    : null;
+  if (revealObserver) panel.classList.add('gallery-reveal-enabled');
   function makeCard(item) {
     const card = document.createElement('button');
     card.className = 'gallery-card';
@@ -89,36 +34,23 @@
     card.append(photo);
     return card;
   }
-  function measureStrip() {
-    const group = grid.querySelector('.portfolio-strip-group');
-    if (group) grid.style.setProperty('--portfolio-duration', `${Math.max(1, group.scrollWidth / 24)}s`);
-  }
   function renderGallery() {
-    stripDrag = null;
+    const revealedIndexes = new Set(cards.flatMap((card, index) => card.classList.contains('is-revealed') ? [index] : []));
+    revealObserver?.disconnect();
     const items = catalogue?.filter(item => allPage || item.pinned);
-    cards = items ? items.map(makeCard) : fallbackCards.map(card => card.cloneNode(true));
-    grid.replaceChildren();
-    panel.classList.toggle('has-moving-strip', wide.matches && !allPage && cards.length > 1);
-    if (wide.matches && !allPage && cards.length > 1) {
-      const group = document.createElement('div');
-      group.className = 'portfolio-strip-group';
-      cards.forEach(card => {
-        card.querySelector('img').loading = 'eager';
-        group.append(card);
-      });
-      const copy = group.cloneNode(true);
-      copy.dataset.portfolioClone = 'true';
-      copy.setAttribute('aria-hidden', 'true');
-      copy.querySelectorAll('button').forEach(button => { button.tabIndex = -1; });
-      grid.append(group, copy);
-    } else {
-      grid.append(...cards);
-    }
+    if (items && !allPage) items.sort((a, b) => (a.homePosition ?? 999) - (b.homePosition ?? 999));
+    cards = items
+      ? (allPage ? items : items.slice(0, 9)).map(makeCard)
+      : (allPage ? fallbackCards : fallbackCards.slice(0, 9)).map(card => card.cloneNode(true));
+    cards.forEach((card, index) => {
+      if (revealedIndexes.has(index)) card.classList.add('is-revealed');
+    });
+    grid.replaceChildren(...cards);
     window.AlinaDeferredImages?.watchWithin(grid, panel);
-    updateStripMotion();
-    requestAnimationFrame(measureStrip);
+    cards.forEach(card => {
+      if (!card.classList.contains('is-revealed')) revealObserver?.observe(card);
+    });
   }
-  wide.addEventListener('change', renderGallery);
   renderGallery();
   window.AlinaPortfolioReady = fetch(panel.dataset.portfolioSource || '/api/gallery', {cache: 'no-store'})
     .then(response => { if (!response.ok) throw new Error('Portfolio unavailable'); return response.json(); })
@@ -132,7 +64,6 @@
       renderGallery();
     })
     .catch(() => console.warn('Portfolio temporarily unavailable.'));
-  window.addEventListener('resize', () => requestAnimationFrame(measureStrip), {passive: true});
 
   const viewer = document.getElementById('portfolio-viewer');
   const stage = viewer.querySelector('.portfolio-viewer-stage');
@@ -191,20 +122,15 @@
   }
   function resetZoom() { zoom = 1; panX = 0; panY = 0; render(); }
   grid.addEventListener('click', event => {
-    if (performance.now() < suppressOpenUntil) return;
     const card = event.target.closest('.gallery-card');
     if (!card || !grid.contains(card)) return;
-    const thumbnail = card.querySelector('img');
-    const sourceOf = photo => new URL(photo.dataset.deferSrc || photo.src, location.href).href;
-    opener = card.closest('[data-portfolio-clone]') ? panel.querySelector('h2') : card;
-    if (opener.tagName === 'H2') opener.tabIndex = -1;
+    opener = card;
     panel.classList.add('is-viewing');
-    currentImage = Math.max(0, cards.findIndex(item => sourceOf(item.querySelector('img')) === sourceOf(thumbnail)));
+    currentImage = Math.max(0, cards.indexOf(card));
     document.documentElement.classList.add('portfolio-viewer-open');
     document.body.classList.add('portfolio-viewer-open');
     phone.classList.add('portfolio-viewer-open');
     viewer.showModal();
-    updateStripMotion();
     showImage(currentImage);
     close.focus({preventScroll: true});
   });
@@ -216,7 +142,6 @@
     phone.classList.remove('portfolio-viewer-open');
     pointers.clear();
     panel.classList.remove('is-viewing');
-    updateStripMotion();
     const target = opener?.isConnected ? opener : cards[0];
     target?.focus({preventScroll: true});
     image.removeAttribute('src');
@@ -270,7 +195,7 @@
   });
   const releasePointer = event => pointers.delete(event.pointerId);
   stage.addEventListener('pointerup', event => {
-    if (wide.matches && pointers.has(event.pointerId) && pointers.size === 1 && swipeOrigin && !multiTouch && zoom === 1) {
+    if (pointers.has(event.pointerId) && pointers.size === 1 && swipeOrigin && !multiTouch && zoom === 1) {
       const dx = event.clientX - swipeOrigin.x, dy = event.clientY - swipeOrigin.y;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) showImage(currentImage + (dx < 0 ? 1 : -1));
     }

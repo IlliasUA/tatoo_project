@@ -9,13 +9,9 @@
   const botanicalAnchor = document.getElementById('botanical-anchor');
   const botanicalLines = heroComposition?.querySelector('.hero-botanical-canvas');
   if (heroComposition && aboutPanel) aboutPanel.prepend(heroComposition);
-  const roseComposition = document.querySelector('.rose-composition');
-  const galleryPanel = document.getElementById('portfolio');
-  const galleryTitle = document.getElementById('gallery-title');
-  const pawComposition = document.querySelector('.paw-composition');
-  const formationCard = document.getElementById('formation-card');
+  const footerRoses = document.querySelector('.footer-roses');
+  let footerRosesScrollReference = 0;
   const contactPanel = document.getElementById('contact');
-  const contactTitle = document.getElementById('contact-title');
   const birdComposition = document.querySelector('.bird-composition');
   let birdScrollReference = 0;
   const servicesPanel = document.getElementById('other-services');
@@ -26,10 +22,9 @@
   lowerArtworkLayer.className = 'lower-artwork-layer';
   lowerArtworkLayer.setAttribute('aria-hidden', 'true');
   phone.append(lowerArtworkLayer);
-  for (const artwork of [pawComposition, birdComposition]) {
+  for (const artwork of [birdComposition]) {
     if (artwork) lowerArtworkLayer.append(artwork);
   }
-  let pawMotionBounds = null;
   let birdMotionBounds = null;
 
   function boundedArtworkOffset(offset, bounds) {
@@ -39,9 +34,7 @@
   let headerScrollFrame = null;
   const scrollCompositions = [
     { element: heroComposition, section: aboutPanel, reference: 0 },
-    { element: document.querySelector('.bust-composition'), section: document.getElementById('tatouage-process'), reference: 0 },
-    { element: roseComposition, section: galleryPanel, reference: 0 },
-    { element: pawComposition, section: contactPanel, reference: 0 }
+    { element: document.querySelector('.bust-composition'), section: document.getElementById('tatouage-process'), reference: 0 }
   ].filter(item => item.element && item.section);
   const reducedBotanicalMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -92,38 +85,13 @@
       const localAnchor = anchorLine.top - aboutPanel.getBoundingClientRect().top - aboutPanel.clientTop;
       heroComposition.style.setProperty('--botanical-top', `${localAnchor - botanicalAnchorInset}px`);
     }
-    if (roseComposition && galleryPanel && galleryTitle) {
-      const titleBottom = galleryTitle.getBoundingClientRect().bottom -
-        galleryPanel.getBoundingClientRect().top - galleryPanel.clientTop;
-      roseComposition.style.setProperty('--roses-top', `${titleBottom + 8}px`);
-      roseComposition.classList.add('is-positioned');
-    }
     const phoneOrigin = phone.getBoundingClientRect().top + phone.clientTop;
     const collapsedCoordinate = (element, edge = 'top') =>
       phone.scrollTop + element.getBoundingClientRect()[edge] - phoneOrigin - faqExpansionBefore(element);
     const footer = document.querySelector('.legal-footer');
     const contentEnd = collapsedCoordinate(footer || contactPanel, 'bottom');
     lowerArtworkLayer.style.setProperty('--lower-artwork-height', `${Math.max(0, contentEnd)}px`);
-
-    if (pawComposition && formationCard && contactPanel && contactTitle) {
-      const midpoint = (formationCard.getBoundingClientRect().bottom - faqExpansionBefore(formationCard) +
-        contactTitle.getBoundingClientRect().top - faqExpansionBefore(contactTitle)) / 2;
-      const localTop = phone.scrollTop + midpoint - phone.getBoundingClientRect().top -
-        phone.clientTop - pawComposition.offsetHeight / 2;
-      const pawImage = pawComposition.querySelector('img');
-      const pawImageHeight = pawImage?.naturalWidth
-        ? Math.min(pawComposition.clientHeight,
-          pawComposition.clientWidth * pawImage.naturalHeight / pawImage.naturalWidth)
-        : pawComposition.clientHeight;
-      const preferredTop = localTop + 48 + pawImageHeight * 5 / 3;
-      const min = Math.max(0, collapsedCoordinate(contactPanel) - pawComposition.offsetHeight * .25);
-      const max = Math.max(min, contentEnd - pawComposition.offsetHeight - 12);
-      const motionRoom = Math.min(pawComposition.offsetHeight * .3, (max - min) / 2);
-      const base = Math.max(min, Math.min(max - motionRoom, preferredTop));
-      pawMotionBounds = {min, max, base, shift: pawImageHeight / 2};
-      pawComposition.style.setProperty('--paw-top', `${base}px`);
-      pawComposition.classList.add('is-positioned');
-    }
+    if (footerRoses) footerRosesScrollReference = collapsedCoordinate(footerRoses) - siteHeader.offsetHeight;
     if (birdComposition && servicesPanel && servicesTitle) {
       const titleTop = phone.scrollTop + servicesTitle.getBoundingClientRect().top -
         phone.getBoundingClientRect().top - phone.clientTop - faqExpansionBefore(servicesTitle);
@@ -162,20 +130,20 @@
       const birdOffset = reducedBotanicalMotion.matches ? 0 : (currentScroll - birdScrollReference) * .2;
       birdComposition.style.setProperty('--bird-scroll-offset', `${boundedArtworkOffset(birdOffset, birdMotionBounds)}px`);
     }
+    if (footerRoses) {
+      const offset = reducedBotanicalMotion.matches ? 0 :
+        Math.max(-18, Math.min(18, (currentScroll - footerRosesScrollReference) * .2));
+      footerRoses.style.setProperty('--footer-roses-scroll-offset', `${offset}px`);
+    }
     // Every silhouette uses the same pixel-based scroll motion as the bird.
     // No page-height range, end-of-timeline clamp or trailing animation frames.
     for (const item of scrollCompositions) {
       const offset = reducedBotanicalMotion.matches ? 0 : (currentScroll - item.reference) * .2;
-      if (item.element === heroComposition || item.element === roseComposition) {
+      if (item.element === heroComposition) {
         // Update only the composite transform, not an inherited variable across SVG descendants.
         item.element.style.transform = `translate3d(0, ${offset}px, 0)`;
       } else {
-        // Paw motion stays linear like the other silhouettes. Its clipping layer
-        // contains overflow without freezing the transform at the page boundary.
-        const artworkOffset = item.element === pawComposition
-          ? offset + (pawMotionBounds?.shift || 0)
-          : offset;
-        item.element.style.setProperty('--botanical-scroll-offset', `${artworkOffset}px`);
+        item.element.style.setProperty('--botanical-scroll-offset', `${offset}px`);
       }
     }
   }
