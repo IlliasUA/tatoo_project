@@ -77,16 +77,13 @@
     }
 
     const windowRect = viewport.getBoundingClientRect();
-    const rootRect = root.getBoundingClientRect();
+    const exitDistance = windowRect.width;
     videos.forEach(video => {
       const rect = video.getBoundingClientRect();
-      const nearby = rect.right > windowRect.left - 100 && rect.left < windowRect.right + 100 &&
-        rect.bottom > rootRect.top && rect.top < rootRect.bottom;
-      if (!nearby) {
-        video.pause();
-        return;
-      }
-      play(video);
+      const nearby = rect.right > windowRect.left - 100 && rect.left < windowRect.right + 100;
+      const farAway = rect.right < windowRect.left - exitDistance || rect.left > windowRect.right + exitDistance;
+      if (nearby) play(video);
+      else if (farAway && !video.paused) video.pause();
     });
   }
 
