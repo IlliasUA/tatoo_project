@@ -1713,6 +1713,10 @@
     transition: opacity .6s ease-out;
   }
   .footer-roses img[data-defer-reveal="fade"].is-revealed { opacity: .25; }
+  @media (max-width: 767px) {
+    .footer-roses { height: calc(clamp(75px, 17vw, 175px) + 39px); }
+    .footer-roses img { width: 49.35%; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .footer-roses img[data-defer-reveal="fade"] { transition: none; }
   }
