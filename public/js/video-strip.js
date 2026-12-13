@@ -15,10 +15,12 @@
       /^(videos\/studio\/[\w-]+\.mp4|api\/studio\/media\/[\da-f-]+\.mp4)$/i.test(item.src) &&
       /^(videos\/studio\/[\w-]+\.jpg|api\/studio\/media\/[\da-f-]+\.jpg)$/i.test(item.poster)).map(item => {
       const card = document.createElement('div'); card.className = 'film-strip-card';
+      const poster = document.createElement('img'); poster.src = `/${item.poster}`;
+      poster.alt = ''; poster.decoding = 'async';
       const video = document.createElement('video'); video.muted = true; video.defaultMuted = true;
-      video.loop = true; video.playsInline = true; video.preload = 'none'; video.poster = `/${item.poster}`;
+      video.loop = true; video.playsInline = true; video.preload = 'none';
       const source = document.createElement('source'); source.src = `/${item.src}`; source.type = 'video/mp4';
-      video.append(source); card.append(video); return card;
+      video.append(source); card.append(poster, video); return card;
     });
     group.replaceChildren(...cards);
   } catch { /* The strip stays hidden if its catalogue cannot be loaded. */ }
@@ -32,7 +34,6 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = [...track.querySelectorAll('video')];
   const playPending = new WeakSet();
-  const progress = new WeakMap();
   let sectionVisible = false;
   let playbackTimer = null;
 
@@ -41,6 +42,23 @@
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
+    const card = video.closest('.film-strip-card');
+    const showFrame = () => card.classList.add('has-frame');
+    if (typeof video.requestVideoFrameCallback === 'function') {
+      let framePending = false;
+      const awaitFrame = () => {
+        if (framePending) return;
+        framePending = true;
+        video.requestVideoFrameCallback(() => { framePending = false; showFrame(); });
+      };
+      awaitFrame();
+      video.addEventListener('emptied', () => { card.classList.remove('has-frame'); awaitFrame(); });
+    } else {
+      video.addEventListener('loadeddata', showFrame);
+      if (video.readyState >= 2) showFrame();
+      video.addEventListener('emptied', () => card.classList.remove('has-frame'));
+    }
+    video.addEventListener('error', () => card.classList.remove('has-frame'));
   });
 
   function play(video) {
@@ -59,23 +77,13 @@
 
     const windowRect = viewport.getBoundingClientRect();
     const rootRect = root.getBoundingClientRect();
-    const now = performance.now();
     videos.forEach(video => {
       const rect = video.getBoundingClientRect();
       const nearby = rect.right > windowRect.left - 100 && rect.left < windowRect.right + 100 &&
         rect.bottom > rootRect.top && rect.top < rootRect.bottom;
       if (!nearby) {
         video.pause();
-        progress.delete(video);
         return;
-      }
-
-      const last = progress.get(video);
-      if (!last || Math.abs(video.currentTime - last.time) > 0.02) {
-        progress.set(video, { time: video.currentTime, since: now });
-      } else if (!video.paused && video.readyState >= 2 && now - last.since > 6000) {
-        video.load();
-        progress.set(video, { time: 0, since: now });
       }
       play(video);
     });

@@ -1,9 +1,9 @@
 .phone > .film-strip {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   padding: 30px 0 42px;
   color: var(--paper);
-  background: #080909;
+  background: none;
   scroll-margin-top: var(--header-h);
 }
 .film-strip-inner {
@@ -25,6 +25,8 @@
 .film-strip.is-active .film-strip-track { animation-play-state: running; }
 .film-strip-group { display: flex; flex: none; gap: var(--film-gap); }
 .film-strip-card {
+  position: relative;
+  isolation: isolate;
   flex: 0 0 clamp(150px, 18vw, 218px);
   width: clamp(150px, 18vw, 218px);
   aspect-ratio: 9 / 16;
@@ -33,16 +35,18 @@
   border-radius: 14px;
   background: #17111d;
 }
+.film-strip-card img,
 .film-strip-card video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #17111d;
-  opacity: 1;
-  mix-blend-mode: normal;
   pointer-events: none;
 }
+.film-strip-card video { opacity: 0; }
+.film-strip-card.has-frame video { opacity: 1; }
 @keyframes film-strip-scroll {
   to { transform: translateX(calc(-50% - 7px)); }
 }
