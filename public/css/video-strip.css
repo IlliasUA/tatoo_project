@@ -10,9 +10,17 @@
   width: min(calc(100% - var(--lower-inline-padding, 20px) - var(--lower-inline-padding, 20px)), var(--lower-content-width, 1200px));
   margin-inline: auto;
 }
+@media (max-width: 767px) {
+  .film-strip-inner { width: 100%; }
+}
+@media (min-width: 768px) and (min-height: 601px), (min-width: 1101px) {
+  .film-strip-inner { width: calc(100% - clamp(32px, 4vw, 64px) - clamp(32px, 4vw, 64px)); }
+}
 .film-strip-viewport {
   overflow: hidden;
   touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
 }
 .film-strip-track {
   --film-gap: 14px;
@@ -27,8 +35,8 @@
 .film-strip-card {
   position: relative;
   isolation: isolate;
-  flex: 0 0 clamp(150px, 18vw, 218px);
-  width: clamp(150px, 18vw, 218px);
+  flex: 0 0 clamp(173px, 20.7vw, 251px);
+  width: clamp(173px, 20.7vw, 251px);
   aspect-ratio: 9 / 16;
   overflow: hidden;
   border: 1px solid rgba(200,192,204,.16);
