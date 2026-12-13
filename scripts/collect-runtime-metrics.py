@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Read host CPU and an anonymous nginx status log. No requests or network calls."""
 import collections
+import argparse
 import json
 import math
 import os
@@ -184,12 +185,16 @@ def atomic_snapshot(path, value):
 
 
 def main():
+    parser = argparse.ArgumentParser(description='Collect anonymous host and site metrics')
+    parser.add_argument('--log', type=Path, default=LOG)
+    parser.add_argument('--output', type=Path, default=OUTPUT)
+    args = parser.parse_args()
     stopped = threading.Event()
     def stop(_signal, _frame):
         stopped.set()
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    tail = LogTail(LOG)
+    tail = LogTail(args.log)
     now = time.time()
     window = Window(now)
     previous_cpu = cpu_counters()
@@ -210,7 +215,7 @@ def main():
             window.add_requests(entries)
             snapshot = window.snapshot(now, tail.started, not tail.incomplete)
             snapshot['memory'] = memory_sample()
-            atomic_snapshot(OUTPUT, snapshot)
+            atomic_snapshot(args.output, snapshot)
             previous_cpu, previous_time, previous_mono = current_cpu, now, mono
             stopped.wait(max(0, INTERVAL - (time.monotonic() - mono)))
     finally:

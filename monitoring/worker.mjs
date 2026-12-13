@@ -69,7 +69,7 @@ export class SiteMonitor extends DurableObject {
   enqueue(text, now) {
     const chats = [...new Set((this.env.TELEGRAM_CHAT_IDS || '').split(',').map(s => s.trim()))];
     if (!chats.length || chats.length > 10 || chats.some(s => !/^-?\d+$/.test(s))) throw new Error('chats');
-    const prefix = 'Alina · препрод · внешний монитор\n';
+    const prefix = 'Alina · продакшен · внешний монитор\n';
     const timestamp = new Date(now).toISOString();
     for (const chat of chats) this.sql.exec(
       'INSERT INTO outbox (id, chat, text, due, created) VALUES (?, ?, ?, ?, ?)',
