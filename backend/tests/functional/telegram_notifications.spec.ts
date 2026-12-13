@@ -118,8 +118,9 @@ test.group('Telegram outbox', (group) => {
     const body = {
       requestId: randomUUID(),
       name: 'Private Client',
+      contactMethod: 'email',
+      privacyAccepted: 'on',
       email: 'private@example.com',
-      phone: '+33612345678',
       topic: 'tattoo',
       message: 'Un projet floral confidentiel.',
     }
