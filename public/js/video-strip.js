@@ -25,13 +25,24 @@
     group.replaceChildren(...cards);
   } catch { /* The strip stays hidden if its catalogue cannot be loaded. */ }
   if (!group.children.length) { section.hidden = true; return; }
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!reducedMotion.matches) section.classList.add('film-reveal-enabled');
   section.hidden = false;
   const copy = group.cloneNode(true);
   copy.setAttribute('aria-hidden', 'true');
   track.append(copy);
 
   const root = document.getElementById('phone');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!reducedMotion.matches) {
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        revealObserver.unobserve(entry.target);
+      });
+    }, { root, threshold: 0.08 });
+    track.querySelectorAll('.film-strip-card').forEach(card => revealObserver.observe(card));
+  }
   const videos = [...track.querySelectorAll('video')];
   const playPending = new WeakSet();
   let sectionVisible = false;
