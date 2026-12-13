@@ -72,7 +72,7 @@ function fixture({ turnstile = false, telephone = false } = {}) {
   form.querySelectorAll = query => query === '[data-contact-channel]' ? [] : query === 'input, textarea, select' ? [...fields, fileInput] : fields;
   form.reportValidity = () => fields.every(field => field.checkValidity());
   form.reset = () => { form.resets = (form.resets || 0) + 1; form.values = Object.fromEntries(Object.keys(validValues).map(key => [key, ''])); };
-  const fill = () => { form.values = { ...validValues }; };
+  const fill = () => { form.values = { ...validValues }; form.fire('change'); };
 
   let enabled = true, transport = async () => ({ ok: true, json: async () => ({}) });
   const requests = [];
@@ -118,6 +118,41 @@ test('opening and closing restores scroll and keyboard focus', async () => {
   await f.close.fire('click');
   assert.equal(f.dialog.open, false); assert.equal(f.document.activeElement, f.trigger);
   assert(!f.phone.classes.has('contact-form-open'));
+});
+test('submit enables only after every required field and the chosen contact are valid', async () => {
+  const f = fixture({ telephone: true });
+  await f.trigger.fire('click');
+  assert.equal(f.submit.disabled, true);
+  f.fill();
+  assert.equal(f.submit.disabled, false);
+  for (const name of ['name', 'email', 'topic', 'message', 'privacyAccepted']) {
+    const saved = f.form.values[name];
+    f.form.values[name] = '';
+    await f.form.fire('input');
+    assert.equal(f.submit.disabled, true, name);
+    f.form.values[name] = saved;
+    await f.form.fire('input');
+    assert.equal(f.submit.disabled, false, name);
+  }
+  f.form.values.email = 'client@example';
+  await f.form.fire('input');
+  assert.equal(f.submit.disabled, true);
+  f.form.values.email = 'client@example.com';
+  f.form.values.contactMethod = 'whatsapp';
+  await f.form.fire('change');
+  assert.equal(f.submit.disabled, false);
+  f.form.values.phoneNumber = '';
+  await f.form.fire('input');
+  assert.equal(f.submit.disabled, true);
+  f.form.values.phoneNumber = '612345678';
+  await f.form.fire('input');
+  assert.equal(f.submit.disabled, false);
+  f.form.values.contactMethod = 'instagram';
+  await f.form.fire('change');
+  assert.equal(f.submit.disabled, true);
+  f.form.values.instagram = '@client_test';
+  await f.form.fire('input');
+  assert.equal(f.submit.disabled, false);
 });
 test('repeated clicks on dialog whitespace and fields keep the form open', async () => {
   const f = fixture(); await f.trigger.fire('click'); f.fill();
@@ -223,10 +258,10 @@ test('valid nonempty input is green immediately and resetting clears it', async 
   const email = f.fields.find(field => field.name === 'email');
   const code = f.fields.find(field => field.name === 'phoneCode');
   const instagram = f.fields.find(field => field.name === 'instagram');
-  assert.equal(code.attributes['data-valid'], undefined);
+  assert.equal(code.attributes['data-valid'], 'true');
   await f.form.fire('focusout', {target: instagram});
   assert.equal(instagram.attributes['data-valid'], undefined);
-  f.form.values.email = 'bad'; await f.form.fire('focusout', {target: email});
+  f.form.values.email = 'bad'; await f.form.fire('input', {target: email}); await f.form.fire('focusout', {target: email});
   assert.equal(email.attributes['aria-invalid'], 'true');
   assert.equal(email.attributes['data-valid'], undefined);
   f.form.values.email = 'client@example.com'; await f.form.fire('input', {target: email});
@@ -521,6 +556,6 @@ test('each page has a header form trigger, one dialog and the shared form assets
     assert.match(header, /aria-controls="contact-dialog"/);
     assert.equal((html.match(/id="contact-dialog"/g) || []).length, 1, name);
     assert.match(html, /href="css\/contact-form\.css\?v=\d+"/);
-    assert.match(html, /src="js\/contact-form\.js\?v=19" defer/);
+    assert.match(html, /src="js\/contact-form\.js\?v=20" defer/);
   }
 });

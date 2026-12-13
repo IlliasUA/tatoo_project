@@ -85,6 +85,7 @@
     if (['phoneCode', 'phoneNumber'].includes(field.name)) telephone?.validate();
     if (serverErrors.has(field)) field.setCustomValidity(translate(serverErrors.get(field)));
     paintError(field, fieldMessage(field), true);
+    updateSubmit();
   };
   const phoneCountry = form.querySelector('[data-phone-country]');
   const lastValues = new Map();
@@ -114,6 +115,7 @@
         field.setAttribute('data-valid', 'true'); field.setAttribute('aria-invalid', 'false');
       } else field.removeAttribute('data-valid');
     }
+    updateSubmit();
   };
   const watchAutofill = () => {
     clearInterval(autofillTimer);
@@ -149,7 +151,11 @@
     if (dialog.open && !busy && !storageBlocked) message(state.message, state.error === true);
   });
   const updateSubmit = () => {
-    submit.disabled = busy || !enabled || (turnstileRequired && !security?.ready());
+    if (contactMethod.value === 'whatsapp') telephone?.validate();
+    const requiredComplete = ['email', 'whatsapp', 'instagram'].includes(contactMethod.value) &&
+      validationFields.every(field => field.disabled || (field.validity.valid &&
+        (!textFieldNames.includes(field.name) || !textError(field))));
+    submit.disabled = busy || !enabled || !requiredComplete || (turnstileRequired && !security?.ready());
   };
   const renderFiles = () => {
     if (!fileList) return;
@@ -267,11 +273,13 @@
   form.addEventListener('change', () => {
     syncContactMethod();
     syncFilledFields();
+    updateSubmit();
   });
   document.addEventListener('alina:languagechange', () => {
     for (const field of validationFields) {
       if (field.getAttribute('aria-invalid') === 'true') validateField(field);
     }
+    updateSubmit();
     if (dialog.open && turnstileRequired && !busy) security?.open({ required: true, siteKey: turnstileSiteKey });
   });
   form.addEventListener('invalid', event => event.target.setAttribute('aria-invalid', 'true'), true);

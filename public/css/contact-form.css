@@ -32,14 +32,14 @@
   outline: 1px solid #d497e6; outline-offset: 2px;
 }
 .contact-form .contact-form-submit {
-  min-height: 48px; padding: 12px 20px; border: 1px solid #e6a8f3; border-radius: 12px;
-  color: #180a20; background: #e6a8f3; font: 600 13px/1.5 sans-serif;
+  min-height: 48px; padding: 12px 20px; border: 1px solid #c8c0cc; border-radius: 12px;
+  color: #100b16; background: #c8c0cc; font: 600 13px/1.5 sans-serif;
   letter-spacing: .12em; cursor: pointer;
 }
-.contact-form .contact-form-submit:not(:disabled):hover { background: #f0c2fa; }
+.contact-form .contact-form-submit:not(:disabled):hover { background: #ddd6e0; }
 .contact-form-submit:disabled { opacity: .5; cursor: default; }
 .contact-form .contact-privacy-check { display: flex; align-items: flex-start; gap: 10px; }
-.contact-form .contact-privacy-check input { flex: 0 0 20px; width: 20px; min-height: 20px; height: 20px; margin: 2px 0 0; accent-color: #e6a8f3; }
+.contact-form .contact-privacy-check input { flex: 0 0 20px; width: 20px; min-height: 20px; height: 20px; margin: 2px 0 0; accent-color: #c8c0cc; }
 .contact-privacy-check a { color: #dda1ed; }
 .contact-upload-title { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
 .contact-form .contact-upload-button {
