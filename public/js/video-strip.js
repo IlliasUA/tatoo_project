@@ -36,6 +36,7 @@
   const playPending = new WeakSet();
   let sectionVisible = false;
   let playbackTimer = null;
+  let exitTimer = null;
 
   videos.forEach(video => {
     // Cloning a media element need not copy its runtime muted state.
@@ -100,8 +101,21 @@
   }
 
   new IntersectionObserver(entries => {
-    sectionVisible = entries[0].isIntersecting;
-    syncPlayback();
+    if (entries[0].isIntersecting) {
+      clearTimeout(exitTimer);
+      exitTimer = null;
+      if (!sectionVisible) {
+        sectionVisible = true;
+        syncPlayback();
+      }
+    } else if (sectionVisible && !exitTimer) {
+      // Ignore a brief loss of intersection while the strip settles into view.
+      exitTimer = setTimeout(() => {
+        exitTimer = null;
+        sectionVisible = false;
+        syncPlayback();
+      }, 300);
+    }
   }, { root, threshold: 0.01 }).observe(section);
 
   document.addEventListener('visibilitychange', syncPlayback);
