@@ -1,5 +1,13 @@
 // French source text → Russian. Whitespace is normalized by i18n.js.
 window.AlinaRussian = Object.freeze({
+  "Comment préférez-vous être contacté(e) ? *": "Как вам удобнее связаться? *",
+  "Choisissez un moyen de contact": "Выберите способ связи",
+  "Numéro WhatsApp *": "Номер WhatsApp *",
+  "Votre profil Instagram *": "Ваш профиль Instagram *",
+  "J’ai pris connaissance de l’utilisation de mes coordonnées pour répondre à ma demande, décrite dans la": "Я ознакомился(-ась) с тем, как используются мои контактные данные для ответа на заявку, согласно",
+  "politique de confidentialité": "политике конфиденциальности",
+  "Votre demande a bien été enregistrée. Alina vous répondra par le moyen de contact choisi.": "Ваша заявка сохранена. Алина ответит выбранным способом.",
+  "le prénom, un moyen de contact choisi (numéro WhatsApp, profil Instagram ou adresse e-mail), le sujet et le message sont nécessaires à l’envoi du formulaire. Les images de référence sont facultatives. La case du formulaire confirme la prise de connaissance de ces informations ; elle ne concerne pas la mesure d’audience, qui fait l’objet d’un choix distinct.": "Для отправки формы нужны имя, выбранный способ связи (номер WhatsApp, профиль Instagram или электронная почта), тема и сообщение. Изображения для примера необязательны. Отметка в форме подтверждает ознакомление с этой информацией; согласие на аналитику запрашивается отдельно.",
   "Si un administrateur active les notifications de son appareil, une notification générique peut être envoyée par le service de notifications de son navigateur. Elle ne contient ni vos coordonnées, ni votre message, ni vos images ; sa référence permet uniquement d’ouvrir la demande dans le cabinet protégé.": "Если администратор включает уведомления на своём устройстве, общее уведомление может передаваться через сервис уведомлений его браузера. Оно не содержит ваших контактов, текста сообщения или изображений; номер служит только для открытия заявки в защищённом кабинете.",
   "Une notification technique contenant uniquement la référence et le sujet de la demande peut être envoyée via Telegram aux destinataires autorisés. Vos coordonnées, le texte du message et les images ne sont pas transmis à Telegram par le site.": "Техническое уведомление только с номером и темой заявки может отправляться через Telegram разрешённым получателям. Сайт не передаёт в Telegram ваши контактные данные, текст сообщения или изображения.",
   "Le stockage est temporairement indisponible. Contactez Alina directement :": "Хранилище временно недоступно. Свяжитесь с Алиной напрямую:",

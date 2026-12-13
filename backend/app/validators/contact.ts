@@ -11,8 +11,8 @@ const internationalPhone = vine.createRule((value, _options, field) => {
 export const contactValidator = vine.create({
   requestId: vine.string().uuid(),
   name: vine.string().trim().minLength(2).maxLength(100),
-  email: vine.string().trim().email().maxLength(254),
-  phone: vine.string().trim().maxLength(16).use(internationalPhone()),
+  email: vine.string().trim().email().maxLength(254).optional(),
+  phone: vine.string().trim().maxLength(16).use(internationalPhone()).optional(),
   instagram: vine.string().trim().maxLength(254).optional(),
   topic: vine.enum(['tattoo', 'permanent', 'formation', 'other']),
   message: vine.string().trim().minLength(10).maxLength(5000),

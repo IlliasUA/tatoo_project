@@ -134,6 +134,7 @@ export default class AdminRequestsController {
         'id',
         'name',
         'email',
+        'contact_method',
         'phone',
         'instagram',
         'topic',

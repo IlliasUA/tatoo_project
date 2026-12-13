@@ -12,7 +12,13 @@
   const phone = document.getElementById('phone');
   const fileInput = form.querySelector('[type="file"]');
   const fileList = form.querySelector('[data-contact-files]');
-  const validationFields = [...form.querySelectorAll('[required], [name="instagram"]')];
+  const validationFields = [...form.querySelectorAll('[required], [name="email"], [name="phoneCode"], [name="phoneNumber"], [name="instagram"]')];
+  const contactMethod = form.elements.contactMethod;
+  const channelFields = {
+    email: form.elements.email,
+    whatsapp: form.elements.phoneNumber,
+    instagram: form.elements.instagram,
+  };
   const errorNodes = new Map(validationFields.map(field =>
     [field, form.querySelector(`[data-contact-error="${field.name}"]`)]));
   if (fileInput) errorNodes.set(fileInput, form.querySelector('[data-contact-error="images"]'));
@@ -23,6 +29,26 @@
   let enabled = false, busy = false, turnstileRequired = false, version = 0, requestId = crypto.randomUUID();
   const translate = text => globalThis.AlinaI18n?.translate(text) || text;
   const textFieldNames = ['name', 'email', 'topic', 'message', 'instagram'];
+  const syncContactMethod = () => {
+    const method = contactMethod.value;
+    for (const wrapper of form.querySelectorAll('[data-contact-channel]')) {
+      const selected = wrapper.dataset.contactChannel === method;
+      wrapper.hidden = !selected;
+      for (const field of wrapper.querySelectorAll('input, select')) {
+        if (field.type !== 'hidden') field.disabled = !selected;
+      }
+    }
+    form.elements.email.required = method === 'email';
+    form.elements.instagram.required = method === 'instagram';
+    form.elements.phoneCode.required = method === 'whatsapp';
+    form.elements.phoneNumber.required = method === 'whatsapp';
+    for (const field of Object.values(channelFields)) {
+      if (field !== channelFields[method]) {
+        field.setCustomValidity('');
+        paintError(field, '');
+      }
+    }
+  };
   const textError = field => {
     const value = field.value.trim();
     return !value && field.required ? 'Veuillez remplir ce champ.' :
@@ -147,6 +173,7 @@
     clearInterval(autofillTimer);
     security?.close(); turnstileRequired = false; enabled = false;
     form.reset(); telephone?.reset(); selectedFiles = []; renderFiles();
+    syncContactMethod();
     serverErrors.clear();
     for (const field of validationFields) {
       field.setCustomValidity(''); paintError(field, ''); field.removeAttribute('aria-invalid');
@@ -238,6 +265,7 @@
     if (validationFields.includes(field)) validateField(field);
   });
   form.addEventListener('change', () => {
+    syncContactMethod();
     syncFilledFields();
   });
   document.addEventListener('alina:languagechange', () => {
@@ -253,7 +281,7 @@
     if (turnstileRequired && !security?.ready()) return message('Veuillez terminer la vérification de sécurité.', true);
     syncFilledFields();
     for (const field of validationFields) validateText(field);
-    telephone?.validate();
+    if (contactMethod.value === 'whatsapp') telephone?.validate();
     for (const [field, text] of serverErrors) field.setCustomValidity(translate(text));
     for (const field of validationFields) paintError(field, fieldMessage(field), true);
     const firstInvalid = validationFields.find(field => !field.validity.valid);
@@ -268,6 +296,9 @@
     const data = new FormData(form);
     data.delete('images'); data.delete('cf-turnstile-response');
     data.delete('phoneCode'); data.delete('phoneNumber');
+    for (const method of ['email', 'whatsapp', 'instagram']) {
+      if (contactMethod.value !== method) data.delete(method === 'whatsapp' ? 'phone' : method);
+    }
     data.set('requestId', requestId);
     selectedFiles.forEach(file => data.append('images', file));
     // Snapshot the payload before disabling controls: disabled fields are excluded from FormData.

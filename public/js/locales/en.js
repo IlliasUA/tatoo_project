@@ -1,5 +1,13 @@
 // French source text → English. Brand labels and reviews are excluded by i18n.js.
 window.AlinaEnglish = Object.freeze({
+  "Comment préférez-vous être contacté(e) ? *": "How would you like to be contacted? *",
+  "Choisissez un moyen de contact": "Choose a contact method",
+  "Numéro WhatsApp *": "WhatsApp number *",
+  "Votre profil Instagram *": "Your Instagram profile *",
+  "J’ai pris connaissance de l’utilisation de mes coordonnées pour répondre à ma demande, décrite dans la": "I have read how my contact details are used to answer my enquiry, as described in the",
+  "politique de confidentialité": "privacy policy",
+  "Votre demande a bien été enregistrée. Alina vous répondra par le moyen de contact choisi.": "Your enquiry has been saved. Alina will reply using your chosen contact method.",
+  "le prénom, un moyen de contact choisi (numéro WhatsApp, profil Instagram ou adresse e-mail), le sujet et le message sont nécessaires à l’envoi du formulaire. Les images de référence sont facultatives. La case du formulaire confirme la prise de connaissance de ces informations ; elle ne concerne pas la mesure d’audience, qui fait l’objet d’un choix distinct.": "A first name, one chosen contact method (WhatsApp number, Instagram profile or email address), a subject and a message are required to submit the form. Reference images are optional. The checkbox confirms that you have read this information; analytics has a separate choice.",
   "Si un administrateur active les notifications de son appareil, une notification générique peut être envoyée par le service de notifications de son navigateur. Elle ne contient ni vos coordonnées, ni votre message, ni vos images ; sa référence permet uniquement d’ouvrir la demande dans le cabinet protégé.": "If an administrator enables device notifications, a generic alert may be sent through their browser’s notification service. It contains no contact details, message text or images; its reference only opens the enquiry in the protected admin area.",
   "Une notification technique contenant uniquement la référence et le sujet de la demande peut être envoyée via Telegram aux destinataires autorisés. Vos coordonnées, le texte du message et les images ne sont pas transmis à Telegram par le site.": "A technical notification containing only the enquiry reference and subject may be sent via Telegram to authorised recipients. The website does not send your contact details, message text or images to Telegram.",
   "Le stockage est temporairement indisponible. Contactez Alina directement :": "Storage is temporarily unavailable. Contact Alina directly:",

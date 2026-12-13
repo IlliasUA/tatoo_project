@@ -1,5 +1,6 @@
 // Interface text only. Customer messages and the French greeting are excluded.
 window.AlinaAdminLocales = Object.freeze({
+"Contact souhaité": {"en":"Preferred contact method","ru":"Предпочтительный способ связи"},
 "Photos sur l’accueil": {"en":"Homepage photos","ru":"Фотографии на главной"},
 "La photo nº 1 est la grande image. Les huit suivantes apparaissent à droite. Maintenez ↕ pour déplacer une photo, ou remplacez-la et retirez-la sans la supprimer de la galerie.": {"en":"Photo no. 1 is the large image. The next eight appear on the right. Hold ↕ to drag a photo, or replace or remove it without deleting it from the gallery.","ru":"Фото № 1 — большое изображение. Остальные восемь располагаются справа. Зажмите ↕, чтобы перетащить фото; его можно заменить или убрать, не удаляя из галереи."},
 "Grande photo": {"en":"Large photo","ru":"Главное фото"},

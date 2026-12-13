@@ -457,7 +457,7 @@
         $('detail-received').dataset.adminDatetime = item.created_at;
         $('detail-received').textContent = `${date(item.created_at)} · ${time(item.created_at)}`;
         const fields = [];
-        for (const [label, value] of [['E-mail', item.email], ['Téléphone', item.phone], ['Instagram', item.instagram]]) if (value) fields.push(make('dt', label), literal('dd', value));
+        for (const [label, value] of [['Contact souhaité', { whatsapp: 'WhatsApp', instagram: 'Instagram', email: 'E-mail' }[item.contact_method]], ['E-mail', item.email], ['Téléphone', item.phone], ['Instagram', item.instagram]]) if (value) fields.push(make('dt', label), literal('dd', value));
         $('message-contacts').replaceChildren(...fields);
         $('message-attachments').replaceChildren(...item.attachments.map((file, index) => {
           const link = make('a'); link.href = file.url; link.target = '_blank'; link.rel = 'noopener noreferrer';

@@ -29,6 +29,18 @@ export default class ContactController {
     if (request.input('website'))
       return response.created({ message: 'Votre demande a bien été enregistrée.' })
     const data = await request.validateUsing(contactValidator)
+    const contactMethod = request.input('contactMethod')
+    const privacyAccepted = request.input('privacyAccepted')
+    if (!['whatsapp', 'instagram', 'email'].includes(contactMethod))
+      return response.unprocessableEntity({ errors: [{ field: 'contactMethod' }] })
+    if (privacyAccepted !== 'on' && privacyAccepted !== true)
+      return response.unprocessableEntity({ errors: [{ field: 'privacyAccepted' }] })
+    if (
+      (contactMethod === 'whatsapp' && (!data.phone || data.email || data.instagram)) ||
+      (contactMethod === 'instagram' && (!data.instagram || data.email || data.phone)) ||
+      (contactMethod === 'email' && (!data.email || data.phone || data.instagram))
+    )
+      return response.unprocessableEntity({ errors: [{ field: contactMethod === 'whatsapp' ? 'phone' : contactMethod }] })
     const { requestId: id, ...contact } = data
     const uploaded = request.allFiles()
     const imageValues = uploaded.images ? [uploaded.images].flat() : []
@@ -120,6 +132,8 @@ export default class ContactController {
           id,
           payload_hash: payloadHash,
           ...contact,
+          contact_method: contactMethod,
+          email: contact.email || null,
           phone: contact.phone || null,
           instagram: contact.instagram || null,
         })

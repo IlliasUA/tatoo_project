@@ -41,11 +41,11 @@ function fixture({ turnstile = false, telephone = false } = {}) {
   dialog.getBoundingClientRect = () => ({ left: 100, top: 50, right: 660, bottom: 750 });
   successDialog.querySelector = () => successClose;
   form.querySelector = query => ({ '[type="submit"]': submit, '[type="file"]': fileInput, '[data-contact-files]': fileList })[query];
-  const validValues = { instagram: '', ...(telephone ? { phoneCode: '+33', phoneNumber: '612345678' } : {}), name: 'Test', email: 'client@example.com', phone: '+33612345678', topic: 'tattoo', message: 'Une idée de tatouage floral', website: '' };
+  const validValues = { contactMethod: 'email', privacyAccepted: 'on', instagram: '', phoneCode: '+33', phoneNumber: '612345678', name: 'Test', email: 'client@example.com', phone: '+33612345678', topic: 'tattoo', message: 'Une idée de tatouage floral', website: '' };
   form.values = { ...validValues };
   const errorNodes = new Map();
-  const fields = ['name', 'email', ...(telephone ? ['phoneCode', 'phoneNumber'] : []), 'instagram', 'topic', 'message'].map(name => {
-    const field = new Element(); field.name = name; field.required = name !== 'instagram';
+  const fields = ['name', 'contactMethod', 'email', 'phoneCode', 'phoneNumber', 'instagram', 'topic', 'message', 'privacyAccepted'].map(name => {
+    const field = new Element(); field.name = name; field.required = !['instagram', 'phoneCode', 'phoneNumber'].includes(name);
     field.maxLength = name === 'name' ? 100 : ['email', 'instagram'].includes(name) ? 254 : name === 'message' ? 5000 : -1;
     const node = new Element(); node.id = `contact-error-${name}`; node.hidden = true; errorNodes.set(name, node);
     field.minLength = name === 'name' ? 2 : name === 'message' ? 10 : -1;
@@ -61,6 +61,7 @@ function fixture({ turnstile = false, telephone = false } = {}) {
     }) });
     return field;
   });
+  form.elements = Object.fromEntries(fields.map(field => [field.name, field]));
   const imageError = new Element(); imageError.id = 'contact-error-images'; imageError.hidden = true; errorNodes.set('images', imageError);
   fileInput.setAttribute('aria-describedby', 'contact-images-help');
   const originalQuery = form.querySelector;
@@ -68,7 +69,7 @@ function fixture({ turnstile = false, telephone = false } = {}) {
     const name = query.match(/^\[data-contact-error="([^"]+)"\]$/)?.[1];
     return name ? errorNodes.get(name) : originalQuery(query);
   };
-  form.querySelectorAll = query => query === 'input, textarea, select' ? [...fields, fileInput] : fields;
+  form.querySelectorAll = query => query === '[data-contact-channel]' ? [] : query === 'input, textarea, select' ? [...fields, fileInput] : fields;
   form.reportValidity = () => fields.every(field => field.checkValidity());
   form.reset = () => { form.resets = (form.resets || 0) + 1; form.values = Object.fromEntries(Object.keys(validValues).map(key => [key, ''])); };
   const fill = () => { form.values = { ...validValues }; };
@@ -129,7 +130,8 @@ test('repeated clicks on dialog whitespace and fields keep the form open', async
     assert(f.phone.classes.has('contact-form-open'));
   }
   await f.form.fire('submit');
-  assert.equal(f.requests[0].instagram, '@client_test');
+  assert.equal(f.requests[0].contactMethod, 'email');
+  assert.equal(f.requests[0].instagram, undefined);
   await f.close.fire('click');
   assert.equal(f.dialog.open, false);
 });
@@ -519,6 +521,6 @@ test('each page has a header form trigger, one dialog and the shared form assets
     assert.match(header, /aria-controls="contact-dialog"/);
     assert.equal((html.match(/id="contact-dialog"/g) || []).length, 1, name);
     assert.match(html, /href="css\/contact-form\.css\?v=\d+"/);
-    assert.match(html, /src="js\/contact-form\.js\?v=18" defer/);
+    assert.match(html, /src="js\/contact-form\.js\?v=19" defer/);
   }
 });

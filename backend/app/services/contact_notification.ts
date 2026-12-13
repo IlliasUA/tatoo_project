@@ -121,10 +121,10 @@ export default class ContactNotification {
         body: JSON.stringify({
           from: env.get('CONTACT_FROM'),
           to: contactRecipients(),
-          reply_to: row.email,
+          ...(row.email ? { reply_to: row.email } : {}),
           ...(attachments.length ? { attachments } : {}),
           subject: `[Site Alina] Nouvelle demande — ${topicLabels[row.topic]}`,
-          text: `Nouvelle demande reçue depuis le site Alina Tattoo Artiste.\n\nRéférence : ${id}\nPrénom : ${row.name}\nE-mail : ${row.email}\nTéléphone : ${row.phone || 'Non renseigné'}\nInstagram : ${row.instagram || 'Non renseigné'}\nSujet : ${topicLabels[row.topic]}\n\n${row.message}`,
+          text: `Nouvelle demande reçue depuis le site Alina Tattoo Artiste.\n\nRéférence : ${id}\nPrénom : ${row.name}\nContact souhaité : ${row.contact_method || 'Non renseigné'}\nE-mail : ${row.email || 'Non renseigné'}\nTéléphone : ${row.phone || 'Non renseigné'}\nInstagram : ${row.instagram || 'Non renseigné'}\nSujet : ${topicLabels[row.topic]}\n\n${row.message}`,
         }),
       })
       if (!result.ok) {

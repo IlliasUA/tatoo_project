@@ -24,8 +24,9 @@ const headers = {
 const payload = () => ({
   requestId: randomUUID(),
   name: 'Test Client',
+  contactMethod: 'email',
+  privacyAccepted: 'on',
   email: 'client@example.com',
-  phone: '+33612345678',
   topic: 'tattoo',
   message: 'Je souhaite discuter de mon projet floral.',
 })
@@ -215,8 +216,8 @@ test.group('Contact form', (group) => {
     response.assertStatus(201)
     const row = await db.from('contact_requests').where('id', data.requestId).firstOrFail()
     assert.equal(row.source, 'website-contact-form')
-    assert.equal(row.phone, data.phone)
-    assert.include(deliveries[0].body.text, `Téléphone : ${data.phone}`)
+    assert.isNull(row.phone)
+    assert.equal(row.contact_method, 'email')
     assert.equal(row.notification_status, 'sent')
     assert.equal(deliveries[0].body.reply_to, data.email)
     assert.equal(deliveries[0].body.from, env.get('CONTACT_FROM'))
@@ -224,12 +225,27 @@ test.group('Contact form', (group) => {
     assert.include(deliveries[0].body.subject, '[Site Alina]')
     assert.isUndefined(deliveries[0].body.html)
   })
+  test('accepts WhatsApp as the only contact and requires privacy acknowledgement', async ({ client, assert }) => {
+    const data = { ...payload(), contactMethod: 'whatsapp', phone: '+33612345678' }
+    const { email, ...whatsapp } = data
+    const missingPrivacy = { ...whatsapp, privacyAccepted: '' }
+    const rejected = await client.post('/api/contact').headers(headers).json(missingPrivacy)
+    rejected.assertStatus(422)
+    const accepted = await client.post('/api/contact').headers(headers).json(whatsapp)
+    accepted.assertStatus(201)
+    const row = await db.from('contact_requests').where('id', whatsapp.requestId).firstOrFail()
+    assert.equal(row.contact_method, 'whatsapp')
+    assert.isNull(row.email)
+    assert.equal(row.phone, whatsapp.phone)
+    assert.isUndefined(deliveries.at(-1)!.body.reply_to)
+  })
   test('phone is required and must be a possible international number', async ({
     client,
     assert,
   }) => {
     for (const phone of [undefined, '', '+33', '+33123', '0612345678', '+999123456789']) {
-      const data: Record<string, unknown> = { ...payload(), phone }
+      const data: Record<string, unknown> = { ...payload(), contactMethod: 'whatsapp', phone }
+      delete data.email
       if (phone === undefined) delete data.phone
       const response = await client.post('/api/contact').headers(headers).json(data)
       response.assertStatus(422)
@@ -263,20 +279,19 @@ test.group('Contact form', (group) => {
     assert,
   }) => {
     for (const [index, instagram] of [
-      undefined,
-      '',
       '@client_test',
       'https://www.instagram.com/client_test/',
     ].entries()) {
-      const data = { ...payload(), ...(instagram !== undefined ? { instagram } : {}) }
+      const { email, ...base } = payload()
+      const data = { ...base, contactMethod: 'instagram', instagram }
       const response = await client
         .post('/api/contact')
         .headers({ ...headers, 'x-real-ip': `192.0.2.${index + 1}` })
         .json(data)
       response.assertStatus(201)
       const row = await db.from('contact_requests').where('id', data.requestId).firstOrFail()
-      assert.equal(row.instagram, instagram || null)
-      assert.include(deliveries.at(-1)!.body.text, `Instagram : ${instagram || 'Non renseigné'}`)
+      assert.equal(row.instagram, instagram)
+      assert.include(deliveries.at(-1)!.body.text, `Instagram : ${instagram}`)
     }
   })
   test('rejects an oversized Instagram field before storing or sending', async ({
@@ -595,7 +610,6 @@ test.group('Contact form', (group) => {
       for (const secret of [
         data.name,
         data.email,
-        data.phone,
         data.message,
         data.requestId,
         'Sensitive details',
