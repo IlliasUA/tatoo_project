@@ -13,8 +13,6 @@
 .film-strip-viewport {
   overflow: hidden;
   touch-action: pan-y;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
 }
 .film-strip-track {
   --film-gap: 14px;
