@@ -41,7 +41,8 @@
 .contact-form .contact-privacy-check { display: flex; align-items: flex-start; gap: 10px; }
 .contact-form .contact-privacy-check input { flex: 0 0 20px; width: 20px; min-height: 20px; height: 20px; margin: 2px 0 0; accent-color: #c8c0cc; }
 .contact-privacy-check a { color: #dda1ed; }
-.contact-upload-title { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
+.contact-upload-row { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 12px; }
+.contact-images-help { min-width: 0; font-size: 12px; line-height: 1.35; }
 .contact-form .contact-upload-button {
   position: relative; display: inline-flex; align-items: center;
   width: fit-content; min-height: 44px; padding: 10px 14px;
@@ -80,6 +81,9 @@ html.contact-form-open, body.contact-form-open, .phone.contact-form-open { overf
 @media (max-width: 520px) {
   .contact-dialog { padding: 24px 18px; }
   .contact-dialog h2 { font-size: 32px; }
+  .contact-upload-row { gap: 8px; }
+  .contact-form label.contact-upload-button { padding: 8px 10px; font-size: 12px; }
+  .contact-images-help { font-size: 11px; }
 }
 
 /* Tablet contacts sit immediately before the language control on every page. */

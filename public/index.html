@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="/images/alina-apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="css/section-loader.css?v=1">
 <script src="js/section-loader.js?v=5"></script>
-  <script src="js/locales/ru.js?v=32" defer></script>
-  <script src="js/locales/en.js?v=31" defer></script>
+  <script src="js/locales/ru.js?v=33" defer></script>
+  <script src="js/locales/en.js?v=32" defer></script>
   <script src="js/i18n.js?v=2" defer></script>
 <link rel="preload" as="image" href="/api/hero/first" fetchpriority="high">
 <link rel="preload" as="image" href="images/composition5-character.webp" fetchpriority="low">
@@ -51,7 +51,7 @@
   <link rel="stylesheet" href="css/language-glass.css?v=1">
   <link rel="stylesheet" href="css/drawer-glass.css?v=6">
   <link rel="stylesheet" href="css/interactive-hover.css?v=5">
-  <link rel="stylesheet" href="css/contact-form.css?v=17">
+  <link rel="stylesheet" href="css/contact-form.css?v=18">
   <script src="js/vendor/libphonenumber-min.js?v=1" defer></script>
   <script src="js/contact-phone.js?v=2" defer></script>
   <script src="js/contact-turnstile.js?v=1" defer></script>
@@ -72,8 +72,8 @@
 <main class="alina-stage" id="alina-mobile-concept">
   <div class="phone-shell">
     <header class="site-header">
-      <a class="brand" href="#home" aria-label="Alina Tattoo Artist — accueil">
-        <span class="logo-copy" data-no-i18n><span class="logo-name">ALINA</span><span class="logo-subtitle">TATTOO ARTIST</span></span>
+      <a class="brand" href="#home">
+        <span class="logo-copy" data-no-i18n><span class="logo-name">ALINA</span> <span class="logo-subtitle">TATTOO ARTIST</span></span>
       </a>
 
       <nav class="desktop-nav" aria-label="Navigation principale">
@@ -98,9 +98,10 @@
           </a>
         </div>
         <div class="language" id="language">
-          <button class="language-trigger" id="languageTrigger" aria-expanded="false" aria-label="Choisir la langue">
+          <button class="language-trigger" id="languageTrigger" aria-expanded="false" aria-labelledby="currentLanguage choose-language-label">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
             <span id="currentLanguage">FR</span>
+            <span id="choose-language-label" hidden>Choisir la langue</span>
           </button>
           <div class="language-menu" role="menu">
             <button data-lang="FR">FRANÇAIS</button>
@@ -141,7 +142,7 @@
         <p>Depuis plus de cinq ans, je crée des tatouages sur mesure, dessinés pour suivre les lignes de votre corps.</p>
       </div>
       <div class="hero-cta">
-        <a class="cta primary" data-contact-form aria-haspopup="dialog" aria-controls="contact-dialog" href="mailto:alinastoronina@gmail.com" aria-label="Ouvrir le formulaire de contact">
+        <a class="cta primary" data-contact-form aria-haspopup="dialog" aria-controls="contact-dialog" href="mailto:alinastoronina@gmail.com">
           <span>CONTACTER L'ARTISTE</span>
           <svg class="cta-mail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
         </a>
@@ -163,7 +164,7 @@
         <a href="#contact">Contact</a>
       </nav>
       <img class="drawer-portrait" data-defer-src="images/pm-menu-portrait-fine-etched.webp" alt="" aria-hidden="true" width="865" height="1818" data-defer-on="menu"><noscript><img class="drawer-portrait" src="images/pm-menu-portrait-fine-etched.webp" alt="" aria-hidden="true" width="865" height="1818" loading="lazy"></noscript>
-      <a class="drawer-reserve" data-contact-form aria-haspopup="dialog" aria-controls="contact-dialog" href="mailto:alinastoronina@gmail.com" aria-label="Ouvrir le formulaire de contact"><svg class="cta-mail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>CONTACTER L'ARTISTE</a>
+      <a class="drawer-reserve" data-contact-form aria-haspopup="dialog" aria-controls="contact-dialog" href="mailto:alinastoronina@gmail.com"><svg class="cta-mail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>CONTACTER L'ARTISTE</a>
     </aside>
 
     <section class="about-panel" id="about" aria-labelledby="about-title">
@@ -406,7 +407,7 @@
       <div class="contact-card">
         <dl class="contact-list">
           <div class="contact-item">
-            <div><dt>Horaires de rendez-vous</dt><dd>Mardi - Samedi&nbsp;: 10h - 19h</dd></div>
+            <dt>Horaires de rendez-vous</dt><dd>Mardi - Samedi&nbsp;: 10h - 19h</dd>
           </div>
         </dl>
 
@@ -498,13 +499,14 @@
     <label>Votre message *<textarea data-clarity-mask="True" name="message" placeholder="Je souhaite un tatouage floral sur l’avant-bras…" minlength="10" maxlength="5000" required></textarea></label>
     <span class="contact-field-error" id="contact-error-message" data-contact-error="message" hidden></span>
     <div class="contact-upload">
-      <p class="contact-upload-title">Images de référence (facultatif)</p>
-      <label class="contact-upload-button" for="contact-images">
-        <span>Ajouter des images</span>
-        <input data-clarity-mask="True" id="contact-images" name="images" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-label="Ajouter des images de référence" aria-describedby="contact-images-help">
-      </label>
+      <div class="contact-upload-row">
+        <label class="contact-upload-button" for="contact-images">
+          <span>Ajouter des images</span>
+          <input data-clarity-mask="True" id="contact-images" name="images" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-label="Ajouter des images de référence" aria-describedby="contact-images-help">
+        </label>
+        <p class="contact-form-note contact-images-help" id="contact-images-help">JPG, PNG, WebP - 3 images MAX (10 Mo au total);</p>
+      </div>
     </div>
-    <p class="contact-form-note" id="contact-images-help">JPG, PNG ou WebP · 3 images maximum · 5 Mo par image, 10 Mo au total · 24 Mpx maximum.</p>
     <span class="contact-field-error" id="contact-error-images" data-contact-error="images" hidden></span>
     <ul class="contact-file-list" data-contact-files data-clarity-mask="True" aria-label="Images sélectionnées"></ul>
     <div class="contact-form-trap" aria-hidden="true"><label>Site internet<input data-clarity-mask="True" name="website" tabindex="-1" autocomplete="off"></label></div>
