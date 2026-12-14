@@ -13,12 +13,14 @@ function fixture({ supported = true } = {}) {
     setAttribute(name, value) { this.attributes[name] = value; },
     removeAttribute(name) { delete this.attributes[name]; },
     matches() { return Boolean(this.attributes['data-defer-src'] || this.attributes['data-defer-href'] || this.attributes['data-defer-background']); },
+    closest() { return null; },
     querySelectorAll() { return []; },
     addEventListener(name, callback) { this.events[name] = callback; },
   });
   const about = {}, portfolio = {}, hero = image();
   hero.complete = false; hero.naturalWidth = 0;
   const near = image({ 'data-defer-src': 'about.webp', 'data-defer-section': '#about' });
+  near.closest = (selector) => selector === '.about-photo' ? about : null;
   const far = image({ 'data-defer-src': 'work.webp', 'data-defer-section': '#portfolio' });
   const menu = image({ 'data-defer-src': 'portrait.webp', 'data-defer-on': 'menu' });
   const svg = image({ 'data-defer-href': 'art.webp', 'data-defer-section': '#portfolio' });
@@ -28,7 +30,12 @@ function fixture({ supported = true } = {}) {
   const document = {
     baseURI: 'https://example.test/',
     querySelector(selector) { return selector === '#about' ? about : selector === '#portfolio' ? portfolio : hero; },
-    querySelectorAll() { return [near, far, menu, svg, background]; },
+    querySelectorAll(selector) {
+      if (selector === '.about-photo img[data-defer-src], .drawer-portrait[data-defer-src]') {
+        return [near, menu].filter(item => item.getAttribute('data-defer-src'));
+      }
+      return [near, far, menu, svg, background];
+    },
   };
   const context = { window, document, URL, requestAnimationFrame(callback) { frames.push(callback); } };
   if (supported) context.IntersectionObserver = class {
@@ -44,13 +51,16 @@ function fixture({ supported = true } = {}) {
   };
 }
 
-test('nearby images wait for the hero paint; distant sections and closed menu stay deferred', () => {
+test('hero paints before the about photo and menu portrait warm up; distant sections stay deferred', () => {
   const f = fixture(); f.intersect(f.about);
   assert.equal(f.near.getAttribute('src'), null);
   f.start();
   assert.equal(f.near.getAttribute('src'), 'about.webp');
   assert.equal(f.far.getAttribute('src'), null);
-  assert.equal(f.menu.getAttribute('src'), null);
+  assert.equal(f.menu.getAttribute('src'), 'portrait.webp');
+  assert.equal(f.near.fetchPriority, 'high');
+  assert.equal(f.near.decoding, 'async');
+  assert.equal(f.menu.decoding, 'async');
   assert.equal(f.observed.has(f.about), false);
   f.intersect(f.portfolio);
   assert.equal(f.far.getAttribute('src'), 'work.webp');
@@ -59,11 +69,11 @@ test('nearby images wait for the hero paint; distant sections and closed menu st
   assert.equal(f.background.getAttribute('data-defer-background'), null);
 });
 
-test('opening a menu loads its portrait immediately; a section scrolled away before hero load stays deferred', () => {
+test('opening a menu loads its portrait immediately; the about photo warms after hero paint', () => {
   const f = fixture(); f.intersect(f.about); f.intersect(f.about, false);
   f.api.loadWithin({ querySelectorAll: () => [f.menu] });
   assert.equal(f.menu.getAttribute('src'), 'portrait.webp');
-  f.start(); assert.equal(f.near.getAttribute('src'), null);
+  f.start(); assert.equal(f.near.getAttribute('src'), 'about.webp');
   f.intersect(f.about); assert.equal(f.near.getAttribute('src'), 'about.webp');
 });
 
@@ -76,13 +86,13 @@ test('new gallery clones load in an already activated section, removed images do
   assert.equal(clone.getAttribute('src'), 'clone.webp');
 });
 
-test('without IntersectionObserver, window load releases content while the menu stays on demand', () => {
+test('without IntersectionObserver, window load releases content and warms the menu portrait', () => {
   const f = fixture({ supported: false });
   assert.equal(f.near.getAttribute('src'), null);
   f.windowLoaded();
   assert.equal(f.near.getAttribute('src'), 'about.webp');
   assert.equal(f.far.getAttribute('src'), 'work.webp');
-  assert.equal(f.menu.getAttribute('src'), null);
+  assert.equal(f.menu.getAttribute('src'), 'portrait.webp');
 });
 
 test('opt-in SVG artwork stays transparent until its load event, including cached resources', () => {
