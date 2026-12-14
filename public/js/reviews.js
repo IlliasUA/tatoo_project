@@ -105,9 +105,21 @@
   }
   landscapeLayout.addEventListener('change', syncLayout);
   syncLayout();
-  // Decode the three sources before moving to a copy, avoiding first-loop decode stalls.
-  Promise.allSettled(originals.map(card => {
+  // Deferred images have no src yet here. Wait for their load before decoding
+  // so the carousel never advances into an empty copy on the first visit.
+  const sourceReady = img => new Promise(resolve => {
+    if (img.getAttribute('src') && img.complete) { resolve(); return; }
+    const done = () => {
+      img.removeEventListener('load', done);
+      img.removeEventListener('error', done);
+      resolve();
+    };
+    img.addEventListener('load', done);
+    img.addEventListener('error', done);
+  });
+  Promise.allSettled(originals.map(async card => {
     const img = card.querySelector('img');
-    return typeof img.decode === 'function' ? img.decode() : Promise.resolve();
+    await sourceReady(img);
+    if (typeof img.decode === 'function') await img.decode();
   })).then(() => { ready = true; });
 })();
