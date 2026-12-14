@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function fixture({ all = false, wide = true } = {}) {
+function fixture({ all = false, wide = true, observe = false } = {}) {
   let document;
   class Element {
     constructor(tag = 'div', className = '') {
@@ -46,6 +46,7 @@ function fixture({ all = false, wide = true } = {}) {
     }
     focus() { document.activeElement?.fire('focusout', { relatedTarget: this }); document.activeElement = this; this.fire('focusin'); }
     click() { this.focus(); this.fire('click'); }
+    decode() { return new Promise(resolve => { this.finishDecode = resolve; }); }
     getBoundingClientRect() { return {width: 240, height: 400, left: 0, top: 0}; }
     get isConnected() { return document.contains(this); }
     cloneNode(deep) {
@@ -83,14 +84,25 @@ function fixture({ all = false, wide = true } = {}) {
   let resolveCatalogue;
   const catalogue = new Promise(resolve => { resolveCatalogue = resolve; });
   const translations = {};
+  const observed = new Set(); let intersection;
+  class TestObserver {
+    constructor(callback) { intersection = callback; }
+    observe(target) { observed.add(target); }
+    unobserve(target) { observed.delete(target); }
+    disconnect() { observed.clear(); }
+  }
+  const window = { addEventListener() {} };
+  if (observe) window.IntersectionObserver = TestObserver;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/portfolio.js'), 'utf8'), {
-    document, matchMedia: () => media, window: { addEventListener() {} },
+    document, matchMedia: query => query.startsWith('(prefers-reduced-motion') ? {matches: false} : media,
+    window, ...(observe ? {IntersectionObserver: TestObserver} : {}),
     fetch: () => catalogue, requestAnimationFrame: callback => callback(), queueMicrotask,
     location: {href: 'http://example.test/', origin: 'http://example.test'}, URL, console,
     performance: {now: () => 1000},
     AlinaI18n: {translate: text => translations[text] || text},
   });
   return {document, panel, viewport, grid, viewer, media, translations,
+    observed, intersect(card) { intersection([{target: card, isIntersecting: true}]); },
     toggle: viewport.querySelector('[data-strip-toggle]'),
     card: () => grid.querySelector('.gallery-card'),
     async loadCatalogue(items = [1, 2].map(id => ({id, src: `images/new-${id}.webp`, pinned: true}))) {
@@ -109,6 +121,20 @@ test('homepage uses a static numbered selection without carousel controls', asyn
   assert.equal(f.grid.querySelectorAll('.gallery-card').length, 2);
   assert.equal(f.grid.children[0].dataset.galleryId, '2');
   assert.equal(f.grid.style.animationPlayState, undefined);
+});
+test('full gallery reveals the final photo only after its image is decoded', async () => {
+  const f = fixture({all: true, observe: true});
+  f.intersect(f.card());
+  assert.equal(f.card().classList.contains('is-revealed'), false);
+  await f.loadCatalogue();
+  const card = f.card(), photo = card.querySelector('img');
+  assert.equal(f.observed.has(card), true);
+  f.intersect(card);
+  assert.equal(card.classList.contains('is-revealed'), false);
+  assert.equal(photo.loading, 'eager');
+  photo.finishDecode();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(card.classList.contains('is-revealed'), true);
 });
 test('photo viewer still opens from the new grid and closes cleanly', async () => {
   const f = fixture(); await f.loadCatalogue(); f.card().click();

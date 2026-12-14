@@ -7,13 +7,32 @@
   const fallbackCards = [...grid.querySelectorAll('.gallery-card')];
   let cards = fallbackCards;
   let catalogue = null;
+  let cataloguePending = allPage;
   const wide = matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)');
+  function revealCard(card) {
+    if (!allPage) { card.classList.add('is-revealed'); return; }
+    const photo = card.querySelector('img');
+    const reveal = () => requestAnimationFrame(() => {
+      if (card.isConnected) card.classList.add('is-revealed');
+    });
+    if (!photo) { reveal(); return; }
+    photo.loading = 'eager';
+    if (typeof photo.decode === 'function') {
+      photo.decode().catch(() => {}).then(reveal);
+    } else if (photo.complete) {
+      reveal();
+    } else {
+      photo.addEventListener('load', reveal, { once: true });
+      photo.addEventListener('error', reveal, { once: true });
+    }
+  }
   const revealObserver = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches
     ? new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-revealed');
+          if (cataloguePending) return;
           revealObserver.unobserve(entry.target);
+          revealCard(entry.target);
         });
       }, { root: document.getElementById('phone'), threshold: 0.08 })
     : null;
@@ -35,7 +54,7 @@
     return card;
   }
   function renderGallery() {
-    const revealedIndexes = new Set(cards.flatMap((card, index) => card.classList.contains('is-revealed') ? [index] : []));
+    const revealedIndexes = new Set(allPage ? [] : cards.flatMap((card, index) => card.classList.contains('is-revealed') ? [index] : []));
     revealObserver?.disconnect();
     const items = catalogue?.filter(item => allPage || item.pinned);
     if (items && !allPage) items.sort((a, b) => (a.homePosition ?? 999) - (b.homePosition ?? 999));
@@ -61,9 +80,14 @@
         const url = new URL(item.src, location.href);
         return url.origin === location.origin && (/^(images|uploads)\//.test(item.src) || /^api\/gallery\/images\/[\da-f-]+\.webp$/i.test(item.src)) && !item.src.includes('..');
       });
+      cataloguePending = false;
       renderGallery();
     })
-    .catch(() => console.warn('Portfolio temporarily unavailable.'));
+    .catch(() => {
+      cataloguePending = false;
+      if (allPage) renderGallery();
+      console.warn('Portfolio temporarily unavailable.');
+    });
 
   const viewer = document.getElementById('portfolio-viewer');
   const stage = viewer.querySelector('.portfolio-viewer-stage');
