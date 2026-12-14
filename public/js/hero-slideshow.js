@@ -43,6 +43,7 @@
   };
 
   const show = (photo) => {
+    if (!current) document.documentElement?.classList.add('hero-initial-frame-ready');
     for (const item of photos) {
       item.classList.toggle('is-leaving', false);
       item.classList.toggle('is-current', item === photo);

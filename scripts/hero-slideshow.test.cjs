@@ -21,15 +21,16 @@ function fixture({ reduced = false } = {}) {
     };
   });
   const slideshow = { querySelectorAll: () => photos, classList: classes() };
+  const root = { classList: classes() };
   const timers = new Map(); let counter = 0, change;
   const motion = { matches: reduced, addEventListener: (_, handler) => { change = handler; } };
   vm.runInNewContext(source, {
-    document: { querySelector: () => slideshow }, window: { matchMedia: () => motion },
+    document: { querySelector: () => slideshow, documentElement: root }, window: { matchMedia: () => motion },
     setTimeout: (callback, delay) => { assert([5250, 750].includes(delay)); timers.set(++counter, callback); return counter; },
     clearTimeout: id => timers.delete(id),
   });
   return {
-    photos, slideshow, timers,
+    photos, slideshow, root, timers,
     async tick() { const [id, callback] = timers.entries().next().value; timers.delete(id); callback(); await flush(); },
     async reduce(value) { motion.matches = value; change(); await flush(); },
   };
@@ -37,10 +38,12 @@ function fixture({ reduced = false } = {}) {
 
 test('first photo displays without waiting for later photos; only one successor is prefetched', async () => {
   const f = fixture();
+  assert(!f.root.classList.contains('hero-initial-frame-ready'));
   assert.deepEqual(f.photos.map(p => p.calls), [1, 0, 0, 0]);
   f.photos[0].resolve(); await flush();
   assert(f.photos[0].classList.contains('is-current'));
   assert(f.slideshow.classList.contains('is-ready'));
+  assert(f.root.classList.contains('hero-initial-frame-ready'));
   assert.deepEqual(f.photos.map(p => p.calls), [1, 1, 0, 0]);
   assert.equal(f.photos[2].src, '');
 });
@@ -112,7 +115,7 @@ test('HTML starts only the first hero image request and retains a no-JavaScript 
   assert.equal((block.match(/<img src=/g) || []).length, 1);
   assert.equal((block.match(/<img data-src=/g) || []).length, 8);
   assert(block.includes('fetchpriority="high"'));
-  assert(html.includes('js/hero-slideshow.js?v=5'));
+  assert(html.includes('js/hero-slideshow.js?v=6'));
   assert(html.includes('loading="eager" decoding="async" fetchpriority="high"'));
   const heroCss = fs.readFileSync(path.join(__dirname, '../public/css/hero-slideshow.css'), 'utf8');
   const homeCss = fs.readFileSync(path.join(__dirname, '../public/css/home.css'), 'utf8');
