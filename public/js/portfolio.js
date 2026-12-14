@@ -8,7 +8,7 @@
   let cards = fallbackCards;
   let catalogue = null;
   const wide = matchMedia('(min-width: 768px) and (min-height: 601px), (min-width: 1101px)');
-  const revealObserver = !allPage && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  const revealObserver = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches
     ? new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
