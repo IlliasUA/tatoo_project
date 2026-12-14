@@ -6,10 +6,11 @@ const root = resolve(__dirname, '..');
 const read = (file) => readFileSync(resolve(root, file), 'utf8');
 const pages = ['index.html', 'portfolio.html', 'formation.html', 'maquillage-permanent.html', 'mentions-legales.html'];
 const origin = 'https://alina-storonina.fr';
+const publicPath = (page) => page === 'index.html' ? '' : page.slice(0, -'.html'.length);
 test('canonical and social metadata agree with the permanent sitemap', () => {
   const sitemap = read('public/sitemap.xml');
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-  assert.deepEqual(urls, pages.map((page) => `${origin}/${page === 'index.html' ? '' : page}`));
+  assert.deepEqual(urls, pages.map((page) => `${origin}/${publicPath(page)}`));
   for (const [index, page] of pages.entries()) {
     const html = read(`public/${page}`);
     assert.equal((html.match(/rel="canonical"/g) || []).length, 1);

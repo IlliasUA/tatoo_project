@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const page = ({ '/': 'home', '/index.html': 'home', '/portfolio.html': 'portfolio', '/maquillage-permanent.html': 'permanent', '/formation.html': 'formation', '/mentions-legales.html': 'legal' })[location.pathname];
+  const page = ({ '/': 'home', '/index.html': 'home', '/portfolio': 'portfolio', '/portfolio.html': 'portfolio', '/maquillage-permanent': 'permanent', '/maquillage-permanent.html': 'permanent', '/formation': 'formation', '/formation.html': 'formation', '/mentions-legales': 'legal', '/mentions-legales.html': 'legal' })[location.pathname];
   if (!page) return;
   let consent = false, config = null, queue = [], timer, starting = false, viewed = false;
   let forgetting = Promise.resolve();

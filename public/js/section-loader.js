@@ -6,10 +6,14 @@
   if (!legalSections.has(id)) return;
   try {
     const source = new URL(document.referrer);
-    const services = ['formation.html', 'maquillage-permanent.html'].map(page => new URL(page, location.href).pathname);
-    const legal = new URL('mentions-legales.html', location.href).pathname;
+    const services = ['formation', 'maquillage-permanent', 'formation.html', 'maquillage-permanent.html']
+      .map(page => new URL(page, location.href).pathname);
+    const legal = ['mentions-legales', 'mentions-legales.html'].map(page => new URL(page, location.href).pathname);
+    const portfolio = ['portfolio', 'portfolio.html'].map(page => new URL(page, location.href).pathname);
     const navigation = performance.getEntriesByType('navigation')[0];
-    const allowed = source.pathname === legal || (services.includes(source.pathname) && sections.has(id));
+    const allowed = legal.includes(source.pathname) ||
+      (services.includes(source.pathname) && sections.has(id)) ||
+      (portfolio.includes(source.pathname) && (id === 'home' || sections.has(id)));
     if (source.origin !== location.origin || !allowed ||
         (navigation && navigation.type !== 'navigate')) return;
   } catch { return; }

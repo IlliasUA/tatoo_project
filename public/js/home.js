@@ -188,7 +188,7 @@
 
   const serviceReturnKey = 'alina-maquillage-return';
   const serviceRestoreKey = 'alina-maquillage-restore';
-  document.querySelectorAll('#maquillage-permanent-link, #formation-link, .drawer nav a[href="maquillage-permanent.html"], .drawer nav a[href="formation.html"], .desktop-nav a[href="maquillage-permanent.html"], .desktop-nav a[href="formation.html"]').forEach(link => link.addEventListener('click', () => {
+  document.querySelectorAll('#maquillage-permanent-link, #formation-link, .drawer nav a[href="maquillage-permanent"], .drawer nav a[href="formation"], .desktop-nav a[href="maquillage-permanent"], .desktop-nav a[href="formation"]').forEach(link => link.addEventListener('click', () => {
     try {
       sessionStorage.setItem(serviceReturnKey, JSON.stringify({
         url: location.href,

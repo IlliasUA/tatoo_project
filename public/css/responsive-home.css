@@ -87,7 +87,7 @@
     min-height: 44px; display: flex; align-items: center;
     font-size: clamp(28px, 3vw, 32px); line-height: 1.15; transform: none;
   }
-  .drawer nav a[href="maquillage-permanent.html"] {
+  .drawer nav a[href="maquillage-permanent"] {
     display: block; max-width: 8em; line-height: 1.2;
   }
   .drawer-portrait {

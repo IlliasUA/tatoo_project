@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../public/js/section-loader.js'), 'utf8');
 const tick = () => new Promise(resolve => setImmediate(resolve));
-function fixture({ section = 'about', referrer = 'https://site.test/formation.html', navigation = 'navigate', decode = () => Promise.resolve(), catalogue = null, hero = null } = {}) {
+function fixture({ section = 'about', referrer = 'https://site.test/formation', navigation = 'navigate', decode = () => Promise.resolve(), catalogue = null, hero = null } = {}) {
   const classes = new Set(), events = {}, windowEvents = {}, timers = new Map(), frames = [], requested = [];
   let sequence = 0, scrolls = 0, busy = false;
   const media = { attrs: { 'data-defer-src': 'images/photo.webp' },
@@ -29,15 +29,22 @@ function fixture({ section = 'about', referrer = 'https://site.test/formation.ht
     async flush() { for (let i = 0; i < 10; i++) { await tick(); frames.splice(0).forEach(callback => callback()); } await tick(); },
     get busy() { return busy; }, get scrolls() { return scrolls; } };
 }
-test('loader is scoped to the three requested targets and both service pages', async () => {
-  for (const section of ['about', 'portfolio', 'contact']) for (const page of ['formation.html', 'maquillage-permanent.html']) {
+test('loader covers clean and legacy service paths', async () => {
+  for (const section of ['about', 'portfolio', 'contact']) for (const page of ['formation', 'maquillage-permanent', 'formation.html', 'maquillage-permanent.html']) {
     const f = fixture({ section, referrer: 'https://site.test/' + page });
     f.start(); await f.flush();
     assert.equal(f.root.dataset.sectionLoader, 'ready');
     assert.equal(f.classes.size, 0);
   }
-  for (const options of [{ section: 'home' }, { section: 'faq' }, { referrer: '' }, { referrer: 'https://external.test/formation.html' }, { referrer: 'https://site.test/portfolio.html' }, { navigation: 'reload' }, { navigation: 'back_forward' }]) {
+  for (const options of [{ section: 'home' }, { section: 'faq' }, { referrer: '' }, { referrer: 'https://external.test/formation' }, { navigation: 'reload' }, { navigation: 'back_forward' }]) {
     const f = fixture(options); assert.equal(f.classes.size, 0); assert.equal(f.window.AlinaSectionLoader, undefined);
+  }
+});
+test('return from portfolio reaches the selected homepage section', async () => {
+  for (const section of ['home', 'about', 'portfolio', 'contact']) for (const page of ['portfolio', 'portfolio.html']) {
+    const f = fixture({ section, referrer: 'https://site.test/' + page });
+    f.start(); await f.flush();
+    assert.equal(f.root.dataset.sectionLoader, 'ready');
   }
 });
 test('already decoded content completes without showing the spinner or retaining busy state', async () => {
@@ -86,8 +93,8 @@ test('a timeout before DOM parsing completes cannot leave a stale busy indicator
   assert.equal(f.busy, false); assert.equal(f.root.dataset.sectionLoader, 'timeout');
 });
 test('Legal information enables the loader for every homepage section', async () => {
-  for (const section of ['home', 'about', 'portfolio', 'avis', 'tatouage-process', 'faq', 'other-services', 'contact']) {
-    const f = fixture({ section, referrer: 'https://site.test/mentions-legales.html' });
+  for (const section of ['home', 'about', 'portfolio', 'avis', 'tatouage-process', 'faq', 'other-services', 'contact']) for (const page of ['mentions-legales', 'mentions-legales.html']) {
+    const f = fixture({ section, referrer: 'https://site.test/' + page });
     f.start(); await f.flush();
     assert.equal(f.root.dataset.sectionLoader, 'ready', section);
     assert.equal(f.classes.size, 0);

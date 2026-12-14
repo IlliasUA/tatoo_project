@@ -68,6 +68,13 @@
     if (ready) return;
     ready = true;
     for (const anchor of observer ? [...visible] : [...groups.keys()]) activate(anchor);
+    // Warm the next section and menu after the first hero frame has painted.
+    // These images otherwise wait until scrolling or opening the drawer.
+    for (const image of document.querySelectorAll('.about-photo img[data-defer-src], .drawer-portrait[data-defer-src]')) {
+      if (image.closest('.about-photo')) image.fetchPriority = 'high';
+      image.decoding = 'async';
+      load(image);
+    }
   }
   function queueStart() {
     if (startQueued) return;
