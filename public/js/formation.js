@@ -152,13 +152,7 @@
         if (url.origin !== location.origin || !allowedPaths.includes(url.pathname)) return;
         sessionStorage.setItem(restoreKey, '1');
         event.preventDefault();
-        const referrer = document.referrer ? new URL(document.referrer) : null;
-        if (history.length > 1 && referrer && referrer.origin === url.origin &&
-            referrer.pathname === url.pathname && referrer.search === url.search) {
-          history.back();
-        } else {
-          location.assign(url.href);
-        }
+        location.assign(link.href);
       } catch {
         // Normal links remain available when browser storage is unavailable.
       }

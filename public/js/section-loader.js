@@ -1,7 +1,8 @@
 (() => {
   'use strict';
   const sections = new Set(['about', 'portfolio', 'contact']);
-  const legalSections = new Set(['home', 'about', 'portfolio', 'avis', 'tatouage-process', 'faq', 'other-services', 'contact']);
+  const legalSections = new Set(['home', 'about', 'portfolio', 'avis', 'tatouage-process', 'faq', 'other-services', 'contact', 'formation-card', 'maquillage-permanent-card']);
+  const serviceCards = new Set(['formation-card', 'maquillage-permanent-card']);
   const id = location.hash.slice(1);
   if (!legalSections.has(id)) return;
   try {
@@ -12,13 +13,24 @@
     const portfolio = ['portfolio', 'portfolio.html'].map(page => new URL(page, location.href).pathname);
     const navigation = performance.getEntriesByType('navigation')[0];
     const allowed = legal.includes(source.pathname) ||
-      (services.includes(source.pathname) && sections.has(id)) ||
+      (services.includes(source.pathname) && (id === 'home' || sections.has(id) || serviceCards.has(id))) ||
       (portfolio.includes(source.pathname) && (id === 'home' || sections.has(id)));
     if (source.origin !== location.origin || !allowed ||
         (navigation && navigation.type !== 'navigate')) return;
   } catch { return; }
 
   const root = document.documentElement;
+  let savedScrollTop = null;
+  if (serviceCards.has(id)) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('alina-maquillage-return'));
+      const previous = new URL(saved.url);
+      if (previous.origin === location.origin && previous.pathname === location.pathname &&
+          previous.search === location.search && Number.isFinite(saved.scrollTop)) {
+        savedScrollTop = saved.scrollTop;
+      }
+    } catch { /* The destination card remains available without saved history. */ }
+  }
   root.classList.add('section-pending');
   root.dataset.sectionLoader = 'pending';
   const spinner = setTimeout(() => root.classList.add('section-loading'), 120);
@@ -32,7 +44,8 @@
   function align() {
     const target = document.getElementById(id);
     document.dispatchEvent(new CustomEvent('alina:section-layout'));
-    target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (savedScrollTop !== null) document.getElementById('phone').scrollTop = savedScrollTop;
+    else target?.scrollIntoView({ block: 'start', behavior: 'instant' });
     document.dispatchEvent(new CustomEvent('alina:section-layout'));
   }
   function release(result) {

@@ -202,7 +202,10 @@
         performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
       if (!backNavigation && sessionStorage.getItem(serviceRestoreKey) !== '1') return;
       const saved = JSON.parse(sessionStorage.getItem(serviceReturnKey));
-      if (!saved || saved.url !== location.href || !Number.isFinite(saved.scrollTop)) return;
+      if (!saved || !Number.isFinite(saved.scrollTop)) return;
+      const previous = new URL(saved.url);
+      if (previous.origin !== location.origin || previous.pathname !== location.pathname ||
+          previous.search !== location.search) return;
       sessionStorage.removeItem(serviceReturnKey);
       sessionStorage.removeItem(serviceRestoreKey);
       phone.scrollTop = saved.scrollTop;
