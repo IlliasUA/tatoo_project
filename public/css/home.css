@@ -343,6 +343,7 @@
     will-change: transform;
     backface-visibility: hidden;
   }
+  .bust-composition { opacity: .25; }
   .bust-composition svg {
     display: block;
     width: 100%;
@@ -1454,7 +1455,7 @@
     width: 220px;
     aspect-ratio: 1;
     transform: translate(-50%, -88.9%);
-    opacity: .14;
+    opacity: .25;
     pointer-events: none;
     z-index: 0;
   }
@@ -1702,7 +1703,7 @@
   }
   .footer-roses img {
     display: block;
-    width: min(47%, 490px);
+    width: min(51.7%, 539px);
     height: auto;
     opacity: .25;
     mix-blend-mode: screen;
@@ -1710,12 +1711,12 @@
   }
   .footer-roses img[data-defer-reveal="fade"] {
     opacity: 0;
-    transition: opacity .6s ease-out;
+    transition: opacity .8s ease-out;
   }
   .footer-roses img[data-defer-reveal="fade"].is-revealed { opacity: .25; }
   @media (max-width: 767px) {
     .footer-roses { height: calc(clamp(75px, 17vw, 175px) + 39px); }
-    .footer-roses img { width: 49.35%; }
+    .footer-roses img { width: 54.285%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .footer-roses img[data-defer-reveal="fade"] { transition: none; }
