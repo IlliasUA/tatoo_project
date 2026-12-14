@@ -45,6 +45,27 @@ test('first photo displays without waiting for later photos; only one successor 
   assert.equal(f.photos[2].src, '');
 });
 
+test('first photo appears only after decoding, even when the catalogue is still pending', async () => {
+  const classes = () => {
+    const values = new Set();
+    return { add: value => values.add(value), toggle: (value, on) => on ? values.add(value) : values.delete(value), contains: value => values.has(value) };
+  };
+  let finishDecode;
+  const first = { dataset: {}, src: '/api/hero/first', classList: classes(),
+    decode: () => new Promise(resolve => { finishDecode = resolve; }) };
+  const slideshow = { querySelectorAll: () => [first], classList: classes() };
+  vm.runInNewContext(source, {
+    document: { querySelector: () => slideshow },
+    window: { matchMedia: () => ({ matches: true, addEventListener() {} }) },
+    fetch: () => new Promise(() => {}), AbortSignal,
+    setTimeout: () => 1, clearTimeout() {},
+  });
+  assert(!slideshow.classList.contains('is-ready'));
+  finishDecode(); await flush();
+  assert(first.classList.contains('is-current'));
+  assert(slideshow.classList.contains('is-ready'));
+});
+
 test('slow successor leaves the current photo visible until ready', async () => {
   const f = fixture(); f.photos[0].resolve(); await flush(); await f.tick();
   assert(f.photos[0].classList.contains('is-current'));
@@ -91,7 +112,13 @@ test('HTML starts only the first hero image request and retains a no-JavaScript 
   assert.equal((block.match(/<img src=/g) || []).length, 1);
   assert.equal((block.match(/<img data-src=/g) || []).length, 8);
   assert(block.includes('fetchpriority="high"'));
-  assert(html.includes('js/hero-slideshow.js?v=4'));
+  assert(html.includes('js/hero-slideshow.js?v=5'));
+  assert(html.includes('loading="eager" decoding="async" fetchpriority="high"'));
+  const heroCss = fs.readFileSync(path.join(__dirname, '../public/css/hero-slideshow.css'), 'utf8');
+  const homeCss = fs.readFileSync(path.join(__dirname, '../public/css/home.css'), 'utf8');
+  assert(!heroCss.includes('img.is-current:first-child { animation: none; }'));
+  assert(!homeCss.includes('.hero-slideshow img:first-child { opacity: 1; }'));
+  assert(html.includes('.hero-slideshow noscript img{opacity:1!important}'));
 });
 
 test('saved slideshow supplies positions and lazy successors while retaining priority first request', async () => {

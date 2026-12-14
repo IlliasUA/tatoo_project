@@ -12,7 +12,7 @@
   <script src="js/i18n.js?v=2" defer></script>
 <link rel="preload" as="image" href="/api/hero/first" fetchpriority="high">
 <link rel="preload" as="image" href="images/composition5-character.webp" fetchpriority="low">
-<noscript><style>img[data-defer-src]{display:none!important}:root{--style-realism-background:url("images/style-realism-background.webp");--style-fine-line-background:url("images/style-fine-line-background.webp")}</style></noscript>
+<noscript><style>img[data-defer-src]{display:none!important}.hero-slideshow img:first-child,.hero-slideshow noscript img{opacity:1!important}:root{--style-realism-background:url("images/style-realism-background.webp");--style-fine-line-background:url("images/style-fine-line-background.webp")}</style></noscript>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tatoueuse à Montpellier — Alina Storonina</title>
 <meta name="description" content="Tatouages sur mesure à Montpellier avec Alina Storonina. Découvrez ses réalisations et échangeons sur votre projet de tatouage.">
@@ -36,8 +36,8 @@
 <meta name="twitter:image" content="https://alina-storonina.fr/images/social-preview-v1.jpg">
 <meta name="twitter:image:alt" content="Alina Storonina, tatoueuse à Montpellier — tatouages sur mesure.">
 <!-- /Social preview -->
-<link rel="stylesheet" href="css/home.css?v=31">
-<link rel="stylesheet" href="css/hero-slideshow.css?v=2">
+<link rel="stylesheet" href="css/home.css?v=32">
+<link rel="stylesheet" href="css/hero-slideshow.css?v=3">
   <link rel="stylesheet" href="css/reviews.css?v=8">
   <script src="js/reviews.js?v=6" defer></script>
   <link rel="stylesheet" href="css/video-strip.css?v=9">
@@ -118,7 +118,7 @@
   <section class="phone" id="phone" aria-label="Alina Tattoo Artist">
     <div class="home-scroll-space" id="home" aria-hidden="true"></div>
     <div class="hero-slideshow" aria-hidden="true">
-      <img src="/api/hero/first" data-hero-fallback="images/hero-photo-artist.webp" width="1084" height="1451" alt="" decoding="async" fetchpriority="high" style="--photo-delay: 0s">
+      <img src="/api/hero/first" data-hero-fallback="images/hero-photo-artist.webp" width="1084" height="1451" alt="" loading="eager" decoding="async" fetchpriority="high" style="--photo-delay: 0s">
       <img data-src="images/hero-photo-01.webp" width="1350" height="1800" alt="" decoding="async" style="--photo-delay: 6s">
       <img data-src="images/hero-photo-02.webp" width="1350" height="1800" alt="" decoding="async" style="--photo-delay: 12s">
       <img data-src="images/hero-photo-03.webp" width="1350" height="1800" alt="" decoding="async" style="--photo-delay: 18s">
@@ -445,7 +445,7 @@
 </main>
 
 <script src="js/deferred-images.js?v=7"></script>
-<script src="js/hero-slideshow.js?v=4"></script>
+<script src="js/hero-slideshow.js?v=5"></script>
 <script src="js/home.js?v=24"></script>
 <script src="js/home-menu.js?v=3"></script>
 <dialog class="portfolio-viewer" id="portfolio-viewer" aria-label="Aperçu de la réalisation">

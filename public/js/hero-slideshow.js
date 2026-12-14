@@ -21,6 +21,7 @@
           photo.src = photo.dataset.src;
           photo.removeAttribute('data-src');
         }
+        const attemptedSrc = photo.src;
         try {
           await photo.decode();
           return true;
@@ -28,6 +29,10 @@
           if (photo.dataset.heroFallback) {
             photo.src = photo.dataset.heroFallback;
             delete photo.dataset.heroFallback;
+            try { await photo.decode(); return true; } catch {}
+          }
+          // The first image's error listener may already have switched to its fallback.
+          if (photo === first && photo.src !== attemptedSrc) {
             try { await photo.decode(); return true; } catch {}
           }
           return false;
@@ -45,6 +50,12 @@
     current = photo;
     slideshow.classList.add('is-ready');
   };
+
+  // Decode the high-priority first request while the slideshow catalogue loads.
+  const firstReady = first ? load(first).then(ready => {
+    if (ready) show(first);
+    return ready;
+  }) : Promise.resolve(false);
 
   const nextAvailable = async () => {
     const index = photos.indexOf(current);
@@ -101,7 +112,8 @@
         slideshow.replaceChildren(...photos);
       } catch { /* The HTML photos remain the offline/service-error fallback. */ }
     }
-    for (const photo of photos) {
+    if (await firstReady) { schedule(); return; }
+    for (const photo of photos.slice(1)) {
       if (!await load(photo)) continue;
       show(photo);
       schedule();
