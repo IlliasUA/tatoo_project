@@ -65,6 +65,14 @@ jobs:
       - run: npm ci --prefix backend
       - name: HEIC decoder used by the production Docker image
         run: |
+          # The hosted runner's Microsoft feed is unrelated to these Ubuntu packages
+          # and occasionally returns 403, blocking apt before tests can start.
+          for source in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            [ -f "$source" ] || continue
+            if grep -Fq 'packages.microsoft.com/ubuntu/24.04/prod' "$source"; then
+              sudo mv "$source" "$source.disabled"
+            fi
+          done
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libheif-examples libheif-plugin-libde265
       - run: node --test scripts/*.test.cjs
