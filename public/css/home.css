@@ -584,28 +584,37 @@
     content: "";
     position: absolute;
     z-index: 1;
-    inset: -3px;
-    padding: 2px;
+    inset: -4px;
+    padding: 3px;
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    background: conic-gradient(from var(--cta-glow-angle), transparent 0deg 305deg, rgba(214,149,238,.18) 325deg, #edc8fb 344deg, transparent 360deg);
+    background: conic-gradient(from var(--cta-glow-angle), rgba(189,103,219,.28) 0deg 285deg, rgba(214,149,238,.62) 315deg, #fff1ff 340deg, rgba(189,103,219,.28) 360deg);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
-    filter: drop-shadow(0 0 7px rgba(205,127,235,.65));
+    filter: drop-shadow(0 0 10px rgba(205,127,235,.85));
+    transition: opacity .4s ease .8s;
   }
   html.hero-initial-frame-ready .hero-cta .cta.primary::before {
-    animation: hero-cta-glow 1.8s linear .8s 1 both;
+    opacity: 1;
+    animation: hero-cta-glow 3s linear .8s infinite;
+  }
+  html.hero-initial-frame-ready .hero-cta .cta.primary {
+    animation: hero-cta-halo 3s ease-in-out .8s infinite;
   }
   @keyframes hero-cta-glow {
-    0% { --cta-glow-angle: -90deg; opacity: 0; }
-    12%, 82% { opacity: .9; }
-    100% { --cta-glow-angle: 270deg; opacity: 0; }
+    from { --cta-glow-angle: -90deg; }
+    to { --cta-glow-angle: 270deg; }
+  }
+  @keyframes hero-cta-halo {
+    0%, 100% { box-shadow: 0 0 9px rgba(189,103,219,.34); }
+    50% { box-shadow: 0 0 19px rgba(205,127,235,.66); }
   }
   @media (prefers-reduced-motion: reduce) {
-    html.hero-initial-frame-ready .hero-cta .cta.primary::before { animation: none; }
+    html.hero-initial-frame-ready .hero-cta .cta.primary { animation: none; }
+    html.hero-initial-frame-ready .hero-cta .cta.primary::before { animation: none; opacity: 0; transition: none; }
   }
   .hero-cta .cta.primary .cta-mail-icon { color: #111; }
   @media (hover: hover) {
