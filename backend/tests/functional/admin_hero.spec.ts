@@ -1,10 +1,12 @@
 import { test } from '@japa/runner'
 import { randomUUID } from 'node:crypto'
+import { readdir } from 'node:fs/promises'
 import sharp from 'sharp'
 import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
+import { galleryDirectory, heroVariantKey } from '#services/gallery_storage'
 
 const origin = `http://${env.get('HOST')}:${env.get('PORT')}`
 let cookie = ''
@@ -166,6 +168,16 @@ test.group('Homepage slideshow', (group) => {
       const saved = await state()
       assert.equal(saved.items[0].galleryId, photo.id)
       assert.match(saved.items[0].src, /^\/api\/gallery\/images\/.*\.webp$/)
+      const firstImage = await call('/api/hero/first')
+      assert.equal(firstImage.status, 200)
+      assert.equal(firstImage.headers.get('content-type'), 'image/webp')
+      const firstBytes = Buffer.from(await firstImage.arrayBuffer())
+      const firstMetadata = await sharp(firstBytes).metadata()
+      assert.equal(firstMetadata.format, 'webp')
+      const galleryImage = await call(saved.items[0].src)
+      assert.isAtMost(firstBytes.length, (await galleryImage.arrayBuffer()).byteLength)
+      const variant = heroVariantKey(saved.items[0].src.split('/').pop()!)
+      assert.include(await readdir(galleryDirectory()), variant)
       assert.equal(
         statusOf(
           await call('/api/admin/gallery/' + photo.id, 'DELETE', { confirmation: String(photo.id) })
@@ -188,6 +200,7 @@ test.group('Homepage slideshow', (group) => {
         ),
         200
       )
+      assert.notInclude(await readdir(galleryDirectory()), variant)
     } finally {
       await db.from('hero_slides').where('gallery_image_id', photo.id).delete()
     }

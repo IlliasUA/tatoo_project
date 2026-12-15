@@ -8,6 +8,7 @@ export const galleryDirectory = () =>
   app.inTest ? app.tmpPath('gallery-images') : app.makePath('storage/gallery')
 export const validGalleryKey = (key: string) =>
   /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}\.webp$/i.test(key)
+export const heroVariantKey = (key: string) => key.replace(/\.webp$/i, '-hero.webp')
 export const galleryItem = (row: Record<string, any>) => ({
   id: row.id,
   src: row.storage_key ? `api/gallery/images/${row.storage_key}` : row.original_src,
@@ -60,13 +61,15 @@ export async function drainGalleryFiles() {
         (await trx.from('gallery_images').where('storage_key', task.storage_key).first())
       )
         return
-      try {
-        const path = join(galleryDirectory(), task.storage_key)
-        const stat = await lstat(path)
-        if (!stat.isFile()) return
-        await unlink(path)
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') return
+      for (const name of [task.storage_key, heroVariantKey(task.storage_key)]) {
+        try {
+          const path = join(galleryDirectory(), name)
+          const stat = await lstat(path)
+          if (!stat.isFile()) return
+          await unlink(path)
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') return
+        }
       }
       await trx.from('gallery_file_deletions').where('storage_key', task.storage_key).delete()
     })

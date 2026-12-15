@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import { administrator } from '#services/admin_security'
+import { firstHeroPhoto } from '#services/hero_first_photo'
 
 const coordinates = ['mobileX', 'mobileY', 'desktopX', 'desktopY'] as const
 const columns = ['mobile_x', 'mobile_y', 'desktop_x', 'desktop_y'] as const
@@ -49,7 +50,15 @@ export default class AdminHeroController {
   async first(ctx: HttpContext) {
     const data = await this.catalogue(ctx)
     if (!data.items.length) return ctx.response.notFound({ message: 'Photographie indisponible.' })
-    // Discover the saved first photo from the HTML preload, without waiting for JS.
+    const match = /^\/api\/gallery\/images\/([a-f\d-]+\.webp)$/i.exec(data.items[0].src)
+    if (match) {
+      const image = await firstHeroPhoto(match[1])
+      if (image) {
+        ctx.response.header('Content-Type', 'image/webp')
+        return ctx.response.send(image)
+      }
+    }
+    // Bundled static photos and missing uploads keep the existing fallback route.
     return ctx.response.redirect().status(302).toPath(data.items[0].src)
   }
   async index(ctx: HttpContext) {
@@ -145,6 +154,9 @@ export default class AdminHeroController {
         message: 'Le diaporama a changé. Rechargez avant de sauvegarder.',
       })
     if (result === 'invalid') return invalid(ctx)
-    return this.catalogue(ctx)
+    const data = await this.catalogue(ctx)
+    const first = /^\/api\/gallery\/images\/([a-f\d-]+\.webp)$/i.exec(data.items[0]?.src || '')
+    if (first) await firstHeroPhoto(first[1])
+    return data
   }
 }
