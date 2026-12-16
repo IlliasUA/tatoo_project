@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const root = resolve(__dirname, '..');
 const read = (file) => readFileSync(resolve(root, file), 'utf8');
-const pages = ['index.html', 'portfolio.html', 'formation.html', 'maquillage-permanent.html', 'mentions-legales.html'];
+const pages = ['index.html', 'portfolio.html', 'formation.html', 'maquillage-permanent.html'];
 const origin = 'https://alina-storonina.fr';
 const publicPath = (page) => page === 'index.html' ? '' : page.slice(0, -'.html'.length);
 test('canonical and social metadata agree with the permanent sitemap', () => {
@@ -19,6 +19,10 @@ test('canonical and social metadata agree with the permanent sitemap', () => {
     assert.ok(html.includes(`name="twitter:image" content="${origin}/images/social-preview-v1.jpg"`));
     assert.ok(!html.includes('qualification-silver-key-finishing.trycloudflare.com'));
   }
+  const legal = read('public/mentions-legales.html');
+  assert.match(legal, /<meta name="robots" content="noindex">/);
+  assert.match(legal, /<link rel="canonical" href="https:\/\/alina-storonina\.fr\/mentions-legales">/);
+  assert.match(legal, /<meta property="og:url" content="https:\/\/alina-storonina\.fr\/mentions-legales">/);
 });
 test('preview blocks indexing independently of the tunnel; admin retains its own noindex', () => {
   assert.match(read('preview/nginx-default.conf'), /add_header X-Robots-Tag "noindex, nofollow" always;/);
